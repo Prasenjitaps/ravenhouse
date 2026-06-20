@@ -1,0 +1,11 @@
+# Local wrangler development states
+.wrangler/
+.git/
+
+# Temporary and build files
+*.zip
+*.tar.gz
+*.rar
+node_modules/
+.DS_Store
+Thumbs.db

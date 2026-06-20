@@ -1,0 +1,8 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "raven-house"
+compatibility_date = "2024-03-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "raven_house_db"
+database_id = "PLACEHOLDER_D1_DATABASE_ID"

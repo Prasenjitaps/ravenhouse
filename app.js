@@ -1,0 +1,1102 @@
+/**
+ * Raven House - Interactive Experience Engine
+ * A sanctuary of words, soundscapes, and breathing solace.
+ */
+
+// --- Global States ---
+let db = {
+    creations: []
+};
+
+// --- Ambient Particles Canvas ---
+const canvas = document.getElementById('canvas-mist');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let leaves = [];
+let windLines = [];
+
+function initCanvas() {
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    // Spawn initial particles, leaves, and wind lines
+    for (let i = 0; i < 40; i++) {
+        particles.push(createParticle(true));
+    }
+    for (let i = 0; i < 15; i++) {
+        leaves.push(createLeaf(true));
+    }
+    for (let i = 0; i < 4; i++) {
+        windLines.push(createWindLine(true));
+    }
+    
+    animateParticles();
+}
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+function createParticle(randomY = false) {
+    return {
+        x: Math.random() * canvas.width,
+        y: randomY ? Math.random() * canvas.height : canvas.height + 20,
+        size: Math.random() * 2.5 + 0.5,
+        speedY: -(Math.random() * 0.4 + 0.1),
+        speedX: (Math.random() * 0.2 - 0.1),
+        opacity: Math.random() * 0.4 + 0.1
+    };
+}
+
+const leafColors = [
+    'rgba(157, 141, 241, 0.22)', // light violet
+    'rgba(99, 102, 241, 0.18)',   // soft indigo
+    'rgba(148, 163, 184, 0.22)', // slate grey
+    'rgba(100, 116, 139, 0.18)',  // charcoal
+    'rgba(244, 63, 94, 0.1)'     // muted rose
+];
+
+function createLeaf(randomY = false) {
+    return {
+        x: Math.random() * (canvas.width + 100) - 50,
+        y: randomY ? Math.random() * canvas.height : -20,
+        size: Math.random() * 7 + 4,
+        speedY: Math.random() * 0.6 + 0.3,
+        speedX: -(Math.random() * 0.6 + 0.4), // drift left with wind
+        angle: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() * 0.015 - 0.007),
+        swayAmplitude: Math.random() * 1.5 + 0.5,
+        swaySpeed: Math.random() * 0.015 + 0.005,
+        swayOffset: Math.random() * Math.PI * 2,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)]
+    };
+}
+
+function createWindLine(randomX = false) {
+    return {
+        x: randomX ? Math.random() * canvas.width : -300,
+        y: Math.random() * canvas.height,
+        length: Math.random() * 250 + 150,
+        speed: Math.random() * 1.5 + 1.0,
+        width: Math.random() * 1.2 + 0.4,
+        opacity: Math.random() * 0.12 + 0.04
+    };
+}
+
+function drawLeaf(ctx, x, y, size, angle, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.quadraticCurveTo(-size * 0.6, 0, 0, size);
+    ctx.quadraticCurveTo(size * 0.6, 0, 0, -size);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawWindLine(ctx, w) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(157, 141, 241, ${w.opacity})`;
+    ctx.lineWidth = w.width;
+    ctx.beginPath();
+    ctx.moveTo(w.x, w.y);
+    for (let i = 0; i < w.length; i += 15) {
+        ctx.lineTo(w.x + i, w.y + Math.sin((w.x + i) * 0.008) * 10);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // 1. Draw wind lines
+    windLines.forEach((w, idx) => {
+        w.x += w.speed;
+        if (w.x > canvas.width + 100) {
+            windLines[idx] = createWindLine(false);
+        }
+        drawWindLine(ctx, w);
+    });
+
+    // 2. Draw dust particles
+    particles.forEach((p, idx) => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        
+        if (p.y < -10 || p.x < -10 || p.x > canvas.width + 10) {
+            particles[idx] = createParticle(false);
+        }
+        
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(157, 141, 241, ${p.opacity})`;
+        ctx.fill();
+    });
+
+    // 3. Draw leaves
+    leaves.forEach((l, idx) => {
+        l.y += l.speedY;
+        l.x += l.speedX + Math.sin(l.y * l.swaySpeed + l.swayOffset) * 0.2;
+        l.angle += l.rotationSpeed;
+        
+        if (l.y > canvas.height + 20 || l.x < -20 || l.x > canvas.width + 20) {
+            leaves[idx] = createLeaf(false);
+        }
+        
+        drawLeaf(ctx, l.x, l.y, l.size, l.angle, l.color);
+    });
+    
+    requestAnimationFrame(animateParticles);
+}
+
+// --- Navigation & Section Observer ---
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.nav-link-item');
+
+const observerOptions = {
+    root: null,
+    threshold: 0.4,
+    rootMargin: "-70px 0px 0px 0px"
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${id}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+    });
+}, observerOptions);
+
+sections.forEach(section => observer.observe(section));
+
+// --- Ambient Sound Synthesis (Web Audio API) ---
+let audioCtx = null;
+const audioStates = {
+    rain: { playing: false, volume: 0.5, node: null, gainNode: null },
+    wind: { playing: false, volume: 0.4, node: null, gainNode: null, lfo: null },
+    fire: { playing: false, volume: 0.5, node: null, gainNode: null },
+    piano: { playing: false, volume: 0.3, gainNode: null }
+};
+
+function initAudioContext() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+// Helper to generate noise buffer
+function createNoiseBuffer(duration = 2.0) {
+    const bufferSize = audioCtx.sampleRate * duration;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+    return buffer;
+}
+
+function startRain() {
+    initAudioContext();
+    const state = audioStates.rain;
+    
+    state.gainNode = audioCtx.createGain();
+    state.gainNode.gain.setValueAtTime(state.volume * 0.15, audioCtx.currentTime); // keep rain gentle
+    
+    // Lowpass-filtered white noise for rain body
+    const noiseSource = audioCtx.createBufferSource();
+    noiseSource.buffer = createNoiseBuffer(3.0);
+    noiseSource.loop = true;
+    
+    const lowpass = audioCtx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 750;
+    
+    noiseSource.connect(lowpass);
+    lowpass.connect(state.gainNode);
+    state.gainNode.connect(audioCtx.destination);
+    
+    noiseSource.start();
+    state.node = noiseSource;
+}
+
+function startWind() {
+    initAudioContext();
+    const state = audioStates.wind;
+    
+    state.gainNode = audioCtx.createGain();
+    state.gainNode.gain.setValueAtTime(state.volume * 0.18, audioCtx.currentTime);
+    
+    // Wind is bandpass-filtered noise modulated by LFO
+    const noiseSource = audioCtx.createBufferSource();
+    noiseSource.buffer = createNoiseBuffer(4.0);
+    noiseSource.loop = true;
+    
+    const bandpass = audioCtx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.Q.value = 5.0;
+    bandpass.frequency.value = 400;
+    
+    // LFO to modulate wind whistling frequency
+    const lfo = audioCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.06; // 16s cycle
+    
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 250; // swing frequency +/- 250Hz
+    
+    lfo.connect(lfoGain);
+    lfoGain.connect(bandpass.frequency);
+    
+    noiseSource.connect(bandpass);
+    bandpass.connect(state.gainNode);
+    state.gainNode.connect(audioCtx.destination);
+    
+    lfo.start();
+    noiseSource.start();
+    
+    state.node = noiseSource;
+    state.lfo = lfo;
+}
+
+function startFire() {
+    initAudioContext();
+    const state = audioStates.fire;
+    
+    state.gainNode = audioCtx.createGain();
+    state.gainNode.gain.setValueAtTime(state.volume * 0.15, audioCtx.currentTime);
+    
+    // Base low rumble for fireplace
+    const rumbleSource = audioCtx.createBufferSource();
+    rumbleSource.buffer = createNoiseBuffer(2.0);
+    rumbleSource.loop = true;
+    
+    const lowpass = audioCtx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 120;
+    
+    rumbleSource.connect(lowpass);
+    lowpass.connect(state.gainNode);
+    state.gainNode.connect(audioCtx.destination);
+    rumbleSource.start();
+    state.node = rumbleSource;
+    
+    // Start scheduled wood crackle impulses
+    scheduleCrackle();
+}
+
+function scheduleCrackle() {
+    if (!audioStates.fire.playing) return;
+    
+    const duration = 0.003 + Math.random() * 0.012;
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(800 + Math.random() * 3000, audioCtx.currentTime);
+    
+    // Crackle envelope
+    gainNode.gain.setValueAtTime(0.04 * audioStates.fire.volume, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    
+    const hpFilter = audioCtx.createBiquadFilter();
+    hpFilter.type = 'highpass';
+    hpFilter.frequency.value = 1200;
+    
+    osc.connect(hpFilter);
+    hpFilter.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+    
+    // Schedule next crackle (random intervals between 80ms and 1100ms)
+    const nextTime = 80 + Math.random() * 1020;
+    setTimeout(scheduleCrackle, nextTime);
+}
+
+function startPiano() {
+    initAudioContext();
+    const state = audioStates.piano;
+    
+    state.gainNode = audioCtx.createGain();
+    state.gainNode.gain.setValueAtTime(state.volume, audioCtx.currentTime);
+    state.gainNode.connect(audioCtx.destination);
+    
+    // Start lazy piano notes loops
+    triggerPianoSequence();
+}
+
+// Melancholic A minor pentatonic scale
+const pentatonicScale = [110.00, 130.81, 146.83, 164.81, 196.00, 220.00, 261.63, 293.66, 329.63, 392.00, 440.00];
+
+function triggerPianoSequence() {
+    if (!audioStates.piano.playing) return;
+    
+    const noteCount = Math.random() > 0.5 ? 2 : 1; // Play single notes or soft double chords
+    
+    for (let i = 0; i < noteCount; i++) {
+        const pitch = pentatonicScale[Math.floor(Math.random() * pentatonicScale.length)];
+        
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        const lowpass = audioCtx.createBiquadFilter();
+        
+        // Soft rounded triangle note
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+        
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 650;
+        
+        // Envelope: slow attack and long tail
+        const attack = 0.2 + Math.random() * 0.3;
+        const decay = 3.5 + Math.random() * 2.5;
+        
+        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + attack);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + attack + decay);
+        
+        osc.connect(lowpass);
+        lowpass.connect(gainNode);
+        gainNode.connect(audioStates.piano.gainNode);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + attack + decay + 0.2);
+    }
+    
+    // Next note schedule (every 4 to 8.5 seconds)
+    const nextInterval = 4000 + Math.random() * 4500;
+    setTimeout(triggerPianoSequence, nextInterval);
+}
+
+// Master Toggle sound hook
+window.toggleAmbientSound = function(soundKey) {
+    const state = audioStates[soundKey];
+    const card = document.getElementById(`sound-${soundKey}`);
+    
+    if (state.playing) {
+        // Stop
+        state.playing = false;
+        if (state.node) {
+            try { state.node.stop(); } catch(e){}
+            state.node = null;
+        }
+        if (state.lfo) {
+            try { state.lfo.stop(); } catch(e){}
+            state.lfo = null;
+        }
+        card.classList.remove('active');
+    } else {
+        // Start
+        state.playing = true;
+        card.classList.add('active');
+        if (soundKey === 'rain') startRain();
+        else if (soundKey === 'wind') startWind();
+        else if (soundKey === 'fire') startFire();
+        else if (soundKey === 'piano') startPiano();
+    }
+};
+
+// Volume Slider Adjustments
+['rain', 'wind', 'fire', 'piano'].forEach(key => {
+    const slider = document.getElementById(`volume-${key}`);
+    slider.addEventListener('input', (e) => {
+        const vol = parseFloat(e.target.value);
+        audioStates[key].volume = vol;
+        if (audioStates[key].gainNode) {
+            // Keep rain, wind, and fire softer relative scaling
+            let scalar = 1;
+            if (key === 'rain') scalar = 0.15;
+            else if (key === 'wind') scalar = 0.18;
+            else if (key === 'fire') scalar = 0.15;
+            audioStates[key].gainNode.gain.setTargetAtTime(vol * scalar, audioCtx.currentTime, 0.05);
+        }
+    });
+});
+
+
+// --- The Writing Desk Customizer ---
+const liveEditor = document.getElementById('live-editor-box');
+const titleInput = document.getElementById('editor-title-input');
+const bodyInput = document.getElementById('editor-body-input');
+const authorInput = document.getElementById('editor-author-input');
+const publishBtn = document.getElementById('btn-release-writing');
+
+let editorState = {
+    category: 'poetry',
+    font: 'font-serif',
+    theme: 'theme-raven'
+};
+
+function setupEditorHooks() {
+    // Setup selectors for Categories, Fonts, Themes
+    setupSelector('category-selector', 'category', (val) => {
+        // optionally adjust placeholder sizes
+    });
+    
+    setupSelector('font-selector', 'font', (val) => {
+        liveEditor.classList.remove('font-serif', 'font-typewriter', 'font-gothic');
+        liveEditor.classList.add(val);
+    });
+    
+    setupSelector('theme-selector', 'theme', (val) => {
+        liveEditor.classList.remove('theme-raven', 'theme-mist', 'theme-twilight');
+        liveEditor.classList.add(val);
+    });
+    
+    publishBtn.addEventListener('click', releaseWriting);
+}
+
+function setupSelector(containerId, stateKey, callback) {
+    const container = document.getElementById(containerId);
+    const buttons = container.querySelectorAll('.btn-option');
+    
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const value = btn.dataset[stateKey];
+            editorState[stateKey] = value;
+            callback(value);
+        });
+    });
+}
+
+// Safely parse error messages from backend responses
+async function parseErrorResponse(response, defaultMsg) {
+    try {
+        const text = await response.text();
+        try {
+            const data = JSON.parse(text);
+            return data.error || defaultMsg;
+        } catch (e) {
+            return text || `${response.status} ${response.statusText}`;
+        }
+    } catch (err) {
+        return defaultMsg;
+    }
+}
+
+/// Fetch posts from backend
+async function fetchPosts() {
+    try {
+        const headers = {};
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+        
+        const response = await fetch('/api/posts', { headers });
+        if (response.ok) {
+            const data = await response.json();
+            db.creations = data.posts;
+            renderSanctuaryCards();
+        } else {
+            console.error("Failed to fetch posts:", await response.text());
+        }
+    } catch (err) {
+        console.error("Error fetching posts:", err);
+    }
+}
+
+// Publish (Release to the Wind)
+async function releaseWriting() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) before releasing your words to the wind.");
+        openAuthModal();
+        return;
+    }
+
+    const title = titleInput.value.trim();
+    const body = bodyInput.value.trim();
+    
+    if (!title || !body) {
+        alert("Please let your words fill the page before releasing them.");
+        return;
+    }
+    
+    publishBtn.disabled = true;
+    publishBtn.innerText = "Releasing...";
+
+    try {
+        const response = await fetch('/api/posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({
+                title: title,
+                body: body,
+                category: editorState.category,
+                font: editorState.font,
+                theme: editorState.theme
+            })
+        });
+
+        if (response.ok) {
+            // Reset editor
+            titleInput.value = '';
+            bodyInput.value = '';
+            
+            // Visual Publishing Feedback Effect
+            publishBtn.innerText = "Released to the Wind...";
+            publishBtn.style.background = "#22c55e"; // green success
+            publishBtn.style.color = "#ffffff";
+            
+            // Refresh cards
+            await fetchPosts();
+            
+            setTimeout(() => {
+                publishBtn.disabled = false;
+                publishBtn.innerText = "Release to the Wind";
+                publishBtn.style.background = ""; // restore css
+                publishBtn.style.color = "";
+                
+                // Scroll user gently up to Sanctuary to see their creation
+                document.getElementById('sanctuary').scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        } else {
+            alert(await parseErrorResponse(response, "Failed to release writing."));
+            publishBtn.disabled = false;
+            publishBtn.innerText = "Release to the Wind";
+        }
+    } catch (err) {
+        alert("Connection error. Please try again.");
+        console.error("Error releasing writing:", err);
+        publishBtn.disabled = false;
+        publishBtn.innerText = "Release to the Wind";
+    }
+}
+
+
+// --- Sanctuary Layout Grid Rendering ---
+const sanctuaryGrid = document.getElementById('sanctuary-grid');
+let activeFilter = 'all';
+
+function renderSanctuaryCards() {
+    sanctuaryGrid.innerHTML = '';
+    
+    db.creations.forEach(card => {
+        // Apply filter logic
+        if (activeFilter !== 'all' && card.category !== activeFilter) {
+            return; // skip
+        }
+        
+        const cardEl = document.createElement('div');
+        cardEl.className = `glass gallery-card ${card.theme} ${card.font}`;
+        cardEl.dataset.category = card.category;
+        cardEl.id = card.id;
+        
+        // Truncate contents visually if it's too long, add lightbox click
+        const needsFade = card.body.length > 150 || card.img;
+        const bodyHtml = needsFade 
+            ? `<div class="card-content fade-out">${card.body}</div>`
+            : `<div class="card-content">${card.body}</div>`;
+            
+        const imgHtml = card.img 
+            ? `<img src="${card.img}" alt="${card.title}" class="card-image">`
+            : '';
+            
+        // Show delete button only if current user is the author
+        const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
+            
+        cardEl.innerHTML = `
+            <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
+                <div class="card-category">${card.category}</div>
+                ${imgHtml}
+                <h3 class="card-title">${card.title}</h3>
+                ${bodyHtml}
+            </div>
+            <div class="card-footer">
+                <span class="card-author">By ${card.author}</span>
+                <div class="card-actions">
+                    ${isAuthor ? `
+                        <button class="btn-card-action" onclick="deleteCard('${card.id}')" aria-label="Delete entry">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    ` : ''}
+                    <button class="btn-card-action btn-like ${card.liked ? 'liked' : ''}" onclick="toggleLike('${card.id}')" aria-label="Like entry">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span class="like-count">${card.likes}</span>
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        sanctuaryGrid.appendChild(cardEl);
+    });
+}
+
+// Card Filters Navigation
+function setupFilterHooks() {
+    const filters = document.querySelectorAll('.btn-filter');
+    filters.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filters.forEach(f => f.classList.remove('active'));
+            btn.classList.add('active');
+            
+            activeFilter = btn.dataset.filter;
+            renderSanctuaryCards();
+        });
+    });
+}
+
+// Like Button Toggle Handler
+window.toggleLike = async function(cardId) {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) before liking expressions.");
+        openAuthModal();
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/likes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ postId: cardId })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const card = db.creations.find(c => c.id === cardId);
+            if (card) {
+                card.liked = data.liked;
+                card.likes = data.likes;
+                renderSanctuaryCards();
+            }
+        } else {
+            alert(await parseErrorResponse(response, "Failed to update like."));
+        }
+    } catch (err) {
+        console.error("Error liking post:", err);
+    }
+};
+
+// Delete user cards
+window.deleteCard = async function(cardId) {
+    if (!sessionState.user) return;
+    
+    if (confirm("Are you sure you want to let these words dissolve from the sanctuary?")) {
+        try {
+            const response = await fetch(`/api/posts?id=${encodeURIComponent(cardId)}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-Auth-Username': sessionState.user.username,
+                    'X-Auth-Password-Hash': sessionState.user.passwordHash
+                }
+            });
+            
+            if (response.ok) {
+                db.creations = db.creations.filter(c => c.id !== cardId);
+                renderSanctuaryCards();
+            } else {
+                alert(await parseErrorResponse(response, "Failed to delete post."));
+            }
+        } catch (err) {
+            console.error("Error deleting post:", err);
+        }
+    }
+};
+
+// LocalStorage session helpers
+function saveSession() {
+    if (sessionState.user) {
+        localStorage.setItem('ravenhouse_session', JSON.stringify(sessionState.user));
+    } else {
+        localStorage.removeItem('ravenhouse_session');
+    }
+}
+
+function loadSession() {
+    const raw = localStorage.getItem('ravenhouse_session');
+    if (raw) {
+        try {
+            sessionState.user = JSON.parse(raw);
+        } catch(e) {
+            sessionState.user = null;
+        }
+    }
+}
+
+
+// --- Lightbox / Modal for Reading Entries ---
+const modal = document.getElementById('poem-modal');
+const modalCat = document.getElementById('modal-category-el');
+const modalTitle = document.getElementById('modal-title-el');
+const modalBody = document.getElementById('modal-body-el');
+const modalAuthor = document.getElementById('modal-author-el');
+const closeModalBtn = document.getElementById('btn-close-modal-el');
+window.openPoemModal = function(cardId) {
+    const card = db.creations.find(c => c.id === cardId);
+    if (!card) return;
+    
+    // Set content and styles
+    modalCat.innerText = card.category;
+    modalTitle.innerText = card.title;
+    modalBody.innerText = card.body;
+    modalAuthor.innerText = `By ${card.author}`;
+    
+    // Apply styling themes matching card
+    const modalContent = modal.querySelector('.modal-content');
+    modalContent.className = `glass modal-content ${card.theme} ${card.font}`;
+    
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden'; // freeze background scroll
+};
+
+function closeModal() {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+closeModalBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+});
+
+// --- Authentication Modals (Step 1) ---
+const authModal = document.getElementById('auth-modal');
+let selectedAvatarId = 'avatar-raven';
+
+window.openAuthModal = function() {
+    authModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    toggleAuthForm('login'); // default to login form
+};
+
+window.closeAuthModal = function() {
+    authModal.classList.remove('active');
+    document.body.style.overflow = '';
+    // Clear forms
+    document.getElementById('login-username').value = '';
+    document.getElementById('login-password').value = '';
+    document.getElementById('register-username').value = '';
+    document.getElementById('register-password').value = '';
+    document.getElementById('register-displayname').value = '';
+    document.getElementById('login-error-el').innerText = '';
+    document.getElementById('register-error-el').innerText = '';
+};
+
+window.toggleAuthForm = function(formType) {
+    document.getElementById('login-error-el').innerText = '';
+    document.getElementById('register-error-el').innerText = '';
+    
+    if (formType === 'login') {
+        document.getElementById('auth-form-login').classList.add('active');
+        document.getElementById('auth-form-register').classList.remove('active');
+    } else {
+        document.getElementById('auth-form-login').classList.remove('active');
+        document.getElementById('auth-form-register').classList.add('active');
+    }
+};
+
+window.selectAvatar = function(avatarId) {
+    selectedAvatarId = avatarId;
+    const options = document.querySelectorAll('.avatar-option');
+    options.forEach(opt => {
+        if (opt.dataset.avatarId === avatarId) {
+            opt.classList.add('active');
+        } else {
+            opt.classList.remove('active');
+        }
+    });
+};
+
+// Local storage session mock for testability
+let sessionState = {
+    user: null
+};
+
+function updateNavProfileUI() {
+    const loginBtn = document.getElementById('btn-nav-login');
+    const badge = document.getElementById('profile-badge-el');
+    const nameEl = document.getElementById('nav-profile-name');
+    const avatarIconEl = document.getElementById('nav-avatar-icon-el');
+    
+    if (sessionState.user) {
+        loginBtn.classList.add('hidden');
+        badge.classList.remove('hidden');
+        nameEl.innerText = sessionState.user.displayName;
+        
+        // Pre-populate Writing Desk pen name with user's display name
+        const authorInput = document.getElementById('editor-author-input');
+        if (authorInput) {
+            authorInput.value = sessionState.user.displayName;
+        }
+        
+        // Find selected avatar SVG in the modal options and clone it to header
+        const activeOption = document.querySelector(`.avatar-option[data-avatar-id="${sessionState.user.avatarId}"]`);
+        if (activeOption) {
+            avatarIconEl.innerHTML = activeOption.querySelector('.avatar-svg-wrapper').innerHTML;
+        } else {
+            avatarIconEl.innerHTML = `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`;
+        }
+    } else {
+        loginBtn.classList.remove('hidden');
+        badge.classList.add('hidden');
+        
+        // Reset Pen Name input
+        const authorInput = document.getElementById('editor-author-input');
+        if (authorInput) {
+            authorInput.value = '';
+        }
+    }
+}
+
+window.submitLogin = async function() {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    const errorEl = document.getElementById('login-error-el');
+    
+    if (!username || !password) {
+        errorEl.innerText = "Please complete all credentials.";
+        return;
+    }
+    
+    errorEl.innerText = "";
+    
+    try {
+        const response = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', username, password })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            sessionState.user = data.user;
+            saveSession();
+            updateNavProfileUI();
+            closeAuthModal();
+            // Re-fetch posts to reflect user's liked status
+            await fetchPosts();
+        } else {
+            errorEl.innerText = await parseErrorResponse(response, "Authentication failed.");
+        }
+    } catch (err) {
+        errorEl.innerText = "Connection error. Please try again.";
+        console.error("Login error:", err);
+    }
+};
+
+window.submitRegister = async function() {
+    const displayName = document.getElementById('register-displayname').value.trim();
+    const username = document.getElementById('register-username').value.trim();
+    const password = document.getElementById('register-password').value.trim();
+    const errorEl = document.getElementById('register-error-el');
+    
+    if (!displayName || !username || !password) {
+        errorEl.innerText = "Please complete all profile fields.";
+        return;
+    }
+    
+    errorEl.innerText = "";
+    
+    try {
+        const response = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'register', username, password, displayName, avatarId: selectedAvatarId })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            sessionState.user = data.user;
+            saveSession();
+            updateNavProfileUI();
+            closeAuthModal();
+            // Re-fetch posts to reflect user's liked status
+            await fetchPosts();
+        } else {
+            errorEl.innerText = await parseErrorResponse(response, "Registration failed.");
+        }
+    } catch (err) {
+        errorEl.innerText = "Connection error. Please try again.";
+        console.error("Registration error:", err);
+    }
+};
+
+// Check if user is logged in on startup
+function checkSessionOnLoad() {
+    updateNavProfileUI();
+}
+
+// Click outside auth modal to close
+authModal.addEventListener('click', (e) => {
+    if (e.target === authModal) closeAuthModal();
+});
+
+// --- The Yearner's Corner Accordion ---
+window.toggleYearnerDepth = function(lyricId) {
+    const card = document.querySelector(`.yearners-card[data-lyric-id="${lyricId}"]`);
+    if (card) {
+        card.classList.toggle('active');
+        const content = card.querySelector('.yearners-depth-content');
+        if (card.classList.contains('active')) {
+            content.style.maxHeight = content.scrollHeight + "px";
+        } else {
+            content.style.maxHeight = null;
+        }
+    }
+};
+
+// --- The Whispering Well Breathing & Grounding ---
+const breathCircle = document.getElementById('breath-circle-el');
+const breathStatus = document.getElementById('breath-status-text');
+const quoteEl = document.getElementById('well-quote-el');
+const nextPromptBtn = document.getElementById('btn-next-prompt');
+
+let breathInterval = null;
+const comfortPrompts = [
+    "Draw a deep breath. Let it fill you. Let it go. You do not have to carry everything all at once.",
+    "The night is long, but it is quiet. There is peace to be found in the still hours.",
+    "You are allowed to feel heavy. The stars do not apologize for shining in the dark.",
+    "Let your thoughts rest. The world can wait until tomorrow.",
+    "Like the raven, your dark wings can carry you through the storm.",
+    "You are here. You are breathing. In this single moment, that is more than enough.",
+    "Quiet your mind. Let the shadows hold you safely. You are not broken, just resting.",
+    "It is okay if all you did today was survive. Tomorrow has its own path."
+];
+
+function initBreathingGuide() {
+    let phase = 0; // 0: inhale, 1: hold, 2: exhale, 3: hold
+    
+    function runBreathingCycle() {
+        if (phase === 0) {
+            breathStatus.innerText = "Inhale...";
+            breathCircle.className = "breath-circle inhale";
+            phase = 1;
+        } else if (phase === 1) {
+            breathStatus.innerText = "Hold...";
+            phase = 2;
+        } else if (phase === 2) {
+            breathStatus.innerText = "Exhale...";
+            breathCircle.className = "breath-circle exhale";
+            phase = 3;
+        } else if (phase === 3) {
+            breathStatus.innerText = "Hold...";
+            phase = 0;
+        }
+    }
+    
+    runBreathingCycle(); // immediate start
+    breathInterval = setInterval(runBreathingCycle, 4000); // 4 seconds cycles
+}
+
+function nextComfortPrompt() {
+    quoteEl.style.opacity = '0';
+    
+    setTimeout(() => {
+        let currentPrompt = quoteEl.innerText;
+        let nextPrompt = currentPrompt;
+        
+        // Prevent showing the exact same prompt consecutively
+        while (nextPrompt === currentPrompt) {
+            nextPrompt = comfortPrompts[Math.floor(Math.random() * comfortPrompts.length)];
+        }
+        
+        quoteEl.innerText = nextPrompt;
+        quoteEl.style.opacity = '1';
+    }, 800);
+}
+
+nextPromptBtn.addEventListener('click', nextComfortPrompt);
+
+
+// --- App Initialization Hook ---
+document.addEventListener('DOMContentLoaded', async () => {
+    loadSession();
+    
+    initCanvas();
+    await fetchPosts();
+    setupFilterHooks();
+    setupEditorHooks();
+    initBreathingGuide();
+    checkSessionOnLoad();
+
+    // Logout capability
+    const badge = document.getElementById('profile-badge-el');
+    if (badge) {
+        badge.style.cursor = 'pointer';
+        badge.title = "Step out of the house (logout)";
+        badge.addEventListener('click', () => {
+            if (confirm("Do you wish to step out of the house (logout)?")) {
+                sessionState.user = null;
+                saveSession();
+                updateNavProfileUI();
+                fetchPosts();
+            }
+        });
+    }
+
+    // --- Mobile Navigation Drawer Toggle ---
+    const menuToggle = document.getElementById('menu-toggle-el');
+    const navLinksContainer = document.querySelector('.nav-links');
+    
+    if (menuToggle && navLinksContainer) {
+        menuToggle.addEventListener('click', () => {
+            const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+            menuToggle.setAttribute('aria-expanded', !isExpanded);
+            menuToggle.classList.toggle('active');
+            navLinksContainer.classList.toggle('active');
+        });
+        
+        // Close menu when user taps any section link
+        document.querySelectorAll('.nav-link-item').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.classList.remove('active');
+                navLinksContainer.classList.remove('active');
+            });
+        });
+    }
+
+    // --- Scroll Reveal ---
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '-40px 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // Scroll Parallax for Hero
+    const bgLayer = document.getElementById('hero-bg-layer');
+    if (bgLayer) {
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY <= window.innerHeight) {
+                bgLayer.style.transform = `translateY(${scrollY * 0.35}px) scale(${1.02 + scrollY * 0.00012})`;
+            }
+        });
+    }
+});
