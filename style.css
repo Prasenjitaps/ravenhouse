@@ -1407,6 +1407,93 @@ section + section::before {
     height: 100%;
 }
 
+/* ─── Profile Room Modal Styles ─── */
+.profile-modal-content {
+    max-width: 480px;
+    padding: 3rem;
+    text-align: center;
+}
+
+.profile-details-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.012);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 14px;
+}
+
+.profile-avatar-display {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: rgba(165, 148, 249, 0.08);
+    border: 1px solid rgba(165, 148, 249, 0.2);
+    color: var(--color-accent-violet);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-shadow: 0 0 20px rgba(165, 148, 249, 0.15);
+}
+
+.profile-avatar-display svg {
+    width: 100%;
+    height: 100%;
+}
+
+.profile-fields-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    text-align: left;
+}
+
+.profile-field-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    padding-bottom: 0.75rem;
+}
+
+.profile-field-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.profile-field-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.profile-field-value {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+}
+
+.profile-modal-actions {
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.btn-logout {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.8), rgba(225, 29, 72, 0.85)) !important;
+    border: 1px solid rgba(244, 63, 94, 0.2) !important;
+    box-shadow: 0 4px 20px rgba(244, 63, 94, 0.15) !important;
+}
+
+.btn-logout:hover {
+    box-shadow: 0 8px 30px rgba(244, 63, 94, 0.35) !important;
+    transform: translateY(-2px);
+}
+
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 1150px) {
     .nav-links {
@@ -1631,11 +1718,13 @@ section + section::before {
     }
     
     .profile-name {
-        display: none;
+        display: inline-block;
+        font-size: 0.8rem;
+        max-width: 70px;
     }
     
     .profile-badge {
-        padding: 0.35rem;
+        padding: 0.35rem 0.75rem 0.35rem 0.4rem;
     }
     
     .auth-modal-content {

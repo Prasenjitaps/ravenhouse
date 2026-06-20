@@ -576,6 +576,47 @@ And the smell of damp pine.</div>
         </div>
     </div>
 
+    <!-- Profile Room Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="glass modal-content theme-raven font-serif profile-modal-content">
+            <button class="btn-close-modal" id="btn-close-profile-el" aria-label="Close modal" onclick="closeProfileModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h2 class="modal-title">The Profile Room</h2>
+            <p class="auth-modal-subtitle">Your unique reflection within the house.</p>
+            
+            <div class="profile-details-box">
+                <div class="profile-avatar-display" id="profile-avatar-display-el">
+                    <!-- Inserted dynamically -->
+                </div>
+                
+                <div class="profile-fields-list">
+                    <div class="profile-field-item">
+                        <span class="profile-field-label">Soul Signature (Pen Name)</span>
+                        <div class="profile-field-value" id="profile-display-name-el">Anonymous Soul</div>
+                    </div>
+                    
+                    <div class="profile-field-item">
+                        <span class="profile-field-label">Celestial Coordinate (Username)</span>
+                        <div class="profile-field-value" id="profile-username-el">wanderer</div>
+                    </div>
+                    
+                    <div class="profile-field-item">
+                        <span class="profile-field-label">Spirit Emblem (Avatar)</span>
+                        <div class="profile-field-value" id="profile-avatar-name-el">Raven</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-modal-actions">
+                <button class="btn-publish btn-logout" id="btn-profile-logout" onclick="performLogout()">Step Out of the House</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Logic Script -->
     <script src="app.js"></script>
 </body>

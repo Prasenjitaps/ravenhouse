@@ -942,6 +942,61 @@ window.submitRegister = async function() {
     }
 };
 
+// --- Profile Room Modal Operations ---
+window.openProfileModal = function() {
+    if (!sessionState.user) return;
+    
+    // Set fields with artistic names
+    document.getElementById('profile-display-name-el').innerText = sessionState.user.displayName;
+    document.getElementById('profile-username-el').innerText = sessionState.user.username;
+    
+    const avatarNames = {
+        'avatar-raven': 'Raven',
+        'avatar-moon': 'Moon',
+        'avatar-lantern': 'Lantern',
+        'avatar-pine': 'Pine',
+        'avatar-quill': 'Quill',
+        'avatar-moth': 'Moth'
+    };
+    const avatarName = avatarNames[sessionState.user.avatarId] || 'Soul';
+    document.getElementById('profile-avatar-name-el').innerText = avatarName;
+    
+    // Load avatar SVG
+    const avatarDisplay = document.getElementById('profile-avatar-display-el');
+    const activeOption = document.querySelector(`.avatar-option[data-avatar-id="${sessionState.user.avatarId}"]`);
+    if (activeOption) {
+        avatarDisplay.innerHTML = activeOption.querySelector('.avatar-svg-wrapper').innerHTML;
+    } else {
+        avatarDisplay.innerHTML = `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`;
+    }
+    
+    const profileModal = document.getElementById('profile-modal');
+    profileModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+};
+
+window.closeProfileModal = function() {
+    const profileModal = document.getElementById('profile-modal');
+    profileModal.classList.remove('active');
+    document.body.style.overflow = '';
+};
+
+window.performLogout = function() {
+    if (confirm("Do you wish to step out of the house (logout)?")) {
+        sessionState.user = null;
+        saveSession();
+        updateNavProfileUI();
+        closeProfileModal();
+        fetchPosts();
+    }
+};
+
+// Close modal by clicking outside
+const profileModal = document.getElementById('profile-modal');
+profileModal.addEventListener('click', (e) => {
+    if (e.target === profileModal) closeProfileModal();
+});
+
 // Check if user is logged in on startup
 function checkSessionOnLoad() {
     updateNavProfileUI();
@@ -1040,19 +1095,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     initBreathingGuide();
     checkSessionOnLoad();
 
-    // Logout capability
+    // Profile Modal Open capability
     const badge = document.getElementById('profile-badge-el');
     if (badge) {
         badge.style.cursor = 'pointer';
-        badge.title = "Step out of the house (logout)";
-        badge.addEventListener('click', () => {
-            if (confirm("Do you wish to step out of the house (logout)?")) {
-                sessionState.user = null;
-                saveSession();
-                updateNavProfileUI();
-                fetchPosts();
-            }
-        });
+        badge.title = "View Profile Room";
+        badge.addEventListener('click', openProfileModal);
     }
 
     // --- Mobile Navigation Drawer Toggle ---
