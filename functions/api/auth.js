@@ -32,7 +32,41 @@ export async function onRequestPost(context) {
         const hashedPassword = await hashPassword(password);
 
         if (action === 'register') {
-            const { displayName, avatarId } = body;
+            const { displayName, avatarId, turnstileToken } = body;
+            
+            // Verify Turnstile response if secret key is configured
+            if (env.TURNSTILE_SECRET_KEY) {
+                if (!turnstileToken) {
+                    return new Response(JSON.stringify({ error: "Please complete the security challenge." }), {
+                        status: 400,
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                }
+                
+                try {
+                    const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `secret=${encodeURIComponent(env.TURNSTILE_SECRET_KEY)}&response=${encodeURIComponent(turnstileToken)}`
+                    });
+                    
+                    const verifyResult = await verifyResponse.json();
+                    if (!verifyResult.success) {
+                        return new Response(JSON.stringify({ error: "Failed security verification. Are you a spirit?" }), {
+                            status: 400,
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                    }
+                } catch (verifyErr) {
+                    return new Response(JSON.stringify({ error: "Security check error: " + verifyErr.message }), {
+                        status: 500,
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                }
+            }
+
             if (!displayName || !avatarId) {
                 return new Response(JSON.stringify({ error: "Display name and avatar selection are required." }), {
                     status: 400,

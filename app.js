@@ -1005,8 +1005,19 @@ window.submitRegister = async function() {
     const password = document.getElementById('register-password').value.trim();
     const errorEl = document.getElementById('register-error-el');
     
+    // Extract Turnstile token
+    let turnstileToken = null;
+    if (typeof turnstile !== 'undefined') {
+        turnstileToken = turnstile.getResponse();
+    }
+    
     if (!displayName || !username || !password) {
         errorEl.innerText = "Please complete all profile fields.";
+        return;
+    }
+    
+    if (!turnstileToken) {
+        errorEl.innerText = "Please complete the security challenge.";
         return;
     }
     
@@ -1016,7 +1027,14 @@ window.submitRegister = async function() {
         const response = await fetch('/api/auth', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'register', username, password, displayName, avatarId: selectedAvatarId })
+            body: JSON.stringify({ 
+                action: 'register', 
+                username, 
+                password, 
+                displayName, 
+                avatarId: selectedAvatarId,
+                turnstileToken
+            })
         });
         
         if (response.ok) {
@@ -1029,10 +1047,18 @@ window.submitRegister = async function() {
             await fetchPosts();
         } else {
             errorEl.innerText = await parseErrorResponse(response, "Registration failed.");
+            // Reset Turnstile widget on failure
+            if (typeof turnstile !== 'undefined') {
+                turnstile.reset();
+            }
         }
     } catch (err) {
         errorEl.innerText = "Connection error. Please try again.";
         console.error("Registration error:", err);
+        // Reset Turnstile widget on failure
+        if (typeof turnstile !== 'undefined') {
+            turnstile.reset();
+        }
     }
 };
 
