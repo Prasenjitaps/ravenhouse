@@ -4,6 +4,19 @@
  */
 
 // --- Global States ---
+function escapeHTML(str) {
+    if (!str) return '';
+    return str.toString().replace(/[&<>"']/g, function(match) {
+        const escapeMap = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        };
+        return escapeMap[match];
+    });
+}
 let db = {
     creations: []
 };
@@ -675,11 +688,11 @@ function renderSanctuaryCards() {
         // Truncate contents visually if it's too long, add lightbox click
         const needsFade = card.body.length > 150 || card.img;
         const bodyHtml = needsFade 
-            ? `<div class="card-content fade-out">${card.body}</div>`
-            : `<div class="card-content">${card.body}</div>`;
+            ? `<div class="card-content fade-out">${escapeHTML(card.body)}</div>`
+            : `<div class="card-content">${escapeHTML(card.body)}</div>`;
             
         const imgHtml = card.img 
-            ? `<img src="${card.img}" alt="${card.title}" class="card-image">`
+            ? `<img src="${card.img}" alt="${escapeHTML(card.title)}" class="card-image">`
             : '';
             
         // Show delete button only if current user is the author
@@ -689,13 +702,13 @@ function renderSanctuaryCards() {
             
         cardEl.innerHTML = `
             <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${card.category}</div>
+                <div class="card-category">${escapeHTML(card.category)}</div>
                 ${imgHtml}
-                <h3 class="card-title">${card.title}</h3>
+                <h3 class="card-title">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${card.authorUsername}')">By ${card.author} <span class="compact-level-badge">${authorTitle}</span></span>
+                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}')" aria-label="Delete entry">
@@ -1263,12 +1276,12 @@ function renderRegistryCards(users) {
             <div class="registry-card-header">
                 <div class="registry-avatar">${avatarSvg}</div>
                 <div>
-                    <h4 class="registry-display-name">${user.displayName}</h4>
-                    <span class="registry-username">@${user.username}</span>
+                    <h4 class="registry-display-name">${escapeHTML(user.displayName)}</h4>
+                    <span class="registry-username">@${escapeHTML(user.username)}</span>
                 </div>
             </div>
             <div class="registry-card-stats">
-                <span class="registry-title-tag">${title}</span>
+                <span class="registry-title-tag">${escapeHTML(title)}</span>
                 <span class="registry-shards-count">✦ ${shards} Shards</span>
             </div>
         `;
@@ -1396,24 +1409,24 @@ function renderMemoryRoomCards(posts, grid) {
 
         const needsFade = card.body.length > 150 || card.img;
         const bodyHtml = needsFade 
-            ? `<div class="card-content fade-out">${card.body}</div>`
-            : `<div class="card-content">${card.body}</div>`;
+            ? `<div class="card-content fade-out">${escapeHTML(card.body)}</div>`
+            : `<div class="card-content">${escapeHTML(card.body)}</div>`;
             
         const imgHtml = card.img 
-            ? `<img src="${card.img}" alt="${card.title}" class="card-image">`
+            ? `<img src="${card.img}" alt="${escapeHTML(card.title)}" class="card-image">`
             : '';
             
         const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
 
         cardEl.innerHTML = `
             <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${card.category}</div>
+                <div class="card-category">${escapeHTML(card.category)}</div>
                 ${imgHtml}
-                <h3 class="card-title">${card.title}</h3>
+                <h3 class="card-title">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${card.authorUsername}')">By ${card.author}</span>
+                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}</span>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username); })" aria-label="Delete entry">
@@ -1571,9 +1584,9 @@ function renderBreezes(notifications) {
         const avatarSvg = avatarIcons[notif.senderAvatarId] || avatarIcons['avatar-raven'];
         let notifText = '';
         if (notif.type === 'follow') {
-            notifText = `<strong>${notif.senderDisplayName}</strong> joined your wind.`;
+            notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> joined your wind.`;
         } else if (notif.type === 'like') {
-            notifText = `<strong>${notif.senderDisplayName}</strong> found resonance in your creation <em>${notif.postTitle || 'Untitled'}</em>.`;
+            notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> found resonance in your creation <em>${escapeHTML(notif.postTitle || 'Untitled')}</em>.`;
         }
 
         const timeStr = timeAgo(notif.createdAt);
