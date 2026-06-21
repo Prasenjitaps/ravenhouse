@@ -30,31 +30,42 @@
                 <li class="nav-mobile-ornament">— ✦ ☾ ✦ —</li>
             </ul>
             
-            <!-- Navigation Profile / Authentication Status -->
-            <div class="nav-profile" id="nav-profile-el">
-                <button class="btn-nav-auth" id="btn-nav-login" onclick="openAuthModal()">Enter House</button>
-                <div class="profile-badge hidden" id="profile-badge-el">
-                    <div class="profile-avatar-icon" id="nav-avatar-icon-el">
-                        <!-- Inserted dynamically via JS -->
-                    </div>
-                    <span class="profile-name" id="nav-profile-name">Soul</span>
-                </div>
-                <!-- Breezes Notifications Trigger -->
-                <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
-                    <svg class="icon-breeze" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/>
+            <!-- Navigation Actions Wrapper -->
+            <div class="nav-actions">
+                <!-- Search Trigger Button -->
+                <button class="btn-search-trigger" id="btn-search-trigger" onclick="navigateToView('wanderers')" aria-label="Search registry">
+                    <svg class="icon-search" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
                 </button>
-                
-                <!-- Breezes Dropdown -->
-                <div class="breezes-dropdown glass hidden" id="breezes-dropdown-el">
-                    <div class="breezes-dropdown-header">
-                        <h4>Rustlings of the Wind</h4>
-                        <button class="btn-breezes-clear" onclick="clearAllBreezes(event)">Silence All</button>
+
+                <!-- Navigation Profile / Authentication Status -->
+                <div class="nav-profile" id="nav-profile-el">
+                    <button class="btn-nav-auth" id="btn-nav-login" onclick="openAuthModal()">Enter House</button>
+                    <div class="profile-badge hidden" id="profile-badge-el">
+                        <div class="profile-avatar-icon" id="nav-avatar-icon-el">
+                            <!-- Inserted dynamically via JS -->
+                        </div>
+                        <span class="profile-name" id="nav-profile-name">Soul</span>
                     </div>
-                    <div class="breezes-list" id="breezes-list-el">
-                        <!-- Inserted dynamically via JS -->
+                    <!-- Breezes Notifications Trigger -->
+                    <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
+                        <svg class="icon-breeze" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/>
+                        </svg>
+                        <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
+                    </button>
+                    
+                    <!-- Breezes Dropdown -->
+                    <div class="breezes-dropdown glass hidden" id="breezes-dropdown-el">
+                        <div class="breezes-dropdown-header">
+                            <h4>Rustlings of the Wind</h4>
+                            <button class="btn-breezes-clear" onclick="clearAllBreezes(event)">Silence All</button>
+                        </div>
+                        <div class="breezes-list" id="breezes-list-el">
+                            <!-- Inserted dynamically via JS -->
+                        </div>
                     </div>
                 </div>
             </div>
