@@ -24,14 +24,26 @@ export async function onRequestGet(context) {
         const user = await getAuthUser(request, db);
         const viewerUsername = user ? user.username : null;
 
-        // Fetch posts with liked status for the current viewer
-        const { results } = await db.prepare(`
+        const url = new URL(request.url);
+        const authorFilter = url.searchParams.get("author");
+
+        let query = `
             SELECT p.*, 
-                   (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked
+                   (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked,
+                   (SELECT COUNT(*) FROM posts WHERE author_username = p.author_username) AS author_post_count
             FROM posts p
             LEFT JOIN likes l ON p.id = l.post_id AND l.username = ?
-            ORDER BY p.created_at DESC
-        `).bind(viewerUsername).all();
+        `;
+        let params = [viewerUsername];
+
+        if (authorFilter) {
+            query += ` WHERE p.author_username = ?`;
+            params.push(authorFilter.trim().toLowerCase());
+        }
+
+        query += ` ORDER BY p.created_at DESC`;
+
+        const { results } = await db.prepare(query).bind(...params).all();
 
         // Map boolean fields appropriately
         const posts = results.map(row => ({
@@ -40,6 +52,7 @@ export async function onRequestGet(context) {
             body: row.body,
             author: row.author_display_name,
             authorUsername: row.author_username,
+            authorPostCount: row.author_post_count || 0,
             category: row.category,
             font: row.font,
             theme: row.theme,

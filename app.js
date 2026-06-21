@@ -154,31 +154,93 @@ function animateParticles() {
     requestAnimationFrame(animateParticles);
 }
 
-// --- Navigation & Section Observer ---
-const sections = document.querySelectorAll('section');
-const navLinks = document.querySelectorAll('.nav-link-item');
-
-const observerOptions = {
-    root: null,
-    threshold: 0.4,
-    rootMargin: "-70px 0px 0px 0px"
+// --- Poetic Progression & Points System ---
+window.getPoeticTitle = function(postsCount) {
+    if (postsCount <= 0) return "Silent Observer";
+    if (postsCount <= 2) return "Whispering Shadow";
+    if (postsCount <= 5) return "Scribe of Solitude";
+    if (postsCount <= 10) return "Weaver of Twilight";
+    if (postsCount <= 20) return "Archivist of Sorrows";
+    return "Sovereign Raven";
 };
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const id = entry.target.getAttribute('id');
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${id}`) {
-                    link.classList.add('active');
-                }
-            });
-        }
-    });
-}, observerOptions);
+window.calculateShadowSeeds = function(postsCount, totalLikes) {
+    return (postsCount * 10) + (totalLikes * 2);
+};
 
-sections.forEach(section => observer.observe(section));
+// --- SPA Hash-Based Routing ---
+window.navigateToView = function(viewHash) {
+    location.hash = `#${viewHash}`;
+};
+
+window.navigateToProfile = function(username) {
+    location.hash = `#profile/${username}`;
+};
+
+window.handleRoute = function() {
+    const hash = location.hash || '#sanctuary';
+    const views = document.querySelectorAll('.app-view');
+    views.forEach(v => v.classList.add('hidden'));
+
+    // Remove active class from all nav links
+    document.querySelectorAll('.nav-link-item').forEach(link => link.classList.remove('active'));
+
+    if (hash.startsWith('#profile/')) {
+        const username = hash.substring(9).trim();
+        const memoryView = document.getElementById('memory-room-view');
+        if (memoryView) {
+            memoryView.classList.remove('hidden');
+            loadMemoryRoom(username);
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+    }
+
+    let activeViewId = '';
+    let activeLinkId = '';
+
+    if (hash === '#sanctuary' || hash === '#hero' || hash === '') {
+        activeViewId = 'home-view';
+        activeLinkId = '#sanctuary';
+    } else if (hash === '#wanderers') {
+        activeViewId = 'wanderers-view';
+        activeLinkId = '#wanderers';
+        performRegistrySearch();
+    } else if (hash === '#yearners') {
+        activeViewId = 'yearners-view';
+        activeLinkId = '#yearners';
+    } else if (hash === '#writer') {
+        activeViewId = 'writer-view';
+        activeLinkId = '#writer';
+    } else if (hash === '#resonance') {
+        activeViewId = 'resonance-view';
+        activeLinkId = '#resonance';
+    } else if (hash === '#well') {
+        activeViewId = 'well-view';
+        activeLinkId = '#well';
+    }
+
+    const activeView = document.getElementById(activeViewId);
+    if (activeView) {
+        activeView.classList.remove('hidden');
+    }
+
+    const activeLink = document.querySelector(`.nav-link-item[href="${activeLinkId}"]`);
+    if (activeLink) {
+        activeLink.classList.add('active');
+    }
+
+    if (hash === '#sanctuary' && activeViewId === 'home-view') {
+        const sanctuarySec = document.getElementById('sanctuary');
+        if (sanctuarySec) {
+            sanctuarySec.scrollIntoView({ behavior: 'smooth' });
+        }
+    } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+};
+
+window.addEventListener('hashchange', window.handleRoute);
 
 // --- Ambient Sound Synthesis (Web Audio API) ---
 let audioCtx = null;
@@ -617,6 +679,8 @@ function renderSanctuaryCards() {
         // Show delete button only if current user is the author
         const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
             
+        const authorTitle = getPoeticTitle(card.authorPostCount || 0);
+            
         cardEl.innerHTML = `
             <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
                 <div class="card-category">${card.category}</div>
@@ -625,7 +689,7 @@ function renderSanctuaryCards() {
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author">By ${card.author}</span>
+                <span class="card-author" onclick="navigateToProfile('${card.authorUsername}')">By ${card.author} <span class="compact-level-badge">${authorTitle}</span></span>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}')" aria-label="Delete entry">
@@ -943,7 +1007,7 @@ window.submitRegister = async function() {
 };
 
 // --- Profile Room Modal Operations ---
-window.openProfileModal = function() {
+window.openProfileModal = async function() {
     if (!sessionState.user) return;
     
     // Set fields with artistic names
@@ -970,9 +1034,41 @@ window.openProfileModal = function() {
         avatarDisplay.innerHTML = `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`;
     }
     
+    // Set loading placeholders
+    const levelEl = document.getElementById('profile-level-el');
+    const seedsEl = document.getElementById('profile-seeds-el');
+    const socialEl = document.getElementById('profile-social-el');
+    
+    if (levelEl) levelEl.innerText = "Gleaning title...";
+    if (seedsEl) seedsEl.innerText = "Calculating seeds...";
+    if (socialEl) socialEl.innerText = "Syncing winds...";
+    
     const profileModal = document.getElementById('profile-modal');
     profileModal.classList.add('active');
     document.body.style.overflow = 'hidden';
+
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const response = await fetch(`/api/users?username=${encodeURIComponent(sessionState.user.username)}`, { headers });
+        if (response.ok) {
+            const data = await response.json();
+            const user = data.user;
+            
+            const title = getPoeticTitle(user.postsCount);
+            const seeds = calculateShadowSeeds(user.postsCount, user.totalLikes);
+            
+            if (levelEl) levelEl.innerText = title;
+            if (seedsEl) seedsEl.innerText = `✦ ${seeds} Seeds`;
+            if (socialEl) socialEl.innerHTML = `${user.followingCount} Winds Joined &middot; ${user.followersCount} Breezes Aligned`;
+        } else {
+            if (levelEl) levelEl.innerText = "Error loading details";
+        }
+    } catch (err) {
+        console.error("Error fetching self profile stats:", err);
+    }
 };
 
 window.closeProfileModal = function() {
@@ -987,6 +1083,7 @@ window.performLogout = function() {
         saveSession();
         updateNavProfileUI();
         closeProfileModal();
+        location.hash = '#sanctuary';
         fetchPosts();
     }
 };
@@ -1084,6 +1181,278 @@ function nextComfortPrompt() {
 nextPromptBtn.addEventListener('click', nextComfortPrompt);
 
 
+// --- Wanderers Registry & Memory Room Controllers ---
+let currentMemoryUser = null;
+
+window.performRegistrySearch = async function() {
+    const input = document.getElementById('search-registry-input');
+    const query = input ? input.value.trim() : '';
+    const grid = document.getElementById('registry-grid-el');
+    if (!grid) return;
+    
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Seeking wandering souls...</div>';
+    
+    try {
+        const headers = {};
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+        
+        const url = `/api/users?q=${encodeURIComponent(query)}`;
+        const response = await fetch(url, { headers });
+        if (response.ok) {
+            const data = await response.json();
+            renderRegistryCards(data.users);
+        } else {
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Error finding souls: ${await parseErrorResponse(response, "Query failed.")}</div>`;
+        }
+    } catch (err) {
+        console.error("Error searching registry:", err);
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to connect.</div>';
+    }
+};
+
+function renderRegistryCards(users) {
+    const grid = document.getElementById('registry-grid-el');
+    grid.innerHTML = '';
+    
+    if (users.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">No souls found matching those runes.</div>';
+        return;
+    }
+    
+    const avatarIcons = {
+        'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
+        'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
+        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
+        'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
+        'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
+        'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
+    };
+
+    users.forEach(user => {
+        const card = document.createElement('div');
+        card.className = 'glass registry-card font-serif';
+        card.onclick = () => {
+            navigateToProfile(user.username);
+        };
+        
+        const avatarSvg = avatarIcons[user.avatarId] || avatarIcons['avatar-raven'];
+        const title = getPoeticTitle(user.postsCount);
+        const seeds = calculateShadowSeeds(user.postsCount, user.totalLikes);
+        
+        card.innerHTML = `
+            <div class="registry-card-header">
+                <div class="registry-avatar">${avatarSvg}</div>
+                <div>
+                    <h4 class="registry-display-name">${user.displayName}</h4>
+                    <span class="registry-username">@${user.username}</span>
+                </div>
+            </div>
+            <div class="registry-card-stats">
+                <span class="registry-title-tag">${title}</span>
+                <span class="registry-seeds-count">✦ ${seeds} Seeds</span>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+window.loadMemoryRoom = async function(username) {
+    const avatarDisplay = document.getElementById('memory-avatar-display-el');
+    const displayNameEl = document.getElementById('memory-display-name-el');
+    const levelBadgeEl = document.getElementById('memory-level-badge-el');
+    const usernameEl = document.getElementById('memory-username-el');
+    const joinedEl = document.getElementById('memory-joined-el');
+    
+    const seedsEl = document.getElementById('memory-seeds-count-el');
+    const postsEl = document.getElementById('memory-posts-count-el');
+    const followersEl = document.getElementById('memory-followers-count-el');
+    const followingEl = document.getElementById('memory-following-count-el');
+    const followBtn = document.getElementById('btn-follow-user');
+    const postsGrid = document.getElementById('memory-room-grid');
+
+    if (!postsGrid) return;
+    postsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Gleaning creations...</div>';
+    
+    try {
+        const headers = {};
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+
+        const response = await fetch(`/api/users?username=${encodeURIComponent(username)}`, { headers });
+        if (!response.ok) {
+            postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load soul registry: ${await parseErrorResponse(response, "Loading failed.")}</div>`;
+            return;
+        }
+
+        const data = await response.json();
+        const user = data.user;
+        currentMemoryUser = user;
+
+        if (displayNameEl) displayNameEl.innerText = user.displayName;
+        if (usernameEl) usernameEl.innerText = `@${user.username}`;
+        
+        const date = new Date(user.createdAt);
+        if (joinedEl) joinedEl.innerText = `Arrived ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+        const title = getPoeticTitle(user.postsCount);
+        if (levelBadgeEl) levelBadgeEl.innerText = title;
+
+        const seeds = calculateShadowSeeds(user.postsCount, user.totalLikes);
+        if (seedsEl) seedsEl.innerText = seeds;
+        if (postsEl) postsEl.innerText = user.postsCount;
+        if (followersEl) followersEl.innerText = user.followersCount;
+        if (followingEl) followingEl.innerText = user.followingCount;
+
+        // Avatar
+        const avatarIcons = {
+            'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
+            'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
+            'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
+            'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
+            'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
+            'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
+        };
+        if (avatarDisplay) {
+            avatarDisplay.innerHTML = avatarIcons[user.avatarId] || avatarIcons['avatar-raven'];
+        }
+
+        // Follow Button config
+        if (followBtn) {
+            if (sessionState.user && sessionState.user.username.trim().toLowerCase() === user.username.trim().toLowerCase()) {
+                followBtn.style.display = 'none';
+            } else {
+                followBtn.style.display = 'inline-flex';
+                followBtn.innerText = user.isFollowing ? 'Wind Joined' : 'Join Wind';
+                if (user.isFollowing) {
+                    followBtn.classList.add('active');
+                } else {
+                    followBtn.classList.remove('active');
+                }
+            }
+        }
+
+        // Fetch user posts
+        const postsRes = await fetch(`/api/posts?author=${encodeURIComponent(user.username)}`, { headers });
+        if (postsRes.ok) {
+            const postsData = await postsRes.json();
+            renderMemoryRoomCards(postsData.posts, postsGrid);
+        } else {
+            postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load creations: ${await parseErrorResponse(postsRes, "Load failed.")}</div>`;
+        }
+
+    } catch (err) {
+        console.error("Error loading Memory Room:", err);
+        postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Connection error.</div>`;
+    }
+};
+
+function renderMemoryRoomCards(posts, grid) {
+    grid.innerHTML = '';
+    if (posts.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">No creations released into the wind yet.</div>';
+        return;
+    }
+
+    posts.forEach(card => {
+        const cardEl = document.createElement('div');
+        cardEl.className = `glass gallery-card ${card.theme} ${card.font}`;
+        cardEl.id = `memory-card-${card.id}`;
+
+        const needsFade = card.body.length > 150 || card.img;
+        const bodyHtml = needsFade 
+            ? `<div class="card-content fade-out">${card.body}</div>`
+            : `<div class="card-content">${card.body}</div>`;
+            
+        const imgHtml = card.img 
+            ? `<img src="${card.img}" alt="${card.title}" class="card-image">`
+            : '';
+            
+        const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
+
+        cardEl.innerHTML = `
+            <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
+                <div class="card-category">${card.category}</div>
+                ${imgHtml}
+                <h3 class="card-title">${card.title}</h3>
+                ${bodyHtml}
+            </div>
+            <div class="card-footer">
+                <span class="card-author" onclick="navigateToProfile('${card.authorUsername}')">By ${card.author}</span>
+                <div class="card-actions">
+                    ${isAuthor ? `
+                        <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username); })" aria-label="Delete entry">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    ` : ''}
+                    <button class="btn-card-action btn-like ${card.liked ? 'liked' : ''}" onclick="toggleLike('${card.id}').then(() => { if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username); })" aria-label="Like entry">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span class="like-count">${card.likes}</span>
+                    </button>
+                </div>
+            </div>
+        `;
+        grid.appendChild(cardEl);
+    });
+}
+
+window.toggleFollowUser = async function() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) before joining a wind.");
+        openAuthModal();
+        return;
+    }
+    if (!currentMemoryUser) return;
+
+    const followBtn = document.getElementById('btn-follow-user');
+    if (!followBtn) return;
+    followBtn.disabled = true;
+
+    try {
+        const response = await fetch('/api/follows', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ username: currentMemoryUser.username })
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            currentMemoryUser.isFollowing = data.followed;
+            currentMemoryUser.followersCount = data.followersCount;
+            
+            // Update UI
+            document.getElementById('memory-followers-count-el').innerText = data.followersCount;
+            followBtn.innerText = data.followed ? 'Wind Joined' : 'Join Wind';
+            if (data.followed) {
+                followBtn.classList.add('active');
+            } else {
+                followBtn.classList.remove('active');
+            }
+        } else {
+            alert(await parseErrorResponse(response, "Failed to toggle follow state."));
+        }
+    } catch (err) {
+        console.error("Error toggling follow:", err);
+        alert("Connection error.");
+    } finally {
+        followBtn.disabled = false;
+    }
+};
+
+
 // --- App Initialization Hook ---
 document.addEventListener('DOMContentLoaded', async () => {
     loadSession();
@@ -1094,6 +1463,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupEditorHooks();
     initBreathingGuide();
     checkSessionOnLoad();
+    window.handleRoute();
 
     // Profile Modal Open capability
     const badge = document.getElementById('profile-badge-el');

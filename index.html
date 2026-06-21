@@ -22,6 +22,7 @@
             </a>
             <ul class="nav-links">
                 <li><a href="#sanctuary" class="nav-link-item">Sanctuary</a></li>
+                <li><a href="#wanderers" class="nav-link-item">Wanderers</a></li>
                 <li><a href="#yearners" class="nav-link-item">Yearner's Corner</a></li>
                 <li><a href="#writer" class="nav-link-item">Writing Desk</a></li>
                 <li><a href="#resonance" class="nav-link-item">Resonance Chamber</a></li>
@@ -48,8 +49,10 @@
         </div>
     </header>
 
-    <!-- Hero / Landing Section -->
-    <section id="hero" class="hero">
+    <!-- Home View -->
+    <div id="home-view" class="app-view">
+        <!-- Hero / Landing Section -->
+        <section id="hero" class="hero">
         <div class="hero-bg-layer" id="hero-bg-layer"></div>
 
         <!-- Atmospheric floating orbs -->
@@ -178,9 +181,89 @@ And the smell of damp pine.</div>
             </div>
         </div>
     </section>
+    </div>
 
-    <!-- Yearner's Corner -->
-    <section id="yearners">
+    <!-- Wanderers View -->
+    <div id="wanderers-view" class="app-view hidden">
+        <section id="wanderers">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Wanderers Registry</h2>
+                    <p>Seek other souls who have found their way to the house</p>
+                </div>
+                
+                <div class="search-registry-container">
+                    <input type="text" id="search-registry-input" class="input-flat search-input" placeholder="Search by pen name or coordinate...">
+                    <button class="btn-publish btn-search" id="btn-search-registry" onclick="performRegistrySearch()">Search Registry</button>
+                </div>
+
+                <div class="registry-grid" id="registry-grid-el">
+                    <!-- Dynamic cards will be rendered here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Memory Room View (Public Profile) -->
+    <div id="memory-room-view" class="app-view hidden">
+        <section id="memory-room">
+            <div class="container">
+                <div class="profile-header-card glass">
+                    <div class="profile-header-main">
+                        <div class="profile-avatar-display" id="memory-avatar-display-el">
+                            <!-- Avatar SVG -->
+                        </div>
+                        <div class="profile-header-text">
+                            <div class="profile-name-row">
+                                <h2 id="memory-display-name-el">Lost Sailor</h2>
+                                <span class="profile-level-badge" id="memory-level-badge-el">Scribe of Solitude</span>
+                            </div>
+                            <span class="profile-handle" id="memory-username-el">@lost_sailor</span>
+                            <p class="profile-joined-date" id="memory-joined-el">Arrived June 19, 2026</p>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-stats-row">
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-val" id="memory-seeds-count-el">48</span>
+                            <span class="profile-stat-lbl">Shadow Seeds</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-val" id="memory-posts-count-el">3</span>
+                            <span class="profile-stat-lbl">Creations</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-val" id="memory-followers-count-el">12</span>
+                            <span class="profile-stat-lbl">Breezes Aligned</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-val" id="memory-following-count-el">8</span>
+                            <span class="profile-stat-lbl">Winds Joined</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-actions-row">
+                        <button class="btn-publish btn-follow" id="btn-follow-user" onclick="toggleFollowUser()">Join Wind</button>
+                        <button class="btn-secondary" onclick="navigateToView('wanderers')">Return to Registry</button>
+                    </div>
+                </div>
+
+                <div class="section-header reveal" style="margin-top: 4rem;">
+                    <h3>Creations of this Soul</h3>
+                    <p>Writings and sentiments released into the house by this wanderer</p>
+                </div>
+
+                <div class="gallery-grid" id="memory-room-grid">
+                    <!-- User's posts will be rendered here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Yearner's Corner View -->
+    <div id="yearners-view" class="app-view hidden">
+        <!-- Yearner's Corner -->
+        <section id="yearners">
         <div class="container">
             <div class="section-header reveal">
                 <h2>The Yearner's Corner</h2>
@@ -288,10 +371,13 @@ And the smell of damp pine.</div>
                 </div>
             </div>
         </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- The Writing Desk -->
-    <section id="writer">
+    <!-- Writing Desk View -->
+    <div id="writer-view" class="app-view hidden">
+        <!-- The Writing Desk -->
+        <section id="writer">
         <div class="container">
             <div class="section-header reveal">
                 <h2>The Writing Desk</h2>
@@ -347,10 +433,13 @@ And the smell of damp pine.</div>
                 </div>
             </div>
         </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- Resonance Chamber -->
-    <section id="resonance">
+    <!-- Resonance Chamber View -->
+    <div id="resonance-view" class="app-view hidden">
+        <!-- Resonance Chamber -->
+        <section id="resonance">
         <div class="container">
             <div class="section-header reveal">
                 <h2>The Resonance Chamber</h2>
@@ -420,10 +509,13 @@ And the smell of damp pine.</div>
                 </div>
             </div>
         </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- The Whispering Well -->
-    <section id="well">
+    <!-- Whispering Well View -->
+    <div id="well-view" class="app-view hidden">
+        <!-- The Whispering Well -->
+        <section id="well">
         <div class="container">
             <div class="section-header reveal">
                 <h2>The Whispering Well</h2>
@@ -447,7 +539,8 @@ And the smell of damp pine.</div>
                 <button class="btn-primary btn-well" id="btn-next-prompt">Whisper another comfort</button>
             </div>
         </div>
-    </section>
+        </section>
+    </div>
 
     <!-- Footer -->
     <footer>
@@ -607,6 +700,21 @@ And the smell of damp pine.</div>
                     <div class="profile-field-item">
                         <span class="profile-field-label">Spirit Emblem (Avatar)</span>
                         <div class="profile-field-value" id="profile-avatar-name-el">Raven</div>
+                    </div>
+
+                    <div class="profile-field-item">
+                        <span class="profile-field-label">Poetic Title (Level)</span>
+                        <div class="profile-field-value" id="profile-level-el">Silent Observer</div>
+                    </div>
+
+                    <div class="profile-field-item">
+                        <span class="profile-field-label">Shadow Seeds (Raven Food)</span>
+                        <div class="profile-field-value" id="profile-seeds-el">✦ 0 Seeds</div>
+                    </div>
+
+                    <div class="profile-field-item">
+                        <span class="profile-field-label">Winds & Breezes</span>
+                        <div class="profile-field-value" id="profile-social-el">0 Winds Joined &middot; 0 Breezes Aligned</div>
                     </div>
                 </div>
             </div>

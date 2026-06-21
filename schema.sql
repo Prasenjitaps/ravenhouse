@@ -49,3 +49,11 @@ And the smell of damp pine.', 'nocturne', 'Nocturne', 'poetry', 'font-serif', 't
 ('card-journal-1', 'June 19 - Quiet Rooms', 'Walked past the old greenhouse today. The glass is cracked, and wild ivy has claimed the frames. It felt comforting to see something broken become so alive. Maybe that is the trick. You do not fix the glass; you just let the green grow through.', 'solitary_crow', 'Solitary Crow', 'journal', 'font-typewriter', 'theme-mist', NULL, 18, 1718814000000),
 ('card-art-2', 'The Lonely Guide', 'Even in the storm, the light keeps spinning. It does not promise to stop the wind or calm the waves; it only promises that it will continue to shine. That is enough.', 'autumn_wind', 'Autumn Wind', 'creation', 'font-serif', 'theme-raven', 'assets/artwork_2.png', 42, 1718814600000);
 
+CREATE TABLE IF NOT EXISTS follows (
+    follower_username TEXT,
+    following_username TEXT,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (follower_username, following_username),
+    FOREIGN KEY (follower_username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (following_username) REFERENCES users(username) ON DELETE CASCADE
+);
