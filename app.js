@@ -908,10 +908,13 @@ function updateNavProfileUI() {
     const badge = document.getElementById('profile-badge-el');
     const nameEl = document.getElementById('nav-profile-name');
     const avatarIconEl = document.getElementById('nav-avatar-icon-el');
+    const breezesTrigger = document.getElementById('btn-breezes-trigger');
+    const breezesDropdown = document.getElementById('breezes-dropdown-el');
     
     if (sessionState.user) {
         loginBtn.classList.add('hidden');
         badge.classList.remove('hidden');
+        if (breezesTrigger) breezesTrigger.classList.remove('hidden');
         nameEl.innerText = sessionState.user.displayName;
         
         // Pre-populate Writing Desk pen name with user's display name
@@ -927,15 +930,23 @@ function updateNavProfileUI() {
         } else {
             avatarIconEl.innerHTML = `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`;
         }
+
+        // Start polling notifications
+        startBreezesPolling();
     } else {
         loginBtn.classList.remove('hidden');
         badge.classList.add('hidden');
+        if (breezesTrigger) breezesTrigger.classList.add('hidden');
+        if (breezesDropdown) breezesDropdown.classList.add('hidden');
         
         // Reset Pen Name input
         const authorInput = document.getElementById('editor-author-input');
         if (authorInput) {
             authorInput.value = '';
         }
+
+        // Stop polling notifications
+        stopBreezesPolling();
     }
 }
 
@@ -1473,9 +1484,198 @@ window.toggleFollowUser = async function() {
 };
 
 
+// --- Breezes (Notifications) Helper Functions ---
+let breezesInterval = null;
+
+function timeAgo(timestamp) {
+    const diffMs = Date.now() - timestamp;
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const diffHour = Math.floor(diffMin / 60);
+    const diffDay = Math.floor(diffHour / 24);
+
+    if (diffSec < 60) return 'just now';
+    if (diffMin < 60) return `${diffMin}m ago`;
+    if (diffHour < 24) return `${diffHour}h ago`;
+    return `${diffDay}d ago`;
+}
+
+window.fetchBreezes = async function() {
+    if (!sessionState.user) return;
+
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+
+        const response = await fetch('/api/notifications', { headers });
+        if (response.ok) {
+            const data = await response.json();
+            renderBreezes(data.notifications);
+        }
+    } catch (err) {
+        console.error("Error fetching breezes:", err);
+    }
+};
+
+function renderBreezes(notifications) {
+    const badge = document.getElementById('breezes-unread-badge-el');
+    const list = document.getElementById('breezes-list-el');
+    if (!badge || !list) return;
+
+    const unreadCount = notifications.filter(n => !n.isRead).length;
+
+    if (unreadCount > 0) {
+        badge.innerText = unreadCount;
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+
+    list.innerHTML = '';
+
+    if (notifications.length === 0) {
+        list.innerHTML = '<div class="breezes-empty">The wind is still. No whispers have reached your soul yet.</div>';
+        return;
+    }
+
+    const avatarIcons = {
+        'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
+        'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
+        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
+        'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
+        'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
+        'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
+    };
+
+    notifications.forEach(notif => {
+        const item = document.createElement('div');
+        item.className = `breeze-item ${notif.isRead ? '' : 'unread'}`;
+        
+        // Handle click on notification
+        item.addEventListener('click', async () => {
+            await window.markBreezeAsRead(notif.id);
+            
+            // Close dropdown
+            const dropdown = document.getElementById('breezes-dropdown-el');
+            if (dropdown) dropdown.classList.add('hidden');
+
+            if (notif.type === 'follow') {
+                navigateToProfile(notif.senderUsername);
+            } else if (notif.type === 'like' && notif.postId) {
+                openPoemModal(notif.postId);
+            }
+        });
+
+        const avatarSvg = avatarIcons[notif.senderAvatarId] || avatarIcons['avatar-raven'];
+        let notifText = '';
+        if (notif.type === 'follow') {
+            notifText = `<strong>${notif.senderDisplayName}</strong> joined your wind.`;
+        } else if (notif.type === 'like') {
+            notifText = `<strong>${notif.senderDisplayName}</strong> found resonance in your creation <em>${notif.postTitle || 'Untitled'}</em>.`;
+        }
+
+        const timeStr = timeAgo(notif.createdAt);
+
+        item.innerHTML = `
+            <div class="breeze-item-avatar">${avatarSvg}</div>
+            <div class="breeze-item-body">
+                <span class="breeze-item-text">${notifText}</span>
+                <span class="breeze-item-time">${timeStr}</span>
+            </div>
+        `;
+
+        list.appendChild(item);
+    });
+}
+
+window.toggleBreezesDropdown = function() {
+    const dropdown = document.getElementById('breezes-dropdown-el');
+    if (!dropdown) return;
+
+    dropdown.classList.toggle('hidden');
+    if (!dropdown.classList.contains('hidden')) {
+        window.fetchBreezes();
+    }
+};
+
+window.markBreezeAsRead = async function(id) {
+    if (!sessionState.user) return;
+
+    try {
+        const response = await fetch('/api/notifications', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ action: 'mark_read', id: id })
+        });
+        
+        if (response.ok) {
+            await window.fetchBreezes();
+        }
+    } catch (err) {
+        console.error("Error marking breeze as read:", err);
+    }
+};
+
+window.clearAllBreezes = async function(event) {
+    if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+    if (!sessionState.user) return;
+
+    if (confirm("Do you wish to clear all rustlings from the wind?")) {
+        try {
+            const response = await fetch('/api/notifications', {
+                method: 'DELETE',
+                headers: {
+                    'X-Auth-Username': sessionState.user.username,
+                    'X-Auth-Password-Hash': sessionState.user.passwordHash
+                }
+            });
+            
+            if (response.ok) {
+                await window.fetchBreezes();
+            }
+        } catch (err) {
+            console.error("Error clearing breezes:", err);
+        }
+    }
+};
+
+function startBreezesPolling() {
+    stopBreezesPolling();
+    window.fetchBreezes();
+    breezesInterval = setInterval(window.fetchBreezes, 60000); // every 60s
+}
+
+function stopBreezesPolling() {
+    if (breezesInterval) {
+        clearInterval(breezesInterval);
+        breezesInterval = null;
+    }
+}
+
+
 // --- App Initialization Hook ---
 document.addEventListener('DOMContentLoaded', async () => {
     loadSession();
+    
+    // Close breezes dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        const dropdown = document.getElementById('breezes-dropdown-el');
+        const trigger = document.getElementById('btn-breezes-trigger');
+        if (dropdown && !dropdown.classList.contains('hidden')) {
+            if (trigger && !trigger.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        }
+    });
     
     initCanvas();
     await fetchPosts();

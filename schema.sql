@@ -57,3 +57,17 @@ CREATE TABLE IF NOT EXISTS follows (
     FOREIGN KEY (follower_username) REFERENCES users(username) ON DELETE CASCADE,
     FOREIGN KEY (following_username) REFERENCES users(username) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    recipient_username TEXT NOT NULL,
+    sender_username TEXT NOT NULL,
+    type TEXT NOT NULL, -- 'follow', 'like'
+    post_id TEXT, -- nullable, for 'like' notifications
+    is_read INTEGER DEFAULT 0, -- 0 for false, 1 for true
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (recipient_username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (sender_username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+

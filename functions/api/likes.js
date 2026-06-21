@@ -40,11 +40,11 @@ export async function onRequestPost(context) {
         }
 
         // Check if the post exists
-        const postExists = await db.prepare("SELECT 1 FROM posts WHERE id = ?")
+        const post = await db.prepare("SELECT author_username FROM posts WHERE id = ?")
             .bind(postId)
             .first();
 
-        if (!postExists) {
+        if (!post) {
             return new Response(JSON.stringify({ error: "Post not found." }), {
                 status: 404,
                 headers: { 'Content-Type': 'application/json' }
@@ -59,18 +59,31 @@ export async function onRequestPost(context) {
         let liked = false;
 
         if (existingLike) {
-            // Unlike post: remove like row and decrement likes_count
+            // Unlike post: remove like row, decrement likes_count, delete notification
             await db.batch([
                 db.prepare("DELETE FROM likes WHERE username = ? AND post_id = ?").bind(user.username, postId),
-                db.prepare("UPDATE posts SET likes_count = MAX(0, likes_count - 1) WHERE id = ?").bind(postId)
+                db.prepare("UPDATE posts SET likes_count = MAX(0, likes_count - 1) WHERE id = ?").bind(postId),
+                db.prepare("DELETE FROM notifications WHERE sender_username = ? AND post_id = ? AND type = 'like'").bind(user.username, postId)
             ]);
             liked = false;
         } else {
-            // Like post: add like row and increment likes_count
-            await db.batch([
+            // Like post: add like row, increment likes_count
+            const batchOps = [
                 db.prepare("INSERT INTO likes (username, post_id) VALUES (?, ?)").bind(user.username, postId),
                 db.prepare("UPDATE posts SET likes_count = likes_count + 1 WHERE id = ?").bind(postId)
-            ]);
+            ];
+            // If the post author is not the liker, add notification
+            if (post.author_username.trim().toLowerCase() !== user.username.trim().toLowerCase()) {
+                const newNotifId = crypto.randomUUID();
+                const timestamp = Date.now();
+                batchOps.push(
+                    db.prepare(`
+                        INSERT INTO notifications (id, recipient_username, sender_username, type, post_id, is_read, created_at)
+                        VALUES (?, ?, ?, 'like', ?, 0, ?)
+                    `).bind(newNotifId, post.author_username, user.username, postId, timestamp)
+                );
+            }
+            await db.batch(batchOps);
             liked = true;
         }
 

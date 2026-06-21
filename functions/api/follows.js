@@ -70,16 +70,22 @@ export async function onRequestPost(context) {
         const timestamp = Date.now();
 
         if (existingFollow) {
-            // Unfollow
-            await db.prepare("DELETE FROM follows WHERE follower_username = ? AND following_username = ?")
-                .bind(selfLower, targetLower)
-                .run();
+            // Unfollow: delete follow record and delete notification
+            await db.batch([
+                db.prepare("DELETE FROM follows WHERE follower_username = ? AND following_username = ?").bind(selfLower, targetLower),
+                db.prepare("DELETE FROM notifications WHERE sender_username = ? AND recipient_username = ? AND type = 'follow'").bind(selfLower, targetLower)
+            ]);
             followed = false;
         } else {
-            // Follow
-            await db.prepare("INSERT INTO follows (follower_username, following_username, created_at) VALUES (?, ?, ?)")
-                .bind(selfLower, targetLower, timestamp)
-                .run();
+            // Follow: insert follow record and insert notification
+            const newNotifId = crypto.randomUUID();
+            await db.batch([
+                db.prepare("INSERT INTO follows (follower_username, following_username, created_at) VALUES (?, ?, ?)").bind(selfLower, targetLower, timestamp),
+                db.prepare(`
+                    INSERT INTO notifications (id, recipient_username, sender_username, type, post_id, is_read, created_at)
+                    VALUES (?, ?, ?, 'follow', NULL, 0, ?)
+                `).bind(newNotifId, targetLower, selfLower, timestamp)
+            ]);
             followed = true;
         }
 

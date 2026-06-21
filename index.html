@@ -39,6 +39,24 @@
                     </div>
                     <span class="profile-name" id="nav-profile-name">Soul</span>
                 </div>
+                <!-- Breezes Notifications Trigger -->
+                <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
+                    <svg class="icon-breeze" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/>
+                    </svg>
+                    <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
+                </button>
+                
+                <!-- Breezes Dropdown -->
+                <div class="breezes-dropdown glass hidden" id="breezes-dropdown-el">
+                    <div class="breezes-dropdown-header">
+                        <h4>Rustlings of the Wind</h4>
+                        <button class="btn-breezes-clear" onclick="clearAllBreezes(event)">Silence All</button>
+                    </div>
+                    <div class="breezes-list" id="breezes-list-el">
+                        <!-- Inserted dynamically via JS -->
+                    </div>
+                </div>
             </div>
 
             <button class="menu-toggle" id="menu-toggle-el" aria-label="Toggle navigation menu" aria-expanded="false">
