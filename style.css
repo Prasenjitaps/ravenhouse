@@ -1590,6 +1590,18 @@ section + section::before {
     section    { padding: 4.5rem 0; }
     .editor-container { padding: 1.5rem; }
     .modal-content    { padding: 2rem; }
+
+    /* Compact Profile Badge for Mobile/Tablet */
+    .profile-name {
+        display: none !important;
+    }
+    .profile-badge {
+        padding: 0.35rem;
+        gap: 0;
+    }
+    .nav-profile {
+        margin-right: 0.75rem;
+    }
 }
 
 @media (max-width: 480px) {
@@ -1714,17 +1726,16 @@ section + section::before {
     /* Profile Nav and Auth Modal Mobile */
     .nav-profile {
         margin-left: auto;
-        margin-right: 0.75rem;
+        margin-right: 0.5rem;
     }
     
     .profile-name {
-        display: inline-block;
-        font-size: 0.8rem;
-        max-width: 70px;
+        display: none !important;
     }
     
     .profile-badge {
-        padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+        padding: 0.35rem;
+        gap: 0;
     }
     
     .auth-modal-content {
@@ -2261,6 +2272,29 @@ section + section::before {
         left: 1rem;
         width: auto;
         max-width: none;
+    }
+}
+
+/* Mobile Profile Stacking and Avatar selector */
+@media (max-width: 580px) {
+    .profile-details-box {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+        padding: 1rem;
+    }
+
+    .avatar-selection-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 0.6rem;
+    }
+}
+
+/* Extremely Narrow Screen Header Optimization */
+@media (max-width: 380px) {
+    .logo span {
+        display: none;
     }
 }
 
