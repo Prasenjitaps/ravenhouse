@@ -1511,7 +1511,7 @@ section + section::before {
     .writer-layout { grid-template-columns: 1fr; gap: 2.5rem; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .menu-toggle {
         display: flex;
         flex-direction: column;
@@ -2013,7 +2013,7 @@ section + section::before {
     border-bottom: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .profile-header-main {
         flex-direction: column;
         text-align: center;

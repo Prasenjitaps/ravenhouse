@@ -205,7 +205,13 @@ window.handleRoute = function() {
     } else if (hash === '#wanderers') {
         activeViewId = 'wanderers-view';
         activeLinkId = '#wanderers';
-        performRegistrySearch();
+        
+        const input = document.getElementById('search-registry-input');
+        if (input) input.value = '';
+        const grid = document.getElementById('registry-grid-el');
+        if (grid) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic; margin-top: 2rem;">Type a pen name or celestial coordinate to search for a soul.</div>';
+        }
     } else if (hash === '#yearners') {
         activeViewId = 'yearners-view';
         activeLinkId = '#yearners';
@@ -1260,6 +1266,8 @@ function renderRegistryCards(users) {
 }
 
 window.loadMemoryRoom = async function(username) {
+    currentMemoryUser = null; // Prevent race conditions
+    
     const avatarDisplay = document.getElementById('memory-avatar-display-el');
     const displayNameEl = document.getElementById('memory-display-name-el');
     const levelBadgeEl = document.getElementById('memory-level-badge-el');
@@ -1272,6 +1280,18 @@ window.loadMemoryRoom = async function(username) {
     const followingEl = document.getElementById('memory-following-count-el');
     const followBtn = document.getElementById('btn-follow-user');
     const postsGrid = document.getElementById('memory-room-grid');
+
+    // Instantly reset UI elements to prevent showing stale user data while loading
+    if (displayNameEl) displayNameEl.innerText = "Gleaning soul details...";
+    if (usernameEl) usernameEl.innerText = "...";
+    if (levelBadgeEl) levelBadgeEl.innerText = "";
+    if (joinedEl) joinedEl.innerText = "";
+    if (seedsEl) seedsEl.innerText = "...";
+    if (postsEl) postsEl.innerText = "...";
+    if (followersEl) followersEl.innerText = "...";
+    if (followingEl) followingEl.innerText = "...";
+    if (followBtn) followBtn.style.display = 'none';
+    if (avatarDisplay) avatarDisplay.innerHTML = "";
 
     if (!postsGrid) return;
     postsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Gleaning creations...</div>';
@@ -1471,6 +1491,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         badge.style.cursor = 'pointer';
         badge.title = "View Profile Room";
         badge.addEventListener('click', openProfileModal);
+    }
+
+    // Wanderers Registry Search Input keydown hook
+    const searchInput = document.getElementById('search-registry-input');
+    if (searchInput) {
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                performRegistrySearch();
+            }
+        });
     }
 
     // --- Mobile Navigation Drawer Toggle ---
