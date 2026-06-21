@@ -1840,7 +1840,7 @@ section + section::before {
     font-style: italic;
 }
 
-.registry-seeds-count {
+.registry-shards-count {
     font-size: 0.75rem;
     color: var(--color-accent-gold);
     font-weight: 500;
@@ -1941,7 +1941,7 @@ section + section::before {
     font-weight: 700;
     color: var(--text-primary);
 }
-.profile-stat-val#memory-seeds-count-el {
+.profile-stat-val#memory-shards-count-el {
     color: var(--color-accent-gold);
 }
 .profile-stat-lbl {

@@ -164,7 +164,7 @@ window.getPoeticTitle = function(postsCount) {
     return "Sovereign Raven";
 };
 
-window.calculateShadowSeeds = function(postsCount, totalLikes) {
+window.calculateSilverShards = function(postsCount, totalLikes) {
     return (postsCount * 10) + (totalLikes * 2);
 };
 
@@ -1042,11 +1042,11 @@ window.openProfileModal = async function() {
     
     // Set loading placeholders
     const levelEl = document.getElementById('profile-level-el');
-    const seedsEl = document.getElementById('profile-seeds-el');
+    const shardsEl = document.getElementById('profile-shards-el');
     const socialEl = document.getElementById('profile-social-el');
     
     if (levelEl) levelEl.innerText = "Gleaning title...";
-    if (seedsEl) seedsEl.innerText = "Calculating seeds...";
+    if (shardsEl) shardsEl.innerText = "Calculating shards...";
     if (socialEl) socialEl.innerText = "Syncing winds...";
     
     const profileModal = document.getElementById('profile-modal');
@@ -1064,10 +1064,10 @@ window.openProfileModal = async function() {
             const user = data.user;
             
             const title = getPoeticTitle(user.postsCount);
-            const seeds = calculateShadowSeeds(user.postsCount, user.totalLikes);
+            const shards = calculateSilverShards(user.postsCount, user.totalLikes);
             
             if (levelEl) levelEl.innerText = title;
-            if (seedsEl) seedsEl.innerText = `✦ ${seeds} Seeds`;
+            if (shardsEl) shardsEl.innerText = `✦ ${shards} Shards`;
             if (socialEl) socialEl.innerHTML = `${user.followingCount} Winds Joined &middot; ${user.followersCount} Breezes Aligned`;
         } else {
             if (levelEl) levelEl.innerText = "Error loading details";
@@ -1246,7 +1246,7 @@ function renderRegistryCards(users) {
         
         const avatarSvg = avatarIcons[user.avatarId] || avatarIcons['avatar-raven'];
         const title = getPoeticTitle(user.postsCount);
-        const seeds = calculateShadowSeeds(user.postsCount, user.totalLikes);
+        const shards = calculateSilverShards(user.postsCount, user.totalLikes);
         
         card.innerHTML = `
             <div class="registry-card-header">
@@ -1258,7 +1258,7 @@ function renderRegistryCards(users) {
             </div>
             <div class="registry-card-stats">
                 <span class="registry-title-tag">${title}</span>
-                <span class="registry-seeds-count">✦ ${seeds} Seeds</span>
+                <span class="registry-shards-count">✦ ${shards} Shards</span>
             </div>
         `;
         grid.appendChild(card);
@@ -1274,7 +1274,7 @@ window.loadMemoryRoom = async function(username) {
     const usernameEl = document.getElementById('memory-username-el');
     const joinedEl = document.getElementById('memory-joined-el');
     
-    const seedsEl = document.getElementById('memory-seeds-count-el');
+    const shardsEl = document.getElementById('memory-shards-count-el');
     const postsEl = document.getElementById('memory-posts-count-el');
     const followersEl = document.getElementById('memory-followers-count-el');
     const followingEl = document.getElementById('memory-following-count-el');
@@ -1286,7 +1286,7 @@ window.loadMemoryRoom = async function(username) {
     if (usernameEl) usernameEl.innerText = "...";
     if (levelBadgeEl) levelBadgeEl.innerText = "";
     if (joinedEl) joinedEl.innerText = "";
-    if (seedsEl) seedsEl.innerText = "...";
+    if (shardsEl) shardsEl.innerText = "...";
     if (postsEl) postsEl.innerText = "...";
     if (followersEl) followersEl.innerText = "...";
     if (followingEl) followingEl.innerText = "...";
@@ -1322,8 +1322,8 @@ window.loadMemoryRoom = async function(username) {
         const title = getPoeticTitle(user.postsCount);
         if (levelBadgeEl) levelBadgeEl.innerText = title;
 
-        const seeds = calculateShadowSeeds(user.postsCount, user.totalLikes);
-        if (seedsEl) seedsEl.innerText = seeds;
+        const shards = calculateSilverShards(user.postsCount, user.totalLikes);
+        if (shardsEl) shardsEl.innerText = shards;
         if (postsEl) postsEl.innerText = user.postsCount;
         if (followersEl) followersEl.innerText = user.followersCount;
         if (followingEl) followingEl.innerText = user.followingCount;
