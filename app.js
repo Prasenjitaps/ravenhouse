@@ -174,7 +174,7 @@ window.navigateToView = function(viewHash) {
 };
 
 window.navigateToProfile = function(username) {
-    location.hash = `#profile/${username}`;
+    location.hash = `#profile/${encodeURIComponent(username)}`;
 };
 
 window.handleRoute = function() {
@@ -186,7 +186,7 @@ window.handleRoute = function() {
     document.querySelectorAll('.nav-link-item').forEach(link => link.classList.remove('active'));
 
     if (hash.startsWith('#profile/')) {
-        const username = hash.substring(9).trim();
+        const username = decodeURIComponent(hash.substring(9).trim());
         const memoryView = document.getElementById('memory-room-view');
         if (memoryView) {
             memoryView.classList.remove('hidden');
