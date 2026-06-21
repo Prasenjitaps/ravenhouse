@@ -1017,7 +1017,10 @@ window.submitRegister = async function() {
     }
     
     if (!turnstileToken) {
-        errorEl.innerText = "Please complete the security challenge.";
+        errorEl.innerText = "Security check is preparing. Please click again in a moment.";
+        if (typeof turnstile !== 'undefined') {
+            turnstile.execute('#registration-turnstile');
+        }
         return;
     }
     
