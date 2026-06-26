@@ -2474,6 +2474,7 @@ section + section::before {
 /* ─── Profile Navigation Tabs ─── */
 .profile-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     margin-top: 3rem;
     margin-bottom: 2rem;
