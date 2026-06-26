@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS posts (
     theme TEXT NOT NULL,
     image_path TEXT,
     likes_count INTEGER DEFAULT 0,
+    is_private INTEGER DEFAULT 0,
+    mood TEXT,
+    backdrop TEXT,
     created_at INTEGER NOT NULL,
     FOREIGN KEY (author_username) REFERENCES users(username) ON DELETE CASCADE
 );
@@ -68,6 +71,25 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at INTEGER NOT NULL,
     FOREIGN KEY (recipient_username) REFERENCES users(username) ON DELETE CASCADE,
     FOREIGN KEY (sender_username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+    id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL,
+    author_username TEXT NOT NULL,
+    author_display_name TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (author_username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+    username TEXT NOT NULL,
+    post_id TEXT NOT NULL,
+    PRIMARY KEY (username, post_id),
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 );
 

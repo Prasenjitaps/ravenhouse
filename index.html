@@ -115,6 +115,7 @@
                 <button class="btn-filter" data-filter="poetry">Poetry</button>
                 <button class="btn-filter" data-filter="journal">Journals</button>
                 <button class="btn-filter" data-filter="creation">Creations</button>
+                <button class="btn-filter hidden" data-filter="saved" id="filter-saved-el">Saved Library</button>
             </div>
 
             <!-- Dynamic & Static Grid Container -->
@@ -283,8 +284,18 @@ And the smell of damp pine.</div>
                     <p>Writings and sentiments released into the house by this wanderer</p>
                 </div>
 
+                <div class="profile-tabs" id="profile-tabs-el">
+                    <button class="profile-tab active" data-tab="writings" onclick="switchProfileTab('writings')">Writings</button>
+                    <button class="profile-tab hidden" data-tab="library" id="profile-tab-library-el" onclick="switchProfileTab('library')">Saved Library</button>
+                    <button class="profile-tab" data-tab="moods" onclick="switchProfileTab('moods')">Atmosphere Logs</button>
+                </div>
+
                 <div class="gallery-grid" id="memory-room-grid">
                     <!-- User's posts will be rendered here -->
+                </div>
+                
+                <div id="profile-moods-panel" class="glass hidden">
+                    <!-- Mood statistics and chart will be rendered here -->
                 </div>
             </div>
         </section>
@@ -454,6 +465,37 @@ And the smell of damp pine.</div>
                         </div>
 
                         <div class="setting-group">
+                            <span class="setting-label">Visibility</span>
+                            <div class="option-select-grid" id="visibility-selector">
+                                <button class="btn-option active" data-private="0">Public</button>
+                                <button class="btn-option" data-private="1">Private</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <span class="setting-label">Atmospheric Mood</span>
+                            <div class="option-select-grid" id="mood-selector" style="grid-template-columns: repeat(3, 1fr);">
+                                <button class="btn-option active" data-mood="none">None</button>
+                                <button class="btn-option" data-mood="fog">Fog</button>
+                                <button class="btn-option" data-mood="drizzle">Rain</button>
+                                <button class="btn-option" data-mood="dusk">Dusk</button>
+                                <button class="btn-option" data-mood="wind">Wind</button>
+                                <button class="btn-option" data-mood="night">Night</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <span class="setting-label">Backdrop Effect</span>
+                            <div class="option-select-grid" id="backdrop-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                <button class="btn-option active" data-backdrop="none">None</button>
+                                <button class="btn-option" data-backdrop="raindrops">Raindrops</button>
+                                <button class="btn-option" data-backdrop="fog">Mist/Fog</button>
+                                <button class="btn-option" data-backdrop="stars">Starlight</button>
+                                <button class="btn-option" data-backdrop="leaves" style="grid-column: span 2;">Autumn Leaves</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
                             <span class="setting-label">Pen Name</span>
                             <input type="text" id="editor-author-input" class="input-flat" placeholder="Anonymous Soul" aria-label="Author pen name">
                         </div>
@@ -596,6 +638,18 @@ And the smell of damp pine.</div>
             </div>
             <div class="modal-footer">
                 <span class="card-author" id="modal-author-el">By Nocturne</span>
+            </div>
+            
+            <!-- Echoes (Comments) Section -->
+            <div class="modal-echoes-section">
+                <h4 class="echoes-title">Echoes of this Expression</h4>
+                <div class="echoes-list" id="modal-echoes-list">
+                    <!-- Dynamic comments will be injected here -->
+                </div>
+                <div class="echo-input-group" id="modal-echo-input-group">
+                    <textarea id="modal-echo-input" class="input-flat" placeholder="Whisper an echo..."></textarea>
+                    <button class="btn-publish btn-echo-submit" id="btn-submit-echo" onclick="submitEcho()">Echo</button>
+                </div>
             </div>
         </div>
     </div>

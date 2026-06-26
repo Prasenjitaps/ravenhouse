@@ -520,7 +520,10 @@ const publishBtn = document.getElementById('btn-release-writing');
 let editorState = {
     category: 'poetry',
     font: 'font-serif',
-    theme: 'theme-raven'
+    theme: 'theme-raven',
+    private: '0',
+    mood: 'none',
+    backdrop: 'none'
 };
 
 function setupEditorHooks() {
@@ -537,6 +540,18 @@ function setupEditorHooks() {
     setupSelector('theme-selector', 'theme', (val) => {
         liveEditor.classList.remove('theme-raven', 'theme-mist', 'theme-twilight');
         liveEditor.classList.add(val);
+    });
+
+    setupSelector('visibility-selector', 'private', (val) => {
+        // no callback action needed
+    });
+
+    setupSelector('mood-selector', 'mood', (val) => {
+        // no callback action needed
+    });
+
+    setupSelector('backdrop-selector', 'backdrop', (val) => {
+        // no callback action needed
     });
     
     publishBtn.addEventListener('click', releaseWriting);
@@ -627,7 +642,10 @@ async function releaseWriting() {
                 body: body,
                 category: editorState.category,
                 font: editorState.font,
-                theme: editorState.theme
+                theme: editorState.theme,
+                isPrivate: editorState.private === '1',
+                mood: editorState.mood === 'none' ? null : editorState.mood,
+                backdrop: editorState.backdrop === 'none' ? null : editorState.backdrop
             })
         });
 
@@ -636,6 +654,20 @@ async function releaseWriting() {
             titleInput.value = '';
             bodyInput.value = '';
             
+            // Reset selector states
+            document.querySelectorAll('#visibility-selector .btn-option').forEach((b, idx) => {
+                if (idx === 0) b.classList.add('active'); else b.classList.remove('active');
+            });
+            document.querySelectorAll('#mood-selector .btn-option').forEach((b, idx) => {
+                if (idx === 0) b.classList.add('active'); else b.classList.remove('active');
+            });
+            document.querySelectorAll('#backdrop-selector .btn-option').forEach((b, idx) => {
+                if (idx === 0) b.classList.add('active'); else b.classList.remove('active');
+            });
+            editorState.private = '0';
+            editorState.mood = 'none';
+            editorState.backdrop = 'none';
+
             // Visual Publishing Feedback Effect
             publishBtn.innerText = "Released to the Wind...";
             publishBtn.style.background = "#22c55e"; // green success
@@ -676,7 +708,9 @@ function renderSanctuaryCards() {
     
     db.creations.forEach(card => {
         // Apply filter logic
-        if (activeFilter !== 'all' && card.category !== activeFilter) {
+        if (activeFilter === 'saved') {
+            if (!card.bookmarked) return;
+        } else if (activeFilter !== 'all' && card.category !== activeFilter) {
             return; // skip
         }
         
@@ -699,10 +733,30 @@ function renderSanctuaryCards() {
         const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
             
         const authorTitle = getPoeticTitle(card.authorPostCount || 0);
+        
+        const backdropHtml = card.backdrop && card.backdrop !== 'none'
+            ? `<div class="card-backdrop-overlay ${escapeHTML(card.backdrop)}">${card.backdrop === 'stars' ? '<span class="star-decor-1"></span><span class="star-decor-2"></span>' : ''}</div>`
+            : '';
+
+        const moodEmojis = {
+            'fog': '🌫️',
+            'drizzle': '🌧️',
+            'dusk': '🌇',
+            'wind': '🍃',
+            'night': '🌌'
+        };
+        const moodBadgeHtml = card.mood && moodEmojis[card.mood]
+            ? `<span class="card-mood-badge" title="Mood: ${escapeHTML(card.mood)}">${moodEmojis[card.mood]} ${escapeHTML(card.mood)}</span>`
+            : '';
+
+        const privateBadgeHtml = card.isPrivate
+            ? `<span class="card-mood-badge" style="border-color: rgba(239, 68, 68, 0.2); color: rgba(239, 68, 68, 0.8);">🔒 Private</span>`
+            : '';
             
         cardEl.innerHTML = `
+            ${backdropHtml}
             <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${escapeHTML(card.category)}</div>
+                <div class="card-category">${escapeHTML(card.category)}${moodBadgeHtml}${privateBadgeHtml}</div>
                 ${imgHtml}
                 <h3 class="card-title">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
@@ -718,6 +772,11 @@ function renderSanctuaryCards() {
                             </svg>
                         </button>
                     ` : ''}
+                    <button class="btn-card-action btn-bookmark ${card.bookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${card.id}')" aria-label="Bookmark entry">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="${card.bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </button>
                     <button class="btn-card-action btn-like ${card.liked ? 'liked' : ''}" onclick="toggleLike('${card.id}')" aria-label="Like entry">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -807,6 +866,41 @@ window.deleteCard = async function(cardId) {
     }
 };
 
+// Bookmark Button Toggle Handler
+window.toggleBookmark = async function(cardId) {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) before bookmarking expressions.");
+        openAuthModal();
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/bookmarks', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ postId: cardId })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const card = db.creations.find(c => c.id === cardId);
+            if (card) {
+                card.bookmarked = data.bookmarked;
+                renderSanctuaryCards();
+                if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username);
+            }
+        } else {
+            alert(await parseErrorResponse(response, "Failed to update bookmark."));
+        }
+    } catch (err) {
+        console.error("Error bookmarking post:", err);
+    }
+};
+
 // LocalStorage session helpers
 function saveSession() {
     if (sessionState.user) {
@@ -835,9 +929,107 @@ const modalTitle = document.getElementById('modal-title-el');
 const modalBody = document.getElementById('modal-body-el');
 const modalAuthor = document.getElementById('modal-author-el');
 const closeModalBtn = document.getElementById('btn-close-modal-el');
+let activeModalCardId = null;
+
+async function fetchAndRenderEchoes(cardId) {
+    const echoesList = document.getElementById('modal-echoes-list');
+    if (!echoesList) return;
+    
+    echoesList.innerHTML = '<div style="color: var(--text-muted); font-style: italic; font-size: 0.82rem; padding: 1rem 0;">Gleaning echoes...</div>';
+    
+    try {
+        const response = await fetch(`/api/comments?postId=${encodeURIComponent(cardId)}`);
+        if (response.ok) {
+            const data = await response.json();
+            echoesList.innerHTML = '';
+            if (data.comments.length === 0) {
+                echoesList.innerHTML = '<div style="color: var(--text-muted); font-style: italic; font-size: 0.82rem; padding: 1rem 0;">Silence. No echoes whisper here yet.</div>';
+                return;
+            }
+            
+            const avatarIcons = {
+                'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
+                'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
+                'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
+                'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
+                'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
+                'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
+            };
+            
+            data.comments.forEach(comment => {
+                const echoEl = document.createElement('div');
+                echoEl.className = 'echo-item';
+                
+                const avatarSvg = avatarIcons[comment.avatarId] || avatarIcons['avatar-raven'];
+                const timeStr = timeAgo(comment.createdAt);
+                
+                echoEl.innerHTML = `
+                    <div class="echo-avatar">${avatarSvg}</div>
+                    <div class="echo-content">
+                        <div class="echo-header">
+                            <span class="echo-author" onclick="navigateToProfile('${escapeHTML(comment.authorUsername)}')">${escapeHTML(comment.authorDisplayName)}</span>
+                            <span class="echo-time">${timeStr}</span>
+                        </div>
+                        <div class="echo-body">${escapeHTML(comment.body)}</div>
+                    </div>
+                `;
+                echoesList.appendChild(echoEl);
+            });
+            // Auto scroll to bottom
+            echoesList.scrollTop = echoesList.scrollHeight;
+        } else {
+            echoesList.innerHTML = '<div style="color: var(--color-accent-crimson); font-size: 0.85rem;">Failed to fetch echoes.</div>';
+        }
+    } catch (err) {
+        console.error("Error fetching comments:", err);
+        echoesList.innerHTML = '<div style="color: var(--color-accent-crimson); font-size: 0.85rem;">Error loading echoes.</div>';
+    }
+}
+
+window.submitEcho = async function() {
+    if (!sessionState.user || !activeModalCardId) return;
+    
+    const inputEl = document.getElementById('modal-echo-input');
+    if (!inputEl) return;
+    
+    const commentText = inputEl.value.trim();
+    if (!commentText) return;
+    
+    const submitBtn = document.getElementById('btn-submit-echo');
+    if (submitBtn) submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/comments', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({
+                postId: activeModalCardId,
+                commentText: commentText
+            })
+        });
+        
+        if (response.ok) {
+            inputEl.value = '';
+            await fetchAndRenderEchoes(activeModalCardId);
+        } else {
+            alert(await parseErrorResponse(response, "Failed to whisper echo."));
+        }
+    } catch (err) {
+        console.error("Error posting echo:", err);
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+};
+
 window.openPoemModal = function(cardId) {
     const card = db.creations.find(c => c.id === cardId);
     if (!card) return;
+    
+    activeModalCardId = cardId;
     
     // Set content and styles
     modalCat.innerText = card.category;
@@ -849,13 +1041,31 @@ window.openPoemModal = function(cardId) {
     const modalContent = modal.querySelector('.modal-content');
     modalContent.className = `glass modal-content ${card.theme} ${card.font}`;
     
+    // Clear comment input
+    const inputEl = document.getElementById('modal-echo-input');
+    if (inputEl) inputEl.value = '';
+    
+    // Hide or show comment input based on user login
+    const inputGroup = document.getElementById('modal-echo-input-group');
+    if (inputGroup) {
+        if (sessionState.user) {
+            inputGroup.classList.remove('hidden');
+        } else {
+            inputGroup.classList.add('hidden');
+        }
+    }
+    
     modal.classList.add('active');
     document.body.style.overflow = 'hidden'; // freeze background scroll
+    
+    // Load echoes
+    fetchAndRenderEchoes(cardId);
 };
 
 function closeModal() {
     modal.classList.remove('active');
     document.body.style.overflow = '';
+    activeModalCardId = null;
 }
 
 closeModalBtn.addEventListener('click', closeModal);
@@ -923,11 +1133,13 @@ function updateNavProfileUI() {
     const avatarIconEl = document.getElementById('nav-avatar-icon-el');
     const breezesTrigger = document.getElementById('btn-breezes-trigger');
     const breezesDropdown = document.getElementById('breezes-dropdown-el');
+    const savedFilter = document.getElementById('filter-saved-el');
     
     if (sessionState.user) {
         loginBtn.classList.add('hidden');
         badge.classList.remove('hidden');
         if (breezesTrigger) breezesTrigger.classList.remove('hidden');
+        if (savedFilter) savedFilter.classList.remove('hidden');
         nameEl.innerText = sessionState.user.displayName;
         
         // Pre-populate Writing Desk pen name with user's display name
@@ -951,11 +1163,22 @@ function updateNavProfileUI() {
         badge.classList.add('hidden');
         if (breezesTrigger) breezesTrigger.classList.add('hidden');
         if (breezesDropdown) breezesDropdown.classList.add('hidden');
+        if (savedFilter) savedFilter.classList.add('hidden');
         
         // Reset Pen Name input
         const authorInput = document.getElementById('editor-author-input');
         if (authorInput) {
             authorInput.value = '';
+        }
+
+        // Reset Saved Library filter if it was active
+        if (activeFilter === 'saved') {
+            activeFilter = 'all';
+            document.querySelectorAll('.btn-filter').forEach(f => {
+                if (f.dataset.filter === 'all') f.classList.add('active');
+                else f.classList.remove('active');
+            });
+            renderSanctuaryCards();
         }
 
         // Stop polling notifications
@@ -1242,6 +1465,8 @@ nextPromptBtn.addEventListener('click', nextComfortPrompt);
 
 // --- Wanderers Registry & Memory Room Controllers ---
 let currentMemoryUser = null;
+let memoryRoomPosts = [];
+let activeProfileTab = 'writings';
 
 window.performRegistrySearch = async function() {
     const input = document.getElementById('search-registry-input');
@@ -1413,7 +1638,18 @@ window.loadMemoryRoom = async function(username) {
         const postsRes = await fetch(`/api/posts?author=${encodeURIComponent(user.username)}`, { headers });
         if (postsRes.ok) {
             const postsData = await postsRes.json();
-            renderMemoryRoomCards(postsData.posts, postsGrid);
+            memoryRoomPosts = postsData.posts;
+            
+            const libTab = document.getElementById('profile-tab-library-el');
+            if (libTab) {
+                if (sessionState.user && sessionState.user.username.trim().toLowerCase() === user.username.trim().toLowerCase()) {
+                    libTab.classList.remove('hidden');
+                } else {
+                    libTab.classList.add('hidden');
+                }
+            }
+            
+            await switchProfileTab('writings');
         } else {
             postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load creations: ${await parseErrorResponse(postsRes, "Load failed.")}</div>`;
         }
@@ -1447,9 +1683,29 @@ function renderMemoryRoomCards(posts, grid) {
             
         const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
 
+        const backdropHtml = card.backdrop && card.backdrop !== 'none'
+            ? `<div class="card-backdrop-overlay ${escapeHTML(card.backdrop)}">${card.backdrop === 'stars' ? '<span class="star-decor-1"></span><span class="star-decor-2"></span>' : ''}</div>`
+            : '';
+
+        const moodEmojis = {
+            'fog': '🌫️',
+            'drizzle': '🌧️',
+            'dusk': '🌇',
+            'wind': '🍃',
+            'night': '🌌'
+        };
+        const moodBadgeHtml = card.mood && moodEmojis[card.mood]
+            ? `<span class="card-mood-badge" title="Mood: ${escapeHTML(card.mood)}">${moodEmojis[card.mood]} ${escapeHTML(card.mood)}</span>`
+            : '';
+
+        const privateBadgeHtml = card.isPrivate
+            ? `<span class="card-mood-badge" style="border-color: rgba(239, 68, 68, 0.2); color: rgba(239, 68, 68, 0.8);">🔒 Private</span>`
+            : '';
+
         cardEl.innerHTML = `
+            ${backdropHtml}
             <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${escapeHTML(card.category)}</div>
+                <div class="card-category">${escapeHTML(card.category)}${moodBadgeHtml}${privateBadgeHtml}</div>
                 ${imgHtml}
                 <h3 class="card-title">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
@@ -1465,6 +1721,11 @@ function renderMemoryRoomCards(posts, grid) {
                             </svg>
                         </button>
                     ` : ''}
+                    <button class="btn-card-action btn-bookmark ${card.bookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${card.id}')" aria-label="Bookmark entry">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="${card.bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </button>
                     <button class="btn-card-action btn-like ${card.liked ? 'liked' : ''}" onclick="toggleLike('${card.id}').then(() => { if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username); })" aria-label="Like entry">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -1476,6 +1737,154 @@ function renderMemoryRoomCards(posts, grid) {
         `;
         grid.appendChild(cardEl);
     });
+}
+
+window.switchProfileTab = async function(tabName) {
+    activeProfileTab = tabName;
+    
+    // Toggle active tab class
+    const tabButtons = document.querySelectorAll('.profile-tab');
+    tabButtons.forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    const postsGrid = document.getElementById('memory-room-grid');
+    const moodsPanel = document.getElementById('profile-moods-panel');
+    if (!postsGrid || !moodsPanel) return;
+
+    if (tabName === 'writings') {
+        postsGrid.classList.remove('hidden');
+        moodsPanel.classList.add('hidden');
+        renderMemoryRoomCards(memoryRoomPosts, postsGrid);
+    } else if (tabName === 'library') {
+        postsGrid.classList.remove('hidden');
+        moodsPanel.classList.add('hidden');
+        
+        postsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic; padding: 2rem 0;">Gleaning saved library...</div>';
+        
+        try {
+            const headers = {};
+            if (sessionState.user) {
+                headers['X-Auth-Username'] = sessionState.user.username;
+                headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+            }
+            const response = await fetch(`/api/posts?bookmarked=true`, { headers });
+            if (response.ok) {
+                const data = await response.json();
+                renderMemoryRoomCards(data.posts, postsGrid);
+            } else {
+                postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load library: ${await parseErrorResponse(response, "Load failed.")}</div>`;
+            }
+        } catch (err) {
+            console.error("Error loading library bookmarks:", err);
+            postsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Connection error.</div>';
+        }
+    } else if (tabName === 'moods') {
+        postsGrid.classList.add('hidden');
+        moodsPanel.classList.remove('hidden');
+        renderAtmosphereLogs(memoryRoomPosts);
+    }
+};
+
+function renderAtmosphereLogs(posts) {
+    const moodsPanel = document.getElementById('profile-moods-panel');
+    if (!moodsPanel) return;
+
+    // Count moods
+    const counts = {
+        'fog': 0,
+        'drizzle': 0,
+        'dusk': 0,
+        'wind': 0,
+        'night': 0
+    };
+    let totalTracked = 0;
+    
+    posts.forEach(post => {
+        if (post.mood && counts[post.mood] !== undefined) {
+            counts[post.mood]++;
+            totalTracked++;
+        }
+    });
+
+    // Find dominant mood
+    let dominantMood = 'None';
+    let maxCount = 0;
+    for (const [mood, count] of Object.entries(counts)) {
+        if (count > maxCount) {
+            maxCount = count;
+            dominantMood = mood;
+        }
+    }
+
+    const moodNames = {
+        'none': 'None',
+        'fog': 'Heavy Fog',
+        'drizzle': 'Drizzling Rain',
+        'dusk': 'Quiet Dusk',
+        'wind': 'Autumn Wind',
+        'night': 'Clear Night'
+    };
+    
+    const dominantName = maxCount > 0 ? moodNames[dominantMood] : 'No Mood Logged';
+
+    const moodEmojis = {
+        'fog': '🌫️',
+        'drizzle': '🌧️',
+        'dusk': '🌇',
+        'wind': '🍃',
+        'night': '🌌'
+    };
+
+    const dominantEmoji = maxCount > 0 ? moodEmojis[dominantMood] : '🍃';
+
+    // Build the weather cards HTML
+    let weatherCardsHtml = '';
+    const moodKeys = ['fog', 'drizzle', 'dusk', 'wind', 'night'];
+    moodKeys.forEach(key => {
+        const count = counts[key];
+        const isActive = dominantMood === key;
+        const emoji = moodEmojis[key];
+        const name = moodNames[key];
+        weatherCardsHtml += `
+            <div class="moods-weather-card ${isActive ? 'active' : ''}">
+                <div style="font-size: 1.6rem; margin-bottom: 0.25rem;">${emoji}</div>
+                <div class="moods-weather-count">${count}</div>
+                <div class="moods-weather-lbl">${name}</div>
+            </div>
+        `;
+    });
+
+    moodsPanel.innerHTML = `
+        <div class="moods-panel-header">
+            <div class="moods-panel-title">
+                <h4>Atmospheric Weather Dashboard</h4>
+                <p>A history of sentiments and emotional weather released by this soul</p>
+            </div>
+            <div class="moods-summary-stats">
+                <div class="moods-summary-stat-box">
+                    <span class="moods-summary-stat-lbl">Tracked Entries</span>
+                    <span class="moods-summary-stat-val">${totalTracked}</span>
+                </div>
+                <div class="moods-summary-stat-box">
+                    <span class="moods-summary-stat-lbl">Dominant Climate</span>
+                    <span class="moods-summary-stat-val" style="display: flex; align-items: center; gap: 0.4rem;">
+                        <span style="font-size: 1.2rem;">${dominantEmoji}</span> ${dominantName}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="section-header" style="margin-top: 2rem;">
+            <h5>Emotional Weather Frequency</h5>
+        </div>
+        <div class="moods-weather-grid">
+            ${weatherCardsHtml}
+        </div>
+    `;
 }
 
 window.toggleFollowUser = async function() {
@@ -1605,7 +2014,7 @@ function renderBreezes(notifications) {
 
             if (notif.type === 'follow') {
                 navigateToProfile(notif.senderUsername);
-            } else if (notif.type === 'like' && notif.postId) {
+            } else if ((notif.type === 'like' || notif.type === 'comment') && notif.postId) {
                 openPoemModal(notif.postId);
             }
         });
@@ -1616,6 +2025,8 @@ function renderBreezes(notifications) {
             notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> joined your wind.`;
         } else if (notif.type === 'like') {
             notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> found resonance in your creation <em>${escapeHTML(notif.postTitle || 'Untitled')}</em>.`;
+        } else if (notif.type === 'comment') {
+            notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> left an echo on your creation <em>${escapeHTML(notif.postTitle || 'Untitled')}</em>.`;
         }
 
         const timeStr = timeAgo(notif.createdAt);

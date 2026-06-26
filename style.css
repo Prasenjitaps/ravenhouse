@@ -2340,3 +2340,395 @@ section + section::before {
     }
 }
 
+/* ──────────────────────────────────────────────────────────────────────────
+   Sanctuary Upgrades: Echoes, Tabs, Mood Logs & Dynamic Backdrops
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ─── Echoes (Comments) Section in Modal ─── */
+.modal-echoes-section {
+    margin-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 1.5rem;
+    text-align: left;
+}
+.echoes-title {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 0;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+}
+.echoes-list {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-right: 0.4rem;
+}
+.echoes-list::-webkit-scrollbar {
+    width: 4px;
+}
+.echoes-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.01);
+}
+.echoes-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+}
+.echo-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    display: flex;
+    gap: 0.75rem;
+    transition: background 0.3s;
+}
+.echo-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+.echo-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+.echo-avatar svg {
+    width: 14px;
+    height: 14px;
+}
+.echo-content {
+    flex-grow: 1;
+    min-width: 0;
+}
+.echo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.2rem;
+}
+.echo-author {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-accent-violet);
+    cursor: pointer;
+}
+.echo-author:hover {
+    color: var(--color-accent-blue);
+}
+.echo-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+.echo-body {
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    line-height: 1.4;
+    word-break: break-word;
+}
+.echo-input-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    margin-top: 1rem;
+}
+#modal-echo-input {
+    flex-grow: 1;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 0.6rem 0.8rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    resize: none;
+    height: 42px;
+    line-height: 1.4;
+    transition: border-color 0.3s, background 0.3s;
+}
+#modal-echo-input:focus {
+    border-color: rgba(157, 141, 241, 0.4);
+    background: rgba(0, 0, 0, 0.35);
+    outline: none;
+}
+.btn-echo-submit {
+    height: 42px;
+    padding: 0 1.2rem;
+    font-size: 0.85rem;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* ─── Profile Navigation Tabs ─── */
+.profile-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 0.25rem;
+    width: 100%;
+}
+.profile-tab {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-family: inherit;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+}
+.profile-tab:hover {
+    color: var(--text-primary);
+}
+.profile-tab.active {
+    color: var(--color-accent-violet);
+    border-bottom-color: var(--color-accent-violet);
+    font-weight: 500;
+}
+
+/* ─── Atmospheric Mood Badges & selectors ─── */
+.card-mood-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.15rem 0.45rem;
+    border-radius: 99px;
+    margin-left: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    vertical-align: middle;
+}
+.card-mood-badge svg {
+    width: 10px;
+    height: 10px;
+    opacity: 0.7;
+    fill: currentColor;
+}
+
+/* ─── Atmosphere Logs Dashboard ─── */
+#profile-moods-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 1rem;
+    width: 100%;
+    text-align: left;
+}
+.moods-panel-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    padding-bottom: 1rem;
+}
+.moods-panel-title h4 {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+    letter-spacing: 0.02em;
+}
+.moods-panel-title p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+.moods-summary-stats {
+    display: flex;
+    gap: 2.5rem;
+}
+.moods-summary-stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.moods-summary-stat-lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.moods-summary-stat-val {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--color-accent-violet);
+}
+.moods-weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+.moods-weather-card {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 1.2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    transition: transform 0.3s, background 0.3s;
+}
+.moods-weather-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.03);
+}
+.moods-weather-card.active {
+    background: rgba(157, 141, 241, 0.03);
+    border-color: rgba(157, 141, 241, 0.15);
+}
+.moods-weather-card svg {
+    width: 24px;
+    height: 24px;
+    color: var(--text-muted);
+    fill: currentColor;
+}
+.moods-weather-card.active svg {
+    color: var(--color-accent-violet);
+}
+.moods-weather-count {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+.moods-weather-lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+/* ─── Bookmark Buttons ─── */
+.btn-card-action.btn-bookmark.bookmarked {
+    color: var(--color-accent-gold, #f59e0b) !important;
+}
+
+/* ─── Dynamic Card Backdrops ─── */
+.gallery-card {
+    position: relative;
+    overflow: hidden;
+}
+.card-backdrop-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+}
+/* Ensure card content renders on top of backdrops */
+.gallery-card > div,
+.gallery-card > h3,
+.gallery-card > span,
+.gallery-card > button {
+    position: relative;
+    z-index: 1;
+}
+
+/* Raindrops Backdrop */
+.card-backdrop-overlay.raindrops::before {
+    content: "";
+    position: absolute;
+    inset: -100px 0 0 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 80px, rgba(255,255,255,0.03) 81px, rgba(255,255,255,0.03) 83px);
+    animation: raindrop-fall-anim 1.5s linear infinite;
+    opacity: 0.6;
+}
+@keyframes raindrop-fall-anim {
+    0% { transform: translateY(0) skewX(-15deg); }
+    100% { transform: translateY(250px) skewX(-15deg); }
+}
+
+/* Mist/Fog Backdrop */
+.card-backdrop-overlay.fog::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 10% 50%, rgba(255, 255, 255, 0.02) 0%, transparent 60%),
+                radial-gradient(circle at 90% 50%, rgba(157, 141, 241, 0.01) 0%, transparent 65%);
+    animation: fog-slow-drift-anim 12s ease-in-out infinite alternate;
+}
+@keyframes fog-slow-drift-anim {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+    100% { transform: scale(1.2) translate(15px, 8px); opacity: 1; }
+}
+
+/* Twinkling Stars Backdrop */
+.card-backdrop-overlay.stars::before,
+.card-backdrop-overlay.stars::after {
+    content: "★";
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 7px;
+    position: absolute;
+    animation: star-fade-anim 3s infinite ease-in-out;
+}
+.card-backdrop-overlay.stars::before {
+    top: 20%;
+    left: 25%;
+    animation-delay: 0.4s;
+}
+.card-backdrop-overlay.stars::after {
+    top: 60%;
+    left: 75%;
+    animation-delay: 1.8s;
+}
+.card-backdrop-overlay.stars .star-decor-1,
+.card-backdrop-overlay.stars .star-decor-2 {
+    content: "★";
+    color: rgba(255, 255, 255, 0.28);
+    font-size: 6px;
+    position: absolute;
+    animation: star-fade-anim 3.5s infinite ease-in-out;
+}
+.card-backdrop-overlay.stars .star-decor-1 { top: 75%; left: 30%; animation-delay: 1s; }
+.card-backdrop-overlay.stars .star-decor-2 { top: 25%; left: 70%; animation-delay: 2.3s; }
+@keyframes star-fade-anim {
+    0%, 100% { opacity: 0.15; transform: scale(0.85); }
+    50% { opacity: 0.9; transform: scale(1.15); }
+}
+
+/* Autumn Leaves Backdrop */
+.card-backdrop-overlay.leaves::before {
+    content: "🍂";
+    font-size: 11px;
+    position: absolute;
+    top: -20px;
+    left: 40%;
+    opacity: 0.12;
+    animation: leaf-sway-down-anim 7s linear infinite;
+}
+.card-backdrop-overlay.leaves::after {
+    content: "🍁";
+    font-size: 9px;
+    position: absolute;
+    top: -20px;
+    left: 80%;
+    opacity: 0.1;
+    animation: leaf-sway-down-anim 9s linear infinite 3s;
+}
+@keyframes leaf-sway-down-anim {
+    0% { top: -20px; transform: rotate(0deg) translateX(0); }
+    50% { transform: rotate(180deg) translateX(-15px); }
+    100% { top: 320px; transform: rotate(360deg) translateX(-30px); }
+}
+
+

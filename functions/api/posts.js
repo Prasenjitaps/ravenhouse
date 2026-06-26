@@ -26,19 +26,36 @@ export async function onRequestGet(context) {
 
         const url = new URL(request.url);
         const authorFilter = url.searchParams.get("author");
+        const bookmarkedFilter = url.searchParams.get("bookmarked");
 
         let query = `
             SELECT p.*, 
                    (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked,
+                   (CASE WHEN b.username IS NOT NULL THEN 1 ELSE 0 END) AS bookmarked,
                    (SELECT COUNT(*) FROM posts WHERE author_username = p.author_username) AS author_post_count
             FROM posts p
             LEFT JOIN likes l ON p.id = l.post_id AND l.username = ?
+            LEFT JOIN bookmarks b ON p.id = b.post_id AND b.username = ?
         `;
-        let params = [viewerUsername];
+        let params = [viewerUsername, viewerUsername];
+
+        let conditions = [];
+        // Privacy filter: only show public posts, or posts owned by the viewer
+        conditions.push(`(p.is_private = 0 OR p.author_username = ?)`);
+        params.push(viewerUsername);
+
+        if (bookmarkedFilter === 'true') {
+            conditions.push(`b.username = ?`);
+            params.push(viewerUsername);
+        }
 
         if (authorFilter) {
-            query += ` WHERE p.author_username = ?`;
+            conditions.push(`p.author_username = ?`);
             params.push(authorFilter.trim().toLowerCase());
+        }
+
+        if (conditions.length > 0) {
+            query += ` WHERE ` + conditions.join(' AND ');
         }
 
         query += ` ORDER BY p.created_at DESC`;
@@ -59,6 +76,10 @@ export async function onRequestGet(context) {
             img: row.image_path,
             likes: row.likes_count,
             liked: row.liked === 1,
+            bookmarked: row.bookmarked === 1,
+            isPrivate: row.is_private === 1,
+            mood: row.mood,
+            backdrop: row.backdrop,
             timestamp: row.created_at
         }));
 
@@ -96,7 +117,7 @@ export async function onRequestPost(context) {
         }
 
         const body = await request.json();
-        const { title, body: postBody, category, font, theme } = body;
+        const { title, body: postBody, category, font, theme, isPrivate, mood, backdrop } = body;
 
         if (!title || !postBody || !category || !font || !theme) {
             return new Response(JSON.stringify({ error: "All fields are required." }), {
@@ -109,8 +130,8 @@ export async function onRequestPost(context) {
         const timestamp = Date.now();
 
         await db.prepare(`
-            INSERT INTO posts (id, title, body, author_username, author_display_name, category, font, theme, image_path, likes_count, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?)
+            INSERT INTO posts (id, title, body, author_username, author_display_name, category, font, theme, image_path, likes_count, is_private, mood, backdrop, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?)
         `).bind(
             newId,
             title.trim(),
@@ -120,6 +141,9 @@ export async function onRequestPost(context) {
             category,
             font,
             theme,
+            isPrivate ? 1 : 0,
+            mood || null,
+            backdrop || null,
             timestamp
         ).run();
 
@@ -135,6 +159,10 @@ export async function onRequestPost(context) {
                 theme,
                 likes: 0,
                 liked: false,
+                bookmarked: false,
+                isPrivate: !!isPrivate,
+                mood: mood || null,
+                backdrop: backdrop || null,
                 timestamp
             }
         }), {
