@@ -9,3 +9,8 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Capacitor build outputs
+www/
+android/
+ios/

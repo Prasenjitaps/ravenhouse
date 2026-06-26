@@ -1,0 +1,8 @@
+{
+  "appId": "com.ravenhouse.app",
+  "appName": "Raven House",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

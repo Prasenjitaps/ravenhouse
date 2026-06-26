@@ -249,6 +249,17 @@ window.handleRoute = function() {
         activeLink.classList.add('active');
     }
 
+    // Update active class on mobile bottom navigation items
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    mobileNavItems.forEach(item => {
+        const itemHref = item.getAttribute('href');
+        if (itemHref === activeLinkId) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
+
     if (hash === '#sanctuary' && activeViewId === 'home-view') {
         const sanctuarySec = document.getElementById('sanctuary');
         if (sanctuarySec) {
@@ -650,6 +661,7 @@ async function releaseWriting() {
         });
 
         if (response.ok) {
+            if (window.triggerHaptic) window.triggerHaptic('success');
             // Reset editor
             titleInput.value = '';
             bodyInput.value = '';
@@ -825,6 +837,7 @@ window.toggleLike = async function(cardId) {
         });
         
         if (response.ok) {
+            if (window.triggerHaptic) window.triggerHaptic('light');
             const data = await response.json();
             const card = db.creations.find(c => c.id === cardId);
             if (card) {
@@ -886,6 +899,7 @@ window.toggleBookmark = async function(cardId) {
         });
         
         if (response.ok) {
+            if (window.triggerHaptic) window.triggerHaptic('light');
             const data = await response.json();
             const card = db.creations.find(c => c.id === cardId);
             if (card) {
@@ -1422,6 +1436,7 @@ function initBreathingGuide() {
     let phase = 0; // 0: inhale, 1: hold, 2: exhale, 3: hold
     
     function runBreathingCycle() {
+        if (window.triggerHaptic) window.triggerHaptic('light');
         if (phase === 0) {
             breathStatus.innerText = "Inhale...";
             breathCircle.className = "breath-circle inhale";
@@ -2114,11 +2129,151 @@ function stopBreezesPolling() {
     }
 }
 
+// --- Native App Integrations (Capacitor) ---
+window.triggerHaptic = async function(type = 'light') {
+    if (window.Capacitor && window.Capacitor.isPluginAvailable('Haptics')) {
+        try {
+            const { Haptics, ImpactStyle } = window.Capacitor.Plugins;
+            if (type === 'light') {
+                await Haptics.impact({ style: ImpactStyle.Light });
+            } else if (type === 'medium') {
+                await Haptics.impact({ style: ImpactStyle.Medium });
+            } else if (type === 'heavy') {
+                await Haptics.impact({ style: ImpactStyle.Heavy });
+            } else if (type === 'success') {
+                await Haptics.notification({ type: 'SUCCESS' });
+            }
+        } catch (e) {
+            console.warn('Haptics failed:', e);
+        }
+    }
+};
+
+window.setupDailyReminders = async function(enabled) {
+    if (window.Capacitor && window.Capacitor.isPluginAvailable('LocalNotifications')) {
+        try {
+            const { LocalNotifications } = window.Capacitor.Plugins;
+            
+            const perm = await LocalNotifications.requestPermissions();
+            if (perm.display !== 'granted') {
+                console.warn('LocalNotifications permission not granted');
+                return false;
+            }
+
+            // Cancel existing
+            await LocalNotifications.cancel({ notifications: [{ id: 100 }] });
+
+            if (enabled) {
+                // Schedule reminder at 9:00 PM daily
+                await LocalNotifications.schedule({
+                    notifications: [
+                        {
+                            title: "Time for Quiet Reflection",
+                            body: "The night is quiet. Draw a breath and release your thoughts to the wind.",
+                            id: 100,
+                            schedule: {
+                                on: {
+                                    hour: 21,
+                                    minute: 0
+                                },
+                                repeats: true
+                            }
+                        }
+                    ]
+                });
+                console.log('Daily notification scheduled at 9:00 PM');
+                localStorage.setItem('daily_reminders_enabled', 'true');
+            } else {
+                console.log('Daily notification disabled');
+                localStorage.setItem('daily_reminders_enabled', 'false');
+            }
+            return true;
+        } catch (e) {
+            console.error('LocalNotifications setup failed:', e);
+            return false;
+        }
+    }
+    return false;
+};
+
+window.toggleAppReminders = async function() {
+    const btn = document.getElementById('btn-toggle-reminders');
+    const statusText = document.getElementById('reminder-status-text');
+    const isCurrentlyEnabled = localStorage.getItem('daily_reminders_enabled') === 'true';
+    
+    // Toggle state
+    const targetState = !isCurrentlyEnabled;
+    const success = await window.setupDailyReminders(targetState);
+    
+    if (success) {
+        window.triggerHaptic('success');
+        if (targetState) {
+            if (btn) btn.innerText = "Disable";
+            if (statusText) statusText.innerText = "Active: Daily reminder at 9:00 PM";
+        } else {
+            if (btn) btn.innerText = "Enable";
+            if (statusText) statusText.innerText = "Quiet evening notification (9:00 PM)";
+        }
+    } else {
+        alert("Could not update notification schedule. Check system permissions.");
+    }
+};
 
 // --- App Initialization Hook ---
 document.addEventListener('DOMContentLoaded', async () => {
     loadSession();
-    
+
+    // Initialize Capacitor mobile plugins if available
+    if (window.Capacitor) {
+        console.log('Running inside Capacitor Native App environment');
+        
+        // Show app settings in profile modal
+        const appSettingEl = document.getElementById('app-notifications-setting');
+        if (appSettingEl) {
+            appSettingEl.style.display = 'flex';
+        }
+        
+        // Read persisted setting and configure UI
+        const btn = document.getElementById('btn-toggle-reminders');
+        const statusText = document.getElementById('reminder-status-text');
+        const isEnabled = localStorage.getItem('daily_reminders_enabled') === 'true';
+        if (isEnabled) {
+            if (btn) btn.innerText = "Disable";
+            if (statusText) statusText.innerText = "Active: Daily reminder at 9:00 PM";
+            // Ensure scheduled in case OS cancelled it
+            window.setupDailyReminders(true);
+        } else {
+            if (btn) btn.innerText = "Enable";
+            if (statusText) statusText.innerText = "Quiet evening notification (9:00 PM)";
+        }
+
+        // Configure Status Bar
+        if (window.Capacitor.isPluginAvailable('StatusBar')) {
+            try {
+                const { StatusBar } = window.Capacitor.Plugins;
+                StatusBar.setStyle({ style: 'DARK' });
+                StatusBar.setBackgroundColor({ color: '#08090c' });
+            } catch (err) {
+                console.warn('StatusBar Plugin failed:', err);
+            }
+        }
+        
+        // Setup Haptics for navigation items
+        document.querySelectorAll('.mobile-nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                window.triggerHaptic('light');
+            });
+        });
+        
+        // Add haptics to standard option select buttons
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target && target.classList && (target.classList.contains('btn-option') || target.classList.contains('btn-filter') || target.classList.contains('btn-nav-auth'))) {
+                window.triggerHaptic('light');
+            }
+        });
+    }
+
     // Close breezes dropdown when clicking outside
     document.addEventListener('click', (e) => {
         const dropdown = document.getElementById('breezes-dropdown-el');
