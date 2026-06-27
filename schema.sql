@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS posts (
     is_private INTEGER DEFAULT 0,
     mood TEXT,
     backdrop TEXT,
+    circle_id TEXT,
     created_at INTEGER NOT NULL,
     FOREIGN KEY (author_username) REFERENCES users(username) ON DELETE CASCADE
 );
@@ -91,5 +92,34 @@ CREATE TABLE IF NOT EXISTS bookmarks (
     PRIMARY KEY (username, post_id),
     FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS reading_circles (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    creator_username TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (creator_username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS circle_members (
+    circle_id TEXT NOT NULL,
+    username TEXT NOT NULL,
+    joined_at INTEGER NOT NULL,
+    PRIMARY KEY (circle_id, username),
+    FOREIGN KEY (circle_id) REFERENCES reading_circles(id) ON DELETE CASCADE,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS direct_messages (
+    id TEXT PRIMARY KEY,
+    sender_username TEXT NOT NULL,
+    recipient_username TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    is_read INTEGER DEFAULT 0,
+    FOREIGN KEY (sender_username) REFERENCES users(username) ON DELETE CASCADE,
+    FOREIGN KEY (recipient_username) REFERENCES users(username) ON DELETE CASCADE
 );
 

@@ -27,6 +27,7 @@ export async function onRequestGet(context) {
         const url = new URL(request.url);
         const authorFilter = url.searchParams.get("author");
         const bookmarkedFilter = url.searchParams.get("bookmarked");
+        const circleFilter = url.searchParams.get("circle");
 
         let query = `
             SELECT p.*, 
@@ -52,6 +53,14 @@ export async function onRequestGet(context) {
         if (authorFilter) {
             conditions.push(`p.author_username = ?`);
             params.push(authorFilter.trim().toLowerCase());
+        }
+
+        if (circleFilter) {
+            conditions.push(`p.circle_id = ?`);
+            params.push(circleFilter.trim());
+        } else {
+            // Only return global posts when not reading a circle
+            conditions.push(`p.circle_id IS NULL`);
         }
 
         if (conditions.length > 0) {
@@ -117,7 +126,7 @@ export async function onRequestPost(context) {
         }
 
         const body = await request.json();
-        const { title, body: postBody, category, font, theme, isPrivate, mood, backdrop } = body;
+        const { title, body: postBody, category, font, theme, isPrivate, mood, backdrop, circleId } = body;
 
         if (!title || !postBody || !category || !font || !theme) {
             return new Response(JSON.stringify({ error: "All fields are required." }), {
@@ -130,8 +139,8 @@ export async function onRequestPost(context) {
         const timestamp = Date.now();
 
         await db.prepare(`
-            INSERT INTO posts (id, title, body, author_username, author_display_name, category, font, theme, image_path, likes_count, is_private, mood, backdrop, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?)
+            INSERT INTO posts (id, title, body, author_username, author_display_name, category, font, theme, image_path, likes_count, is_private, mood, backdrop, circle_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?)
         `).bind(
             newId,
             title.trim(),
@@ -144,6 +153,7 @@ export async function onRequestPost(context) {
             isPrivate ? 1 : 0,
             mood || null,
             backdrop || null,
+            circleId || null,
             timestamp
         ).run();
 
@@ -163,6 +173,7 @@ export async function onRequestPost(context) {
                 isPrivate: !!isPrivate,
                 mood: mood || null,
                 backdrop: backdrop || null,
+                circleId: circleId || null,
                 timestamp
             }
         }), {

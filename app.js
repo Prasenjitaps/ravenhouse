@@ -27,23 +27,41 @@ const ctx = canvas.getContext('2d');
 let particles = [];
 let leaves = [];
 let windLines = [];
+let stars = [];
+
+function createStar(random = false) {
+    return {
+        x: Math.random() * (canvas.width || window.innerWidth),
+        y: Math.random() * (canvas.height || window.innerHeight),
+        size: Math.random() * 2.4 + 0.5,
+        maxOpacity: Math.random() * 0.8 + 0.15,
+        opacity: random ? Math.random() * 0.6 : 0,
+        twinkleSpeed: (Math.random() * 0.008 + 0.002),
+        direction: Math.random() > 0.5 ? 1 : -1,
+        isGlowStar: Math.random() > 0.88, // 12% chance
+        glowPhase: Math.random() * Math.PI * 2
+    };
+}
+
+let nebulaClouds = [];
+
+function createNebulaCloud() {
+    return {
+        x: Math.random() * (canvas.width || window.innerWidth),
+        y: Math.random() * (canvas.height || window.innerHeight),
+        radius: Math.random() * 180 + 100,
+        driftX: (Math.random() - 0.5) * 0.08,
+        driftY: (Math.random() - 0.5) * 0.04,
+        hue: Math.random() > 0.5 ? 245 : 270, // indigo or violet
+        saturation: Math.random() * 30 + 50,
+        opacity: Math.random() * 0.04 + 0.015,
+        pulsePhase: Math.random() * Math.PI * 2,
+        pulseSpeed: Math.random() * 0.004 + 0.001
+    };
+}
 
 function initCanvas() {
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    
-    // Spawn initial particles, leaves, and wind lines
-    for (let i = 0; i < 40; i++) {
-        particles.push(createParticle(true));
-    }
-    for (let i = 0; i < 15; i++) {
-        leaves.push(createLeaf(true));
-    }
-    for (let i = 0; i < 4; i++) {
-        windLines.push(createWindLine(true));
-    }
-    
-    animateParticles();
+    // Canvas background animation disabled for clean editorial performance
 }
 
 function resizeCanvas() {
@@ -112,8 +130,11 @@ function drawLeaf(ctx, x, y, size, angle, color) {
 }
 
 function drawWindLine(ctx, w) {
+    const isLightMode = document.body.classList.contains('light-mode');
     ctx.save();
-    ctx.strokeStyle = `rgba(157, 141, 241, ${w.opacity})`;
+    ctx.strokeStyle = isLightMode
+        ? `rgba(181, 143, 56, ${w.opacity * 0.6})`
+        : `rgba(157, 141, 241, ${w.opacity})`;
     ctx.lineWidth = w.width;
     ctx.beginPath();
     ctx.moveTo(w.x, w.y);
@@ -126,8 +147,110 @@ function drawWindLine(ctx, w) {
 
 function animateParticles() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const isLightMode = document.body.classList.contains('light-mode');
     
-    // 1. Draw wind lines
+    // 0. Draw slow-drifting nebula clouds (behind everything)
+    nebulaClouds.forEach(nc => {
+        nc.x += nc.driftX;
+        nc.y += nc.driftY;
+        nc.pulsePhase += nc.pulseSpeed;
+        
+        // Wrap around edges
+        if (nc.x < -nc.radius) nc.x = canvas.width + nc.radius;
+        if (nc.x > canvas.width + nc.radius) nc.x = -nc.radius;
+        if (nc.y < -nc.radius) nc.y = canvas.height + nc.radius;
+        if (nc.y > canvas.height + nc.radius) nc.y = -nc.radius;
+        
+        const pulseFactor = 1 + Math.sin(nc.pulsePhase) * 0.15;
+        const r = nc.radius * pulseFactor;
+        const grad = ctx.createRadialGradient(nc.x, nc.y, r * 0.1, nc.x, nc.y, r);
+        
+        if (isLightMode) {
+            grad.addColorStop(0, `rgba(196, 150, 53, ${nc.opacity * 1.2})`);
+            grad.addColorStop(0.5, `rgba(196, 150, 53, ${nc.opacity * 0.4})`);
+            grad.addColorStop(1, 'rgba(196, 150, 53, 0)');
+        } else {
+            grad.addColorStop(0, `hsla(${nc.hue}, ${nc.saturation}%, 55%, ${nc.opacity * 1.5})`);
+            grad.addColorStop(0.5, `hsla(${nc.hue}, ${nc.saturation}%, 45%, ${nc.opacity * 0.5})`);
+            grad.addColorStop(1, `hsla(${nc.hue}, ${nc.saturation}%, 35%, 0)`);
+        }
+        
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(nc.x, nc.y, r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    
+    // 1. Draw Twinkling Stars (Van Gogh Starry Night vibe)
+    stars.forEach((s, idx) => {
+        // Twinkle logic
+        s.opacity += s.twinkleSpeed * s.direction;
+        if (s.opacity >= s.maxOpacity) {
+            s.opacity = s.maxOpacity;
+            s.direction = -1;
+        } else if (s.opacity <= 0.05) {
+            s.opacity = 0.05;
+            s.direction = 1;
+            // Reposition stars occasionally to keep it organic
+            if (Math.random() > 0.95) {
+                s.x = Math.random() * canvas.width;
+                s.y = Math.random() * canvas.height;
+            }
+        }
+
+        // Draw soft glow under larger stars
+        if (s.isGlowStar) {
+            s.glowPhase += 0.012;
+            const currentGlowSize = s.size * (6 + Math.sin(s.glowPhase) * 2.2);
+            
+            ctx.save();
+            const glowGrad = ctx.createRadialGradient(s.x, s.y, s.size * 0.5, s.x, s.y, currentGlowSize);
+            if (isLightMode) {
+                glowGrad.addColorStop(0, `rgba(181, 143, 56, ${s.opacity * 0.35})`);
+                glowGrad.addColorStop(0.3, `rgba(181, 143, 56, ${s.opacity * 0.12})`);
+                glowGrad.addColorStop(1, 'rgba(181, 143, 56, 0)');
+            } else {
+                glowGrad.addColorStop(0, `rgba(165, 148, 249, ${s.opacity * 0.42})`);
+                glowGrad.addColorStop(0.3, `rgba(165, 148, 249, ${s.opacity * 0.15})`);
+                glowGrad.addColorStop(1, 'rgba(165, 148, 249, 0)');
+            }
+            ctx.fillStyle = glowGrad;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, currentGlowSize, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Draw star core
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.isGlowStar ? s.size * 1.4 : s.size, 0, Math.PI * 2);
+        if (isLightMode) {
+            ctx.fillStyle = `rgba(181, 143, 56, ${s.opacity})`; // gold
+        } else {
+            ctx.fillStyle = `rgba(232, 200, 122, ${s.opacity})`; // vintage gold star
+        }
+        ctx.fill();
+        
+        // Faint constellation lines between close-by glow stars
+        for (let j = idx + 1; j < stars.length; j++) {
+            const other = stars[j];
+            const dist = Math.hypot(s.x - other.x, s.y - other.y);
+            if (dist < 100 && s.isGlowStar && other.isGlowStar) {
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(other.x, other.y);
+                if (isLightMode) {
+                    ctx.strokeStyle = `rgba(181, 143, 56, ${Math.min(s.opacity, other.opacity) * 0.08})`;
+                } else {
+                    ctx.strokeStyle = `rgba(165, 148, 249, ${Math.min(s.opacity, other.opacity) * 0.12})`;
+                }
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+            }
+        }
+    });
+
+    // 2. Draw wind lines
     windLines.forEach((w, idx) => {
         w.x += w.speed;
         if (w.x > canvas.width + 100) {
@@ -136,7 +259,7 @@ function animateParticles() {
         drawWindLine(ctx, w);
     });
 
-    // 2. Draw dust particles
+    // 3. Draw dust particles
     particles.forEach((p, idx) => {
         p.y += p.speedY;
         p.x += p.speedX;
@@ -147,11 +270,13 @@ function animateParticles() {
         
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(157, 141, 241, ${p.opacity})`;
+        ctx.fillStyle = isLightMode 
+            ? `rgba(181, 143, 56, ${p.opacity * 0.45})`
+            : `rgba(157, 141, 241, ${p.opacity})`;
         ctx.fill();
     });
 
-    // 3. Draw leaves
+    // 4. Draw leaves
     leaves.forEach((l, idx) => {
         l.y += l.speedY;
         l.x += l.speedX + Math.sin(l.y * l.swaySpeed + l.swayOffset) * 0.2;
@@ -161,7 +286,17 @@ function animateParticles() {
             leaves[idx] = createLeaf(false);
         }
         
-        drawLeaf(ctx, l.x, l.y, l.size, l.angle, l.color);
+        // adapt leaf colors for light mode to look like warm gold/copper leaf outlines
+        let finalLeafColor = l.color;
+        if (isLightMode) {
+            if (l.color.includes('244, 63, 94')) {
+                finalLeafColor = 'rgba(194, 56, 74, 0.15)'; // cherry red leaf
+            } else {
+                finalLeafColor = 'rgba(181, 143, 56, 0.15)'; // gold leaf
+            }
+        }
+        
+        drawLeaf(ctx, l.x, l.y, l.size, l.angle, finalLeafColor);
     });
     
     requestAnimationFrame(animateParticles);
@@ -191,7 +326,7 @@ window.navigateToProfile = function(username) {
 };
 
 window.handleRoute = function() {
-    const hash = location.hash || '#sanctuary';
+    const hash = location.hash || '#hero';
     const views = document.querySelectorAll('.app-view');
     views.forEach(v => v.classList.add('hidden'));
 
@@ -237,6 +372,20 @@ window.handleRoute = function() {
     } else if (hash === '#well') {
         activeViewId = 'well-view';
         activeLinkId = '#well';
+    } else if (hash === '#circles') {
+        activeViewId = 'circles-view';
+        activeLinkId = '#circles';
+        window.fetchCircles();
+    } else if (hash === '#messages') {
+        if (!sessionState.user) {
+            alert("Please enter the house (login) to view messages.");
+            openAuthModal();
+            location.hash = '#sanctuary';
+            return;
+        }
+        activeViewId = 'messages-view';
+        activeLinkId = '#messages';
+        window.loadInbox();
     }
 
     const activeView = document.getElementById(activeViewId);
@@ -260,7 +409,7 @@ window.handleRoute = function() {
         }
     });
 
-    if (hash === '#sanctuary' && activeViewId === 'home-view') {
+    if (location.hash === '#sanctuary' && activeViewId === 'home-view') {
         const sanctuarySec = document.getElementById('sanctuary');
         if (sanctuarySec) {
             sanctuarySec.scrollIntoView({ behavior: 'smooth' });
@@ -656,7 +805,8 @@ async function releaseWriting() {
                 theme: editorState.theme,
                 isPrivate: editorState.private === '1',
                 mood: editorState.mood === 'none' ? null : editorState.mood,
-                backdrop: editorState.backdrop === 'none' ? null : editorState.backdrop
+                backdrop: editorState.backdrop === 'none' ? null : editorState.backdrop,
+                circleId: window.activeCircleId || null
             })
         });
 
@@ -685,6 +835,9 @@ async function releaseWriting() {
             publishBtn.style.background = "#22c55e"; // green success
             publishBtn.style.color = "#ffffff";
             
+            const circleIdToLoad = window.activeCircleId;
+            window.activeCircleId = null;
+
             // Refresh cards
             await fetchPosts();
             
@@ -694,8 +847,15 @@ async function releaseWriting() {
                 publishBtn.style.background = ""; // restore css
                 publishBtn.style.color = "";
                 
-                // Scroll user gently up to Sanctuary to see their creation
-                document.getElementById('sanctuary').scrollIntoView({ behavior: 'smooth' });
+                if (circleIdToLoad) {
+                    location.hash = '#circles';
+                    setTimeout(() => {
+                        window.openCircleDetail(circleIdToLoad);
+                    }, 150);
+                } else {
+                    // Scroll user gently up to Sanctuary to see their creation
+                    document.getElementById('sanctuary').scrollIntoView({ behavior: 'smooth' });
+                }
             }, 1500);
         } else {
             alert(await parseErrorResponse(response, "Failed to release writing."));
@@ -1148,12 +1308,14 @@ function updateNavProfileUI() {
     const breezesTrigger = document.getElementById('btn-breezes-trigger');
     const breezesDropdown = document.getElementById('breezes-dropdown-el');
     const savedFilter = document.getElementById('filter-saved-el');
+    const messagesTrigger = document.getElementById('btn-messages-trigger');
     
     if (sessionState.user) {
         loginBtn.classList.add('hidden');
         badge.classList.remove('hidden');
         if (breezesTrigger) breezesTrigger.classList.remove('hidden');
         if (savedFilter) savedFilter.classList.remove('hidden');
+        if (messagesTrigger) messagesTrigger.classList.remove('hidden');
         nameEl.innerText = sessionState.user.displayName;
         
         // Pre-populate Writing Desk pen name with user's display name
@@ -1172,12 +1334,15 @@ function updateNavProfileUI() {
 
         // Start polling notifications
         startBreezesPolling();
+        // Start DM notifications polling
+        startDMPolling();
     } else {
         loginBtn.classList.remove('hidden');
         badge.classList.add('hidden');
         if (breezesTrigger) breezesTrigger.classList.add('hidden');
         if (breezesDropdown) breezesDropdown.classList.add('hidden');
         if (savedFilter) savedFilter.classList.add('hidden');
+        if (messagesTrigger) messagesTrigger.classList.add('hidden');
         
         // Reset Pen Name input
         const authorInput = document.getElementById('editor-author-input');
@@ -1197,6 +1362,8 @@ function updateNavProfileUI() {
 
         // Stop polling notifications
         stopBreezesPolling();
+        // Stop DM notifications polling
+        stopDMPolling();
     }
 }
 
@@ -1634,10 +1801,12 @@ window.loadMemoryRoom = async function(username) {
             avatarDisplay.innerHTML = avatarIcons[user.avatarId] || avatarIcons['avatar-raven'];
         }
 
-        // Follow Button config
+        // Follow Button & Message Button config
+        const messageBtn = document.getElementById('btn-message-user');
         if (followBtn) {
             if (sessionState.user && sessionState.user.username.trim().toLowerCase() === user.username.trim().toLowerCase()) {
                 followBtn.style.display = 'none';
+                if (messageBtn) messageBtn.style.display = 'none';
             } else {
                 followBtn.style.display = 'inline-flex';
                 followBtn.innerText = user.isFollowing ? 'Wind Joined' : 'Join Wind';
@@ -1645,6 +1814,14 @@ window.loadMemoryRoom = async function(username) {
                     followBtn.classList.add('active');
                 } else {
                     followBtn.classList.remove('active');
+                }
+                
+                if (messageBtn) {
+                    if (sessionState.user) {
+                        messageBtn.style.display = 'inline-flex';
+                    } else {
+                        messageBtn.style.display = 'none';
+                    }
                 }
             }
         }
@@ -2219,8 +2396,50 @@ window.toggleAppReminders = async function() {
     }
 };
 
+// --- Theme Toggle Logic ---
+window.toggleTheme = function() {
+    const isCurrentlyLight = document.body.classList.contains('light-mode');
+    const targetLight = !isCurrentlyLight;
+    
+    if (targetLight) {
+        document.body.classList.add('light-mode');
+        localStorage.setItem('theme', 'light');
+    } else {
+        document.body.classList.remove('light-mode');
+        localStorage.setItem('theme', 'dark');
+    }
+    
+    updateThemeToggleIcons(targetLight);
+    window.triggerHaptic('light');
+};
+
+function updateThemeToggleIcons(isLight) {
+    const moonIcon = document.querySelector('#btn-theme-toggle .icon-moon');
+    const sunIcon = document.querySelector('#btn-theme-toggle .icon-sun');
+    if (isLight) {
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (sunIcon) sunIcon.classList.add('hidden');
+    } else {
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+    }
+}
+
 // --- App Initialization Hook ---
 document.addEventListener('DOMContentLoaded', async () => {
+    // Initialize Theme
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const shouldBeLight = savedTheme === 'light' || (!savedTheme && systemPrefersLight);
+    
+    if (shouldBeLight) {
+        document.body.classList.add('light-mode');
+        updateThemeToggleIcons(true);
+    } else {
+        document.body.classList.remove('light-mode');
+        updateThemeToggleIcons(false);
+    }
+
     loadSession();
 
     // Initialize Capacitor mobile plugins if available
@@ -2345,14 +2564,624 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, { threshold: 0.12, rootMargin: '-40px 0px' });
     revealEls.forEach(el => revealObserver.observe(el));
 
-    // Scroll Parallax for Hero
-    const bgLayer = document.getElementById('hero-bg-layer');
-    if (bgLayer) {
-        window.addEventListener('scroll', () => {
-            const scrollY = window.scrollY;
-            if (scrollY <= window.innerHeight) {
-                bgLayer.style.transform = `translateY(${scrollY * 0.35}px) scale(${1.02 + scrollY * 0.00012})`;
-            }
-        });
-    }
 });
+
+// --- READING CIRCLES CONTROLLER ---
+window.activeCircleId = null;
+let currentCirclesFilter = 'all';
+let currentCircle = null;
+
+window.fetchCircles = async function(filterType = currentCirclesFilter) {
+    currentCirclesFilter = filterType;
+    const grid = document.getElementById('circles-grid-el');
+    if (!grid) return;
+
+    // Toggle active filter button
+    const btnAll = document.getElementById('btn-circles-all');
+    const btnJoined = document.getElementById('btn-circles-joined');
+    if (btnAll && btnJoined) {
+        if (filterType === 'all') {
+            btnAll.classList.add('active');
+            btnJoined.classList.remove('active');
+        } else {
+            btnAll.classList.remove('active');
+            btnJoined.classList.add('active');
+        }
+    }
+
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Seeking circles...</div>';
+
+    try {
+        const headers = {};
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+
+        const url = `/api/circles${filterType === 'joined' ? '?joined=true' : ''}`;
+        const response = await fetch(url, { headers });
+        if (response.ok) {
+            const data = await response.json();
+            renderCirclesGrid(data.circles);
+        } else {
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load circles: ${await parseErrorResponse(response, "Load failed.")}</div>`;
+        }
+    } catch (err) {
+        console.error("Error fetching circles:", err);
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Connection error.</div>';
+    }
+};
+
+window.filterCircles = function(type) {
+    if (type === 'joined' && !sessionState.user) {
+        alert("Please enter the house (login) to view your joined circles.");
+        openAuthModal();
+        return;
+    }
+    window.fetchCircles(type);
+};
+
+function renderCirclesGrid(circles) {
+    const grid = document.getElementById('circles-grid-el');
+    grid.innerHTML = '';
+
+    if (circles.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic; padding: 3rem 0;">No reading circles found.</div>';
+        return;
+    }
+
+    circles.forEach(circle => {
+        const card = document.createElement('div');
+        card.className = 'glass gallery-card circle-card font-serif';
+        card.onclick = () => window.openCircleDetail(circle.id);
+
+        card.innerHTML = `
+            <div>
+                <h3 class="circle-card-title">${escapeHTML(circle.name)}</h3>
+                <p class="circle-card-desc">${escapeHTML(circle.description || 'No description provided.')}</p>
+            </div>
+            <div class="circle-card-footer">
+                <span>By ${escapeHTML(circle.creatorDisplayName)}</span>
+                <span class="circle-badge-member">${circle.memberCount} ${circle.memberCount === 1 ? 'soul' : 'souls'}</span>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+window.openCreateCircleModal = function() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) to establish a circle.");
+        openAuthModal();
+        return;
+    }
+    const modal = document.getElementById('create-circle-modal');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Reset inputs
+        document.getElementById('circle-name-input').value = '';
+        document.getElementById('circle-desc-input').value = '';
+        document.getElementById('create-circle-error-el').innerText = '';
+    }
+};
+
+window.closeCreateCircleModal = function() {
+    const modal = document.getElementById('create-circle-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+};
+
+window.submitCreateCircle = async function() {
+    if (!sessionState.user) return;
+
+    const name = document.getElementById('circle-name-input').value.trim();
+    const description = document.getElementById('circle-desc-input').value.trim();
+    const errorEl = document.getElementById('create-circle-error-el');
+
+    if (!name) {
+        errorEl.innerText = "Please specify a name for the circle.";
+        return;
+    }
+
+    errorEl.innerText = "";
+
+    try {
+        const response = await fetch('/api/circles', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ name, description })
+        });
+
+        if (response.ok) {
+            if (window.triggerHaptic) window.triggerHaptic('success');
+            window.closeCreateCircleModal();
+            window.fetchCircles();
+        } else {
+            errorEl.innerText = await parseErrorResponse(response, "Establishment failed.");
+        }
+    } catch (err) {
+        errorEl.innerText = "Connection error.";
+        console.error("Error creating circle:", err);
+    }
+};
+
+window.openCircleDetail = async function(circleId) {
+    const detailPane = document.getElementById('circle-detail-pane-el');
+    const circlesGrid = document.getElementById('circles-grid-el');
+    const controlsBar = document.querySelector('.circles-controls-bar');
+    const postsGrid = document.getElementById('circle-posts-grid');
+
+    if (!detailPane || !circlesGrid || !controlsBar || !postsGrid) return;
+
+    circlesGrid.classList.add('hidden');
+    controlsBar.classList.add('hidden');
+    detailPane.classList.remove('hidden');
+    postsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Retrieving circle sentiments...</div>';
+
+    try {
+        const headers = {};
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+
+        const response = await fetch(`/api/circles?id=${circleId}`, { headers });
+        if (response.ok) {
+            const data = await response.json();
+            currentCircle = data.circle;
+
+            // Fill header details
+            document.getElementById('circle-detail-title').innerText = currentCircle.name;
+            document.getElementById('circle-detail-desc').innerText = currentCircle.description || 'No description';
+            document.getElementById('circle-detail-meta').innerText = `By ${currentCircle.creatorDisplayName} • ${currentCircle.memberCount} ${currentCircle.memberCount === 1 ? 'member' : 'members'}`;
+
+            // Configure Join Toggle Button
+            const joinBtn = document.getElementById('btn-circle-join-toggle');
+            if (joinBtn) {
+                if (currentCircle.isMember) {
+                    joinBtn.innerText = "Leave Circle";
+                    joinBtn.style.background = "var(--color-bg-card)";
+                    joinBtn.style.color = "var(--text-primary)";
+                    joinBtn.style.borderColor = "var(--color-border-subtle)";
+                } else {
+                    joinBtn.innerText = "Join Circle";
+                    joinBtn.style.background = ""; // restore default styling
+                    joinBtn.style.color = "";
+                    joinBtn.style.borderColor = "";
+                }
+            }
+
+            // Configure Write Trigger block visibility
+            const writeTrigger = document.getElementById('circle-write-trigger-el');
+            if (writeTrigger) {
+                if (currentCircle.isMember) {
+                    writeTrigger.classList.remove('hidden');
+                } else {
+                    writeTrigger.classList.add('hidden');
+                }
+            }
+
+            // Load and render posts
+            const postsResponse = await fetch(`/api/posts?circleId=${circleId}`, { headers });
+            if (postsResponse.ok) {
+                const postsData = await postsResponse.json();
+                renderCirclePosts(postsData.posts);
+            } else {
+                postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load expressions: ${await parseErrorResponse(postsResponse, "Query failed.")}</div>`;
+            }
+        } else {
+            alert("Failed to load circle details.");
+            window.closeCircleDetail();
+        }
+    } catch (err) {
+        console.error("Error loading circle details:", err);
+        window.closeCircleDetail();
+    }
+};
+
+window.closeCircleDetail = function() {
+    const detailPane = document.getElementById('circle-detail-pane-el');
+    const circlesGrid = document.getElementById('circles-grid-el');
+    const controlsBar = document.querySelector('.circles-controls-bar');
+    
+    if (detailPane && circlesGrid && controlsBar) {
+        detailPane.classList.add('hidden');
+        circlesGrid.classList.remove('hidden');
+        controlsBar.classList.remove('hidden');
+        currentCircle = null;
+    }
+};
+
+window.toggleJoinCircle = async function() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) to join this circle.");
+        openAuthModal();
+        return;
+    }
+    if (!currentCircle) return;
+
+    const joinBtn = document.getElementById('btn-circle-join-toggle');
+    if (joinBtn) joinBtn.disabled = true;
+
+    try {
+        const response = await fetch(`/api/circles?action=join`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ circleId: currentCircle.id })
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            if (window.triggerHaptic) window.triggerHaptic('success');
+            // Refresh detail view
+            await window.openCircleDetail(currentCircle.id);
+        } else {
+            alert(await parseErrorResponse(response, "Action failed."));
+        }
+    } catch (err) {
+        console.error("Error joining/leaving circle:", err);
+    } finally {
+        if (joinBtn) joinBtn.disabled = false;
+    }
+};
+
+window.writeInCircle = function() {
+    if (!currentCircle) return;
+    window.activeCircleId = currentCircle.id;
+    navigateToView('writer');
+};
+
+function renderCirclePosts(posts) {
+    const grid = document.getElementById('circle-posts-grid');
+    grid.innerHTML = '';
+
+    if (posts.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic; padding: 2rem 0;">Silence. No expressions shared in this circle yet.</div>';
+        return;
+    }
+
+    posts.forEach(card => {
+        const cardEl = document.createElement('div');
+        cardEl.className = `glass gallery-card ${card.theme} ${card.font}`;
+        cardEl.id = `circle-post-card-${card.id}`;
+
+        const needsFade = card.body.length > 150 || card.img;
+        const bodyHtml = needsFade 
+            ? `<div class="card-content fade-out">${escapeHTML(card.body)}</div>`
+            : `<div class="card-content">${escapeHTML(card.body)}</div>`;
+            
+        const imgHtml = card.img 
+            ? `<img src="${card.img}" alt="${escapeHTML(card.title)}" class="card-image">`
+            : '';
+            
+        const isAuthor = sessionState.user && card.authorUsername === sessionState.user.username;
+        const authorTitle = getPoeticTitle(card.authorPostCount || 0);
+
+        const backdropHtml = card.backdrop && card.backdrop !== 'none'
+            ? `<div class="card-backdrop-overlay ${escapeHTML(card.backdrop)}">${card.backdrop === 'stars' ? '<span class="star-decor-1"></span><span class="star-decor-2"></span>' : ''}</div>`
+            : '';
+
+        const moodEmojis = {
+            'fog': '🌫️',
+            'drizzle': '🌧️',
+            'dusk': '🌇',
+            'wind': '🍃',
+            'night': '🌌'
+        };
+        const moodBadgeHtml = card.mood && moodEmojis[card.mood]
+            ? `<span class="card-mood-badge" title="Mood: ${escapeHTML(card.mood)}">${moodEmojis[card.mood]} ${escapeHTML(card.mood)}</span>`
+            : '';
+
+        cardEl.innerHTML = `
+            ${backdropHtml}
+            <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
+                <div class="card-category">${escapeHTML(card.category)}${moodBadgeHtml}</div>
+                ${imgHtml}
+                <h3 class="card-title">${escapeHTML(card.title)}</h3>
+                ${bodyHtml}
+            </div>
+            <div class="card-footer">
+                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
+                <div class="card-actions">
+                    ${isAuthor ? `
+                        <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentCircle) openCircleDetail(currentCircle.id); })" aria-label="Delete entry">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    ` : ''}
+                    <button class="btn-card-action btn-bookmark ${card.bookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${card.id}').then(() => { if (currentCircle) openCircleDetail(currentCircle.id); })" aria-label="Bookmark entry">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="${card.bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </button>
+                    <button class="btn-card-action btn-like ${card.liked ? 'liked' : ''}" onclick="toggleLike('${card.id}').then(() => { if (currentCircle) openCircleDetail(currentCircle.id); })" aria-label="Like entry">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span class="like-count">${card.likes}</span>
+                    </button>
+                </div>
+            </div>
+        `;
+        grid.appendChild(cardEl);
+    });
+}
+
+// --- DIRECT MESSAGES CONTROLLER ---
+window.activeChatPartner = null;
+let dmInterval = null;
+
+window.loadInbox = async function() {
+    if (!sessionState.user) return;
+    
+    const inboxList = document.getElementById('chat-inbox-list-el');
+    if (!inboxList) return;
+
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const response = await fetch('/api/messages?list=true', { headers });
+        if (response.ok) {
+            const data = await response.json();
+            renderInboxList(data.inbox);
+        }
+    } catch (err) {
+        console.error("Error loading chat inbox:", err);
+    }
+};
+
+function renderInboxList(inbox) {
+    const inboxList = document.getElementById('chat-inbox-list-el');
+    inboxList.innerHTML = '';
+
+    if (inbox.length === 0) {
+        inboxList.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-style: italic; font-size: 0.85rem; padding: 2rem 1rem;">No correspondence yet.</div>';
+        return;
+    }
+
+    inbox.forEach(conv => {
+        const item = document.createElement('div');
+        const isActive = window.activeChatPartner === conv.username;
+        item.className = `chat-inbox-item ${isActive ? 'active' : ''}`;
+        item.onclick = () => window.openChat(conv.username);
+
+        const initials = (conv.displayName || conv.username).substring(0, 2).toUpperCase();
+        const timeStr = timeAgo(conv.sentAt);
+        const unreadBadge = conv.unreadCount > 0 ? `<span class="inbox-unread-count">${conv.unreadCount}</span>` : '';
+
+        item.innerHTML = `
+            <div class="inbox-avatar">${initials}</div>
+            <div class="inbox-info">
+                <div class="inbox-name-row">
+                    <span class="inbox-name">${escapeHTML(conv.displayName)}</span>
+                    <span class="inbox-time">${timeStr}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <span class="inbox-preview">${escapeHTML(conv.body)}</span>
+                    ${unreadBadge}
+                </div>
+            </div>
+        `;
+        inboxList.appendChild(item);
+    });
+}
+
+window.openChat = async function(targetUsername) {
+    if (!sessionState.user) return;
+    
+    window.activeChatPartner = targetUsername;
+    
+    const emptyState = document.getElementById('chat-empty-state-el');
+    const activePane = document.getElementById('chat-active-pane-el');
+    if (emptyState && activePane) {
+        emptyState.classList.add('hidden');
+        activePane.classList.remove('hidden');
+    }
+
+    // Instantly show details of the partner
+    document.getElementById('chat-partner-name-el').innerText = "Loading...";
+    document.getElementById('chat-partner-username-el').innerText = `@${targetUsername}`;
+    document.getElementById('chat-partner-avatar-el').innerText = targetUsername.substring(0, 2).toUpperCase();
+
+    // Fetch conversation messages
+    await fetchChatMessages();
+    
+    // Refresh inbox list so that active styling is set and unread markers disappear
+    window.loadInbox();
+};
+
+window.closeActiveChat = function() {
+    window.activeChatPartner = null;
+    const emptyState = document.getElementById('chat-empty-state-el');
+    const activePane = document.getElementById('chat-active-pane-el');
+    if (emptyState && activePane) {
+        emptyState.classList.remove('hidden');
+        activePane.classList.add('hidden');
+    }
+    window.loadInbox();
+};
+
+async function fetchChatMessages() {
+    if (!sessionState.user || !window.activeChatPartner) return;
+
+    const feed = document.getElementById('chat-messages-feed-el');
+    if (!feed) return;
+
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const response = await fetch(`/api/messages?username=${encodeURIComponent(window.activeChatPartner)}`, { headers });
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Set header info
+            if (data.partner) {
+                document.getElementById('chat-partner-name-el').innerText = data.partner.displayName;
+                document.getElementById('chat-partner-username-el').innerText = `@${data.partner.username}`;
+                document.getElementById('chat-partner-avatar-el').innerText = data.partner.displayName.substring(0, 2).toUpperCase();
+            }
+
+            renderChatMessages(data.messages);
+        }
+    } catch (err) {
+        console.error("Error fetching chat messages:", err);
+    }
+}
+
+function renderChatMessages(messages) {
+    const feed = document.getElementById('chat-messages-feed-el');
+    const isAtBottom = feed.scrollHeight - feed.clientHeight <= feed.scrollTop + 60;
+    
+    feed.innerHTML = '';
+    if (messages.length === 0) {
+        feed.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-style: italic; font-size: 0.95rem; padding: 3rem 0;">A silence hangs between you. Write a word to break it.</div>';
+        return;
+    }
+
+    messages.forEach(msg => {
+        const row = document.createElement('div');
+        const isSent = msg.senderUsername === sessionState.user.username;
+        row.className = `chat-msg-row ${isSent ? 'sent' : 'received'}`;
+
+        const date = new Date(msg.sentAt);
+        const timeStr = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+        row.innerHTML = `
+            <div class="chat-bubble">
+                <div>${escapeHTML(msg.body)}</div>
+                <span class="chat-msg-time">${timeStr}</span>
+            </div>
+        `;
+        feed.appendChild(row);
+    });
+
+    if (isAtBottom || feed.innerHTML.includes('A silence hangs')) {
+        feed.scrollTop = feed.scrollHeight;
+    }
+}
+
+window.sendDirectMessage = async function() {
+    if (!sessionState.user || !window.activeChatPartner) return;
+
+    const textarea = document.getElementById('chat-input-textarea');
+    if (!textarea) return;
+
+    const text = textarea.value.trim();
+    if (!text) return;
+
+    const sendBtn = document.querySelector('.btn-chat-send');
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+        const response = await fetch('/api/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ recipientUsername: window.activeChatPartner, messageText: text })
+        });
+
+        if (response.ok) {
+            textarea.value = '';
+            if (window.triggerHaptic) window.triggerHaptic('light');
+            await fetchChatMessages();
+            window.loadInbox();
+        } else {
+            alert(await parseErrorResponse(response, "Failed to send message."));
+        }
+    } catch (err) {
+        console.error("Error sending direct message:", err);
+    } finally {
+        if (sendBtn) sendBtn.disabled = false;
+    }
+};
+
+window.startChatFromProfile = function() {
+    if (!currentMemoryUser || !sessionState.user) return;
+    const target = currentMemoryUser.username;
+    navigateToView('messages');
+    setTimeout(() => {
+        window.openChat(target);
+    }, 150);
+};
+
+// DM Real-time Notifications Polling
+window.startDMPolling = function() {
+    window.stopDMPolling();
+    
+    // Poll unread badge counts & inbox lists
+    pollDMUpdates();
+    dmInterval = setInterval(pollDMUpdates, 12000); // Poll every 12 seconds
+};
+
+window.stopDMPolling = function() {
+    if (dmInterval) {
+        clearInterval(dmInterval);
+        dmInterval = null;
+    }
+};
+
+async function pollDMUpdates() {
+    if (!sessionState.user) return;
+
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        
+        // 1. Fetch Inbox list to check for any unread counts
+        const response = await fetch('/api/messages?list=true', { headers });
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Calculate total unread DMs
+            let totalUnread = 0;
+            data.inbox.forEach(conv => {
+                totalUnread += conv.unreadCount || 0;
+            });
+
+            const unreadBadge = document.getElementById('messages-unread-badge-el');
+            if (unreadBadge) {
+                if (totalUnread > 0) {
+                    unreadBadge.innerText = totalUnread;
+                    unreadBadge.style.display = 'block';
+                } else {
+                    unreadBadge.style.display = 'none';
+                }
+            }
+
+            // If we are currently inside the Direct Messages view, update active feeds
+            if (location.hash === '#messages') {
+                renderInboxList(data.inbox);
+                
+                // If active chat partner is loaded, fetch messages stream as well
+                if (window.activeChatPartner) {
+                    await fetchChatMessages();
+                }
+            }
+        }
+    } catch (err) {
+        console.error("Error polling DMs:", err);
+    }
+}

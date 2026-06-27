@@ -1,21 +1,9 @@
 {
-  "name": "raven-house-app",
+  "name": "raven-house-web",
   "version": "1.0.0",
-  "description": "Raven House Mobile App Wrapper",
+  "description": "Raven House Web Application",
   "main": "app.js",
   "scripts": {
-    "build": "node build.js",
-    "cap-copy": "npm run build && npx cap copy",
-    "cap-sync": "npm run build && npx cap sync"
-  },
-  "dependencies": {
-    "@capacitor/android": "^6.1.0",
-    "@capacitor/core": "^6.1.0",
-    "@capacitor/haptics": "^6.0.1",
-    "@capacitor/local-notifications": "^6.0.1",
-    "@capacitor/status-bar": "^6.0.1"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^6.1.0"
+    "start": "wrangler pages dev ."
   }
 }
