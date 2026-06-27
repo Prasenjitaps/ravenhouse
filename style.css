@@ -3,62 +3,70 @@
    Sanctuary for the Melancholy Soul
 */
 
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');:root {
-    /* Premium Dark Theme: Pitch black/slate charcoal, high trust, minimal */
-    --color-bg-base:    #0a0a0a; 
-    --color-bg-deep:    #020202; 
-    --color-bg-card:    #121212;
-    --color-bg-glass:   #0d0d0d;
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
 
-    --color-border-subtle: rgba(255, 255, 255, 0.08);
-    --color-border-glow:   rgba(255, 255, 255, 0.12);
+:root {
+    /* Cocoa-Peach Dark Theme (Peaceful & Cozy) */
+    --color-bg-base:    #221613; 
+    --color-bg-deep:    #1a100e; 
+    --color-bg-card:    #2e201c;
+    --color-bg-glass:   #2e201c;
 
-    /* Accents (Pragmatic, minimal) */
-    --color-accent-violet:  #ffffff; 
-    --color-accent-indigo:  #9ca3af; 
-    --color-accent-mist:    #6b7280; 
-    --color-accent-charcoal:#262626;
-    --color-accent-crimson: #e11d48; /* Editorial Crimson */
-    --color-accent-gold:    #c2933d; 
+    --bg-gradient-image: radial-gradient(circle at 50% 30%, #30201c 0%, #221613 100%);
+
+    --color-border-subtle: rgba(240, 205, 195, 0.08);
+    --color-border-glow:   rgba(240, 205, 195, 0.15);
+
+    /* Accents */
+    --color-accent-violet:  #f5e3dc; 
+    --color-accent-indigo:  #c5aba2; 
+    --color-accent-mist:    #937a72; 
+    --color-accent-charcoal:#3d2b27;
+    --color-accent-crimson: #e56855; 
+    --color-accent-gold:    #e4bf96; 
+    --color-accent-peach:   #e48e6f;
 
     /* Typography */
-    --text-primary:   #f3f4f6; 
-    --text-secondary: #a3a3a3; 
-    --text-muted:     #6b7280; 
+    --text-primary:   #f5e3dc; 
+    --text-secondary: #c5aba2; 
+    --text-muted:     #937a72; 
 
     /* Transitions */
     --transition-smooth: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     --transition-fast:   all 0.15s ease;
     
-    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    --card-shadow: 0 2px 8px rgba(26, 16, 14, 0.35);
 }
 
 body.light-mode {
-    /* Premium Light Theme: Warm alabaster and paper gray, editorial ink */
-    --color-bg-base:    #faf8f5; 
-    --color-bg-deep:    #f3f1ec; 
+    /* Soft Alabaster-Peach Light Theme (Peaceful & Tactile) */
+    --color-bg-base:    #fdf5ef; 
+    --color-bg-deep:    #eeded2; 
     --color-bg-card:    #ffffff;
-    --color-bg-glass:   #faf8f5;
+    --color-bg-glass:   #ffffff;
 
-    --color-border-subtle: rgba(0, 0, 0, 0.08);
-    --color-border-glow:   rgba(0, 0, 0, 0.12);
+    --bg-gradient-image: radial-gradient(circle at 50% 30%, #fffbfa 0%, #fdf5ef 100%);
+
+    --color-border-subtle: rgba(215, 175, 160, 0.38);
+    --color-border-glow:   rgba(215, 175, 160, 0.6);
 
     /* Accents */
-    --color-accent-violet:  #111111;
-    --color-accent-indigo:  #4b5563;
-    --color-accent-mist:    #9ca3af;
-    --color-accent-charcoal:#e5e7eb;
-    --color-accent-crimson: #be123c; 
-    --color-accent-gold:    #b45309;
+    --color-accent-violet:  #3a2a24;
+    --color-accent-indigo:  #725a50;
+    --color-accent-mist:    #a68d83;
+    --color-accent-charcoal:#eeded2;
+    --color-accent-crimson: #c04b3a; 
+    --color-accent-gold:    #cfa47b;
+    --color-accent-peach:   #d87b5a;
 
     /* Typography */
-    --text-primary:   #111111; 
-    --text-secondary: #4b5563; 
-    --text-muted:     #9ca3af; 
+    --text-primary:   #3a2a24; 
+    --text-secondary: #725a50; 
+    --text-muted:     #a68d83; 
         
-    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    --card-shadow: 0 2px 8px rgba(224, 180, 160, 0.16);
 }
-}
+
 
 /* ─── Base ─────────────────────────────────────────────────────────────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -372,28 +380,80 @@ section + section::before {
     flex-wrap: wrap;
 }
 
-.btn-filter {
-    background: transparent;
-    border: 1px solid var(--color-border-subtle);
-    color: var(--text-secondary);
-    padding: 0.45rem 1.2rem;
-    border-radius: 6px;
+.btn-filter,
+#category-selector .btn-option {
+    position: relative;
+    border-radius: 8px;
+    color: #ffffff !important; /* Force high contrast white text over image background */
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     font-family: 'Inter', sans-serif;
     font-size: 0.82rem;
-    font-weight: 500;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     cursor: pointer;
-    transition: var(--transition-fast);
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--color-border-subtle);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 75px;
 }
 
-.btn-filter:hover {
-    border-color: var(--text-primary);
-    color: var(--text-primary);
+#category-selector .btn-option {
+    width: 100%;
+    height: 64px;
+    font-size: 0.76rem;
 }
 
-.btn-filter.active {
-    background: var(--text-primary);
-    color: var(--color-bg-base);
-    border-color: var(--text-primary);
+/* Hover effects */
+.btn-filter:hover,
+#category-selector .btn-option:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-peach);
+    box-shadow: 0 4px 12px rgba(228, 142, 111, 0.25);
+}
+
+/* Background image settings with linear gradient overlay to ensure text contrast */
+button[data-filter="all"], button[data-category="all"] {
+    background-image: linear-gradient(rgba(45, 37, 34, 0.55), rgba(45, 37, 34, 0.55)), url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=400&q=80');
+}
+button[data-filter="all"].active, button[data-category="all"].active {
+    background-image: linear-gradient(rgba(200, 106, 75, 0.76), rgba(200, 106, 75, 0.76)), url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=400&q=80');
+    border-color: var(--color-accent-peach);
+    box-shadow: 0 4px 12px rgba(228, 142, 111, 0.35);
+}
+
+button[data-filter="poetry"], button[data-category="poetry"] {
+    background-image: linear-gradient(rgba(45, 37, 34, 0.55), rgba(45, 37, 34, 0.55)), url('https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80');
+}
+button[data-filter="poetry"].active, button[data-category="poetry"].active {
+    background-image: linear-gradient(rgba(200, 106, 75, 0.76), rgba(200, 106, 75, 0.76)), url('https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80');
+    border-color: var(--color-accent-peach);
+    box-shadow: 0 4px 12px rgba(228, 142, 111, 0.35);
+}
+
+button[data-filter="journal"], button[data-category="journal"] {
+    background-image: linear-gradient(rgba(45, 37, 34, 0.55), rgba(45, 37, 34, 0.55)), url('https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=400&q=80');
+}
+button[data-filter="journal"].active, button[data-category="journal"].active {
+    background-image: linear-gradient(rgba(200, 106, 75, 0.76), rgba(200, 106, 75, 0.76)), url('https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=400&q=80');
+    border-color: var(--color-accent-peach);
+    box-shadow: 0 4px 12px rgba(228, 142, 111, 0.35);
+}
+
+button[data-filter="creation"], button[data-category="creation"] {
+    background-image: linear-gradient(rgba(45, 37, 34, 0.55), rgba(45, 37, 34, 0.55)), url('https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=400&q=80');
+}
+button[data-filter="creation"].active, button[data-category="creation"].active {
+    background-image: linear-gradient(rgba(200, 106, 75, 0.76), rgba(200, 106, 75, 0.76)), url('https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=400&q=80');
+    border-color: var(--color-accent-peach);
+    box-shadow: 0 4px 12px rgba(228, 142, 111, 0.35);
+}
 }
 
 /* Masonry Grid */
@@ -515,8 +575,8 @@ section + section::before {
     color: var(--color-accent-violet);
     background: rgba(165, 148, 249, 0.06);
 }
-.btn-card-action.liked { color: #f43f5e; }
-.btn-card-action.liked svg { fill: #f43f5e; }
+.btn-card-action.liked { color: var(--color-accent-crimson); }
+.btn-card-action.liked svg { fill: var(--color-accent-crimson); }
 
 /* Card Themes (Aligned to Minimal Neutrals) */
 .theme-raven,
@@ -529,7 +589,7 @@ section + section::before {
 .theme-raven .card-category,
 .theme-mist .card-category,
 .theme-twilight .card-category {
-    color: var(--color-accent-crimson);
+    color: var(--color-accent-peach);
 }
 .theme-raven .card-content,
 .theme-mist .card-content,
@@ -658,7 +718,7 @@ section + section::before {
     border-color: var(--text-primary);
     color: var(--text-primary);
 }
-.btn-option.active {
+.btn-option.active:not([data-category]) {
     border-color: var(--text-primary);
     color: var(--color-bg-base);
     background: var(--text-primary);
@@ -1024,29 +1084,27 @@ section + section::before {
     display: flex;
     flex-direction: column;
     transition: var(--transition-smooth);
-    border-color: rgba(165, 148, 249, 0.08);
+    border-color: var(--color-border-subtle);
 }
 
 .yearners-card:hover {
     transform: translateY(-8px);
-    border-color: rgba(165, 148, 249, 0.25);
-    box-shadow: 
-        0 20px 60px rgba(0, 0, 0, 0.65),
-        0 0 40px rgba(165, 148, 249, 0.05);
+    border-color: var(--color-border-glow);
+    box-shadow: var(--card-shadow);
 }
 
 .yearners-badge {
     align-self: flex-start;
     font-size: 0.68rem;
-    color: var(--color-accent-violet);
+    color: var(--color-accent-peach);
     text-transform: uppercase;
     letter-spacing: 0.16em;
     font-weight: 600;
     margin-bottom: 1.5rem;
-    border: 1px solid rgba(165, 148, 249, 0.2);
+    border: 1px solid var(--color-border-subtle);
     padding: 0.25rem 0.75rem;
     border-radius: 20px;
-    background: rgba(165, 148, 249, 0.04);
+    background: var(--color-bg-deep);
 }
 
 .yearners-lyric {
