@@ -58,6 +58,18 @@ async function legacySha256(password) {
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+function generateRecoveryKey() {
+    const arr = new Uint8Array(8);
+    crypto.getRandomValues(arr);
+    return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashRecoveryKey(key) {
+    const encoder = new TextEncoder();
+    const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(key.toLowerCase().trim()));
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export async function onRequestPost(context) {
     const { env, request } = context;
     const db = env.DB;
@@ -67,6 +79,13 @@ export async function onRequestPost(context) {
             status: 500,
             headers: { 'Content-Type': 'application/json' }
         });
+    }
+
+    // Self-healing database migration for recovery keys
+    try {
+        await db.prepare("ALTER TABLE users ADD COLUMN recovery_key_hash TEXT").run();
+    } catch (e) {
+        // Column already exists, ignore
     }
 
     try {
@@ -138,9 +157,13 @@ export async function onRequestPost(context) {
                 });
             }
 
+            // Generate Soul Recovery Key
+            const recoveryKey = generateRecoveryKey();
+            const recoveryKeyHash = await hashRecoveryKey(recoveryKey);
+
             // Insert new user
-            await db.prepare("INSERT INTO users (username, password_hash, display_name, avatar_id, created_at) VALUES (?, ?, ?, ?, ?)")
-                .bind(cleanUsername, hashedPassword, displayName.trim(), avatarId, Date.now())
+            await db.prepare("INSERT INTO users (username, password_hash, display_name, avatar_id, recovery_key_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+                .bind(cleanUsername, hashedPassword, displayName.trim(), avatarId, recoveryKeyHash, Date.now())
                 .run();
 
             // Generate signed stateless session token
@@ -152,8 +175,10 @@ export async function onRequestPost(context) {
                     username: cleanUsername,
                     displayName: displayName.trim(),
                     avatarId,
-                    passwordHash: sessionToken // Client stores session token, not permanent password hash
-                }
+                    passwordHash: sessionToken,
+                    recoveryKey // Client stores session token and shows recoveryKey once
+                },
+                recoveryKey
             }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' }
@@ -161,7 +186,7 @@ export async function onRequestPost(context) {
 
         } else if (action === 'login') {
             // Find user
-            const user = await db.prepare("SELECT username, password_hash, display_name, avatar_id FROM users WHERE username = ?")
+            const user = await db.prepare("SELECT username, password_hash, display_name, avatar_id, recovery_key_hash FROM users WHERE username = ?")
                 .bind(cleanUsername)
                 .first();
 
@@ -196,6 +221,16 @@ export async function onRequestPost(context) {
                 });
             }
 
+            // Generate a recovery key if they do not have one (for pre-migration existing accounts)
+            let recoveryKey = null;
+            if (!user.recovery_key_hash) {
+                recoveryKey = generateRecoveryKey();
+                const recoveryKeyHash = await hashRecoveryKey(recoveryKey);
+                await db.prepare("UPDATE users SET recovery_key_hash = ? WHERE username = ?")
+                    .bind(recoveryKeyHash, cleanUsername)
+                    .run();
+            }
+
             // Generate signed stateless session token
             const secret = env.SESSION_SECRET || "the_quiet_raven_secret_key_2026";
             const sessionToken = await generateSessionToken(user.username, secret);
@@ -205,9 +240,91 @@ export async function onRequestPost(context) {
                     username: user.username,
                     displayName: user.display_name,
                     avatarId: user.avatar_id,
-                    passwordHash: sessionToken // Client stores session token, not permanent password hash
+                    passwordHash: sessionToken,
+                    recoveryKey // will show if newly generated, otherwise null
                 }
             }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+        } else if (action === 'reset_password') {
+            const { recoveryKey } = body;
+            if (!recoveryKey) {
+                return new Response(JSON.stringify({ error: "Recovery key is required to restore presence." }), {
+                    status: 400,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            const user = await db.prepare("SELECT username, recovery_key_hash FROM users WHERE username = ?")
+                .bind(cleanUsername)
+                .first();
+
+            if (!user || !user.recovery_key_hash) {
+                return new Response(JSON.stringify({ error: "Presence cannot be restored. Invalid recovery details." }), {
+                    status: 401,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            const inputRecoveryKeyHash = await hashRecoveryKey(recoveryKey);
+            if (user.recovery_key_hash !== inputRecoveryKeyHash) {
+                return new Response(JSON.stringify({ error: "Invalid recovery key." }), {
+                    status: 401,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            // Reset password
+            await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
+                .bind(hashedPassword, cleanUsername)
+                .run();
+
+            return new Response(JSON.stringify({ message: "Presence restored successfully." }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+        } else if (action === 'regenerate_recovery_key') {
+            // Find user first to verify credentials
+            const user = await db.prepare("SELECT username, password_hash FROM users WHERE username = ?")
+                .bind(cleanUsername)
+                .first();
+
+            if (!user) {
+                return new Response(JSON.stringify({ error: "Invalid username or password." }), {
+                    status: 401,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            let loginSuccess = false;
+            if (user.password_hash === hashedPassword) {
+                loginSuccess = true;
+            } else {
+                const oldSha256 = await legacySha256(password);
+                if (user.password_hash === oldSha256) {
+                    loginSuccess = true;
+                }
+            }
+
+            if (!loginSuccess) {
+                return new Response(JSON.stringify({ error: "Invalid credentials." }), {
+                    status: 401,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            // Generate new recovery key
+            const recoveryKey = generateRecoveryKey();
+            const recoveryKeyHash = await hashRecoveryKey(recoveryKey);
+
+            await db.prepare("UPDATE users SET recovery_key_hash = ? WHERE username = ?")
+                .bind(recoveryKeyHash, cleanUsername)
+                .run();
+
+            return new Response(JSON.stringify({ recoveryKey }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' }
             });
