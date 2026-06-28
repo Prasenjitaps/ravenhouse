@@ -667,6 +667,30 @@ body:not(.light-mode) .theme-twilight { background: color-mix(in srgb, var(--bg-
 }
 .circle-detail-title-row h2 { font-size: 2rem; }
 
+.btn-circle-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  background: none;
+  border: 1px solid var(--ink-rule);
+  color: var(--ink-mid);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  margin-bottom: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.btn-circle-back:hover {
+  border-color: var(--peach);
+  color: var(--peach);
+  background: rgba(230, 185, 170, 0.08);
+}
+
 .btn-circle-join {
   padding: .45rem 1.3rem;
   background: none; border: 1.5px solid var(--peach);

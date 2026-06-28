@@ -433,11 +433,17 @@ window.handleRoute = function() {
     } else if (hash === '#circles') {
         activeViewId = 'circles-view';
         activeLinkId = '#circles';
+        if (typeof window.closeCircleDetail === 'function') {
+            window.closeCircleDetail();
+        }
         if (typeof window.fetchCircles === 'function') {
             window.fetchCircles();
         } else {
             // fetchCircles not yet defined (DOMContentLoaded still in progress) — defer
-            setTimeout(() => { if (typeof window.fetchCircles === 'function') window.fetchCircles(); }, 0);
+            setTimeout(() => { 
+                if (typeof window.closeCircleDetail === 'function') window.closeCircleDetail();
+                if (typeof window.fetchCircles === 'function') window.fetchCircles(); 
+            }, 0);
         }
     } else if (hash === '#messages') {
         if (!sessionState.user) {
@@ -2930,6 +2936,10 @@ window.closeCircleDetail = function() {
         controlsBar.classList.remove('hidden');
         currentCircle = null;
     }
+};
+
+window.toggleCircleJoin = function() {
+    return window.toggleJoinCircle();
 };
 
 window.toggleJoinCircle = async function() {
