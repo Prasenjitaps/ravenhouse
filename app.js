@@ -816,8 +816,8 @@ function setupSelector(containerId, stateKey, callback) {
 }
 
 // Safely parse error messages from backend responses
-async function parseErrorResponse(response, defaultMsg) {
-    if (response && response.status === 401) {
+async function parseErrorResponse(response, defaultMsg, skipSessionClear = false) {
+    if (response && response.status === 401 && !skipSessionClear) {
         sessionState.user = null;
         if (typeof saveSession === 'function') saveSession();
         if (typeof updateNavProfileUI === 'function') updateNavProfileUI();
@@ -1531,7 +1531,7 @@ window.submitLogin = async function() {
             // Re-fetch posts to reflect user's liked status
             await fetchPosts();
         } else {
-            errorEl.innerText = await parseErrorResponse(response, "Authentication failed.");
+            errorEl.innerText = await parseErrorResponse(response, "Authentication failed.", true);
         }
     } catch (err) {
         errorEl.innerText = "Connection error. Please try again.";
@@ -1599,7 +1599,7 @@ window.submitRegister = async function() {
             
             toggleAuthForm('register-success');
         } else {
-            errorEl.innerText = await parseErrorResponse(response, "Registration failed.");
+            errorEl.innerText = await parseErrorResponse(response, "Registration failed.", true);
             // Reset Turnstile widget on failure
             if (typeof turnstile !== 'undefined') {
                 turnstile.reset();
@@ -1651,7 +1651,7 @@ window.submitPasswordReset = async function() {
             // Toggle to login form
             toggleAuthForm('login');
         } else {
-            errorEl.innerText = await parseErrorResponse(response, "Recovery failed.");
+            errorEl.innerText = await parseErrorResponse(response, "Recovery failed.", true);
         }
     } catch (err) {
         errorEl.innerText = "Connection error. Please try again.";
