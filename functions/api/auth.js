@@ -1,9 +1,53 @@
-async function hashPassword(password) {
+async function hashPassword(password, username) {
     const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    // Unique salt per user based on username
+    const salt = encoder.encode(username.toLowerCase() + "raven_house_pepper_2026");
+    const passwordKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveBits', 'deriveKey']
+    );
+    const derivedBits = await crypto.subtle.deriveBits(
+        {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: 50000,
+            hash: 'SHA-256'
+        },
+        passwordKey,
+        256 // Derived key length in bits (32 bytes)
+    );
+    return Array.from(new Uint8Array(derivedBits))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+async function signToken(message, secret) {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+    );
+    const signature = await crypto.subtle.sign(
+        'HMAC',
+        key,
+        encoder.encode(message)
+    );
+    return Array.from(new Uint8Array(signature))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+async function generateSessionToken(username, secret) {
+    const expiration = Date.now() + (30 * 24 * 60 * 60 * 1000); // 30-day session
+    const payload = `${username.toLowerCase()}.${expiration}`;
+    const signature = await signToken(payload, secret);
+    return `${payload}.${signature}`;
 }
 
 export async function onRequestPost(context) {
@@ -29,7 +73,7 @@ export async function onRequestPost(context) {
         }
 
         const cleanUsername = username.trim().toLowerCase();
-        const hashedPassword = await hashPassword(password);
+        const hashedPassword = await hashPassword(password, cleanUsername);
 
         if (action === 'register') {
             const { displayName, avatarId, turnstileToken } = body;
@@ -91,12 +135,16 @@ export async function onRequestPost(context) {
                 .bind(cleanUsername, hashedPassword, displayName.trim(), avatarId, Date.now())
                 .run();
 
+            // Generate signed stateless session token
+            const secret = env.SESSION_SECRET || "the_quiet_raven_secret_key_2026";
+            const sessionToken = await generateSessionToken(cleanUsername, secret);
+
             return new Response(JSON.stringify({
                 user: {
                     username: cleanUsername,
                     displayName: displayName.trim(),
                     avatarId,
-                    passwordHash: hashedPassword
+                    passwordHash: sessionToken // Client stores session token, not permanent password hash
                 }
             }), {
                 status: 200,
@@ -116,12 +164,16 @@ export async function onRequestPost(context) {
                 });
             }
 
+            // Generate signed stateless session token
+            const secret = env.SESSION_SECRET || "the_quiet_raven_secret_key_2026";
+            const sessionToken = await generateSessionToken(user.username, secret);
+
             return new Response(JSON.stringify({
                 user: {
                     username: user.username,
                     displayName: user.display_name,
                     avatarId: user.avatar_id,
-                    passwordHash: user.password_hash
+                    passwordHash: sessionToken // Client stores session token, not permanent password hash
                 }
             }), {
                 status: 200,

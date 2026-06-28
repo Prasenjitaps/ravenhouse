@@ -1,10 +1,52 @@
-async function getAuthUser(request, db) {
+async function signToken(message, secret) {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+    );
+    const signature = await crypto.subtle.sign(
+        'HMAC',
+        key,
+        encoder.encode(message)
+    );
+    return Array.from(new Uint8Array(signature))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+async function verifySessionToken(username, token, secret) {
+    try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return false;
+        const [tokenUsername, expirationStr, signature] = parts;
+        
+        if (tokenUsername !== username.toLowerCase()) return false;
+        
+        const expiration = parseInt(expirationStr, 10);
+        if (isNaN(expiration) || Date.now() > expiration) return false;
+        
+        const payload = `${tokenUsername}.${expirationStr}`;
+        const expectedSignature = await signToken(payload, secret);
+        return signature === expectedSignature;
+    } catch (e) {
+        return false;
+    }
+}
+
+async function getAuthUser(request, db, env) {
     const username = request.headers.get('X-Auth-Username');
-    const passwordHash = request.headers.get('X-Auth-Password-Hash');
-    if (!username || !passwordHash) return null;
+    const token = request.headers.get('X-Auth-Password-Hash');
+    if (!username || !token) return null;
     
-    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ? AND password_hash = ?")
-        .bind(username.trim().toLowerCase(), passwordHash)
+    const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
+    const isValid = await verifySessionToken(username, token, secret);
+    if (!isValid) return null;
+    
+    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
+        .bind(username.trim().toLowerCase())
         .first();
     return user;
 }
@@ -21,13 +63,14 @@ export async function onRequestGet(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db);
+        const user = await getAuthUser(request, db, env);
         const viewerUsername = user ? user.username : null;
 
         const url = new URL(request.url);
         const authorFilter = url.searchParams.get("author");
         const bookmarkedFilter = url.searchParams.get("bookmarked");
         const circleFilter = url.searchParams.get("circle");
+        const idFilter = url.searchParams.get("id");
 
         let query = `
             SELECT p.*, 
@@ -55,12 +98,17 @@ export async function onRequestGet(context) {
             params.push(authorFilter.trim().toLowerCase());
         }
 
-        if (circleFilter) {
-            conditions.push(`p.circle_id = ?`);
-            params.push(circleFilter.trim());
+        if (idFilter) {
+            conditions.push(`p.id = ?`);
+            params.push(idFilter.trim());
         } else {
-            // Only return global posts when not reading a circle
-            conditions.push(`p.circle_id IS NULL`);
+            if (circleFilter) {
+                conditions.push(`p.circle_id = ?`);
+                params.push(circleFilter.trim());
+            } else {
+                // Only return global posts when not reading a circle
+                conditions.push(`p.circle_id IS NULL`);
+            }
         }
 
         if (conditions.length > 0) {
@@ -117,7 +165,7 @@ export async function onRequestPost(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db);
+        const user = await getAuthUser(request, db, env);
         if (!user) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
@@ -201,7 +249,7 @@ export async function onRequestDelete(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db);
+        const user = await getAuthUser(request, db, env);
         if (!user) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,

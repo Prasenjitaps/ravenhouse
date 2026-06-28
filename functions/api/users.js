@@ -1,10 +1,52 @@
-async function getAuthUser(request, db) {
+async function signToken(message, secret) {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+    );
+    const signature = await crypto.subtle.sign(
+        'HMAC',
+        key,
+        encoder.encode(message)
+    );
+    return Array.from(new Uint8Array(signature))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+async function verifySessionToken(username, token, secret) {
+    try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return false;
+        const [tokenUsername, expirationStr, signature] = parts;
+        
+        if (tokenUsername !== username.toLowerCase()) return false;
+        
+        const expiration = parseInt(expirationStr, 10);
+        if (isNaN(expiration) || Date.now() > expiration) return false;
+        
+        const payload = `${tokenUsername}.${expirationStr}`;
+        const expectedSignature = await signToken(payload, secret);
+        return signature === expectedSignature;
+    } catch (e) {
+        return false;
+    }
+}
+
+async function getAuthUser(request, db, env) {
     const username = request.headers.get('X-Auth-Username');
-    const passwordHash = request.headers.get('X-Auth-Password-Hash');
-    if (!username || !passwordHash) return null;
+    const token = request.headers.get('X-Auth-Password-Hash');
+    if (!username || !token) return null;
     
-    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ? AND password_hash = ?")
-        .bind(username.trim().toLowerCase(), passwordHash)
+    const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
+    const isValid = await verifySessionToken(username, token, secret);
+    if (!isValid) return null;
+    
+    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
+        .bind(username.trim().toLowerCase())
         .first();
     return user;
 }
@@ -21,7 +63,7 @@ export async function onRequestGet(context) {
     }
 
     try {
-        const currentUser = await getAuthUser(request, db);
+        const currentUser = await getAuthUser(request, db, env);
         const viewerUsername = currentUser ? currentUser.username.trim().toLowerCase() : null;
 
         const url = new URL(request.url);
