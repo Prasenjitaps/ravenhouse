@@ -230,7 +230,7 @@ header:hover {
 
 /* ─── Hero Section ───────────────────────────────────────────────────────── */
 .hero {
-    height: 90vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -381,7 +381,7 @@ header:hover {
 
 /* ─── Section Base ───────────────────────────────────────────────────────── */
 section {
-    padding: 7rem 0;
+    padding: 9rem 0;
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -400,9 +400,14 @@ section + section::before {
     pointer-events: none;
 }
 
+/* Threshold is itself the pause — no separator needed after it */
+.threshold + section::before {
+    display: none;
+}
+
 .section-header {
     text-align: center;
-    margin-bottom: 4rem;
+    margin-bottom: 5rem;
 }
 
 .section-header h2 {
@@ -437,6 +442,47 @@ section + section::before {
 .reveal.visible {
     opacity: 1;
     transform: translateY(0);
+}
+
+/* ─── Threshold Section — The Hallway Pause ────────────────────────────── */
+.threshold {
+    min-height: auto !important;
+    padding: 7rem 0 8rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: transparent;
+}
+
+.threshold-inner {
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+
+.threshold-prose {
+    font-family: 'Cormorant Garamond', 'EB Garamond', serif;
+    font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.9;
+    margin: 0;
+    letter-spacing: 0.01em;
+}
+
+.threshold-rule {
+    margin-top: 3rem;
+    font-size: 1rem;
+    color: var(--color-accent-peach);
+    opacity: 0.5;
+    letter-spacing: 0.4em;
 }
 
 /* ─── Sanctuary Gallery ──────────────────────────────────────────────────── */
@@ -1640,10 +1686,16 @@ body.light-mode .modal {
     }
     
     .nav-links a {
-        font-size: 1.35rem;
-        font-family: 'Playfair Display', serif;
-        letter-spacing: 0.08em;
+        font-size: 1.65rem;
+        font-family: 'Cormorant Garamond', 'EB Garamond', serif;
+        letter-spacing: 0.03em;
         text-transform: none;
+        color: var(--text-secondary);
+        transition: color 0.3s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+        color: var(--text-primary);
     }
 
     .nav-links a::after {
@@ -1692,12 +1744,12 @@ body.light-mode .modal {
     }
     
     .ambient-grid {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
     }
     
     .ambient-card {
-        padding: 2rem 1.25rem;
+        padding: 1.5rem 1rem;
     }
     
     .well-container {
@@ -1705,13 +1757,13 @@ body.light-mode .modal {
     }
     
     .breath-circle {
-        width: 100px;
-        height: 100px;
+        width: 160px;
+        height: 160px;
     }
     
     .breath-circle-inner {
-        width: 66px;
-        height: 66px;
+        width: 110px;
+        height: 110px;
     }
     
     .breath-circle.inhale {
@@ -2937,15 +2989,6 @@ body.light-mode .modal {
 }
 
 @media (max-width: 1024px) {
-    /* Hide the hamburger toggle and side navigation links overlay */
-    .menu-toggle {
-        display: none !important;
-    }
-    
-    .nav-links {
-        display: none !important;
-    }
-
     /* Simplify the header to make it act like a top bar */
     .glass-nav {
         height: 64px;

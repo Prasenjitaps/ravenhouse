@@ -32,11 +32,11 @@ export default function TabLayout() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: '#a594f9',
-          tabBarInactiveTintColor: '#586a7f',
+          tabBarActiveTintColor: '#e48e6f',
+          tabBarInactiveTintColor: '#9d8076',
           tabBarStyle: {
-            backgroundColor: '#08090c',
-            borderTopColor: 'rgba(255, 255, 255, 0.055)',
+            backgroundColor: '#271b18',
+            borderTopColor: 'rgba(228, 142, 111, 0.07)',
             height: 64,
             paddingBottom: 10,
             paddingTop: 10,
@@ -77,10 +77,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="resonance"
           options={{
-            title: 'Resonance',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="musical-notes-outline" size={size} color={color} />
-            ),
+            href: null,
           }}
         />
         <Tabs.Screen

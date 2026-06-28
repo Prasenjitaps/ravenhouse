@@ -366,9 +366,6 @@ window.handleRoute = function() {
     } else if (hash === '#writer') {
         activeViewId = 'writer-view';
         activeLinkId = '#writer';
-    } else if (hash === '#resonance') {
-        activeViewId = 'resonance-view';
-        activeLinkId = '#resonance';
     } else if (hash === '#well') {
         activeViewId = 'well-view';
         activeLinkId = '#well';
