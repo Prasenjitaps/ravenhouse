@@ -1403,13 +1403,20 @@ window.toggleAuthForm = function(formType) {
     document.getElementById('login-error-el').innerText = '';
     document.getElementById('register-error-el').innerText = '';
     
-    if (formType === 'login') {
-        document.getElementById('auth-form-login').classList.add('active');
-        document.getElementById('auth-form-register').classList.remove('active');
-    } else {
-        document.getElementById('auth-form-login').classList.remove('active');
-        document.getElementById('auth-form-register').classList.add('active');
-    }
+    const recoverError = document.getElementById('recover-error-el');
+    if (recoverError) recoverError.innerText = '';
+
+    const forms = ['login', 'register', 'recover', 'register-success'];
+    forms.forEach(type => {
+        const el = document.getElementById(`auth-form-${type}`);
+        if (el) {
+            if (type === formType) {
+                el.classList.add('active');
+            } else {
+                el.classList.remove('active');
+            }
+        }
+    });
 };
 
 window.selectAvatar = function(avatarId) {
@@ -1575,12 +1582,22 @@ window.submitRegister = async function() {
         
         if (response.ok) {
             const data = await response.json();
+            
+            // Show the registration success screen with the recovery key
+            const keyEl = document.getElementById('register-success-key');
+            if (keyEl) keyEl.innerText = data.recoveryKey || 'XXXX-XXXX-XXXX-XXXX';
+            
+            // Clear registration inputs
+            document.getElementById('register-displayname').value = '';
+            document.getElementById('register-username').value = '';
+            document.getElementById('register-password').value = '';
+            
+            // Store session
             sessionState.user = data.user;
             saveSession();
             updateNavProfileUI();
-            closeAuthModal();
-            // Re-fetch posts to reflect user's liked status
-            await fetchPosts();
+            
+            toggleAuthForm('register-success');
         } else {
             errorEl.innerText = await parseErrorResponse(response, "Registration failed.");
             // Reset Turnstile widget on failure
@@ -1598,6 +1615,50 @@ window.submitRegister = async function() {
     }
 };
 
+window.submitPasswordReset = async function() {
+    const username = document.getElementById('recover-username').value.trim();
+    const recoveryKey = document.getElementById('recover-key').value.trim();
+    const newPassword = document.getElementById('recover-new-password').value.trim();
+    const errorEl = document.getElementById('recover-error-el');
+
+    if (!username || !recoveryKey || !newPassword) {
+        errorEl.innerText = "Please fill in all recovery fields.";
+        return;
+    }
+
+    errorEl.innerText = "";
+
+    try {
+        const response = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'reset_password',
+                username,
+                recoveryKey,
+                password: newPassword
+            })
+        });
+
+        if (response.ok) {
+            alert("Your presence has been restored! Please step inside using your new keyphrase.");
+            
+            // Clear recover fields
+            document.getElementById('recover-username').value = '';
+            document.getElementById('recover-key').value = '';
+            document.getElementById('recover-new-password').value = '';
+            
+            // Toggle to login form
+            toggleAuthForm('login');
+        } else {
+            errorEl.innerText = await parseErrorResponse(response, "Recovery failed.");
+        }
+    } catch (err) {
+        errorEl.innerText = "Connection error. Please try again.";
+        console.error("Password reset error:", err);
+    }
+};
+
 // --- Profile Room Modal Operations ---
 window.openProfileModal = async function() {
     if (!sessionState.user) return;
@@ -1605,6 +1666,18 @@ window.openProfileModal = async function() {
     // Set fields with artistic names
     document.getElementById('profile-display-name-el').innerText = sessionState.user.displayName;
     document.getElementById('profile-username-el').innerText = sessionState.user.username;
+    
+    // Set recovery key in profile settings
+    const recoveryTextEl = document.getElementById('profile-recovery-key-text');
+    const recoveryRowEl = document.getElementById('profile-recovery-key-row');
+    if (recoveryTextEl) {
+        if (sessionState.user.recoveryKey) {
+            recoveryTextEl.innerText = sessionState.user.recoveryKey;
+            if (recoveryRowEl) recoveryRowEl.style.display = '';
+        } else {
+            if (recoveryRowEl) recoveryRowEl.style.display = 'none';
+        }
+    }
     
     const avatarNames = {
         'avatar-raven': 'Raven',

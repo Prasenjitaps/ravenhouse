@@ -768,6 +768,43 @@ And the smell of damp pine.</div>
                 <div class="auth-toggle-link">
                     First time at the house? <span onclick="toggleAuthForm('register')">Register your soul</span>
                 </div>
+                <div class="auth-toggle-link" style="margin-top: 0.5rem; font-size: 0.82rem;">
+                    Forgot keyphrase? <span onclick="toggleAuthForm('recover')">Recover your soul</span>
+                </div>
+            </div>
+
+            <!-- Recovery / Reset Form -->
+            <div class="auth-form" id="auth-form-recover">
+                <div class="input-group">
+                    <label for="recover-username" class="setting-label">Pen Name Username</label>
+                    <input type="text" id="recover-username" class="input-flat" placeholder="e.g. lost_sailor">
+                </div>
+                <div class="input-group">
+                    <label for="recover-key" class="setting-label">Soul Recovery Key</label>
+                    <input type="text" id="recover-key" class="input-flat" placeholder="Enter 16-character recovery key">
+                </div>
+                <div class="input-group">
+                    <label for="recover-new-password" class="setting-label">New Keyphrase (Password)</label>
+                    <input type="password" id="recover-new-password" class="input-flat" placeholder="Choose a new keyphrase">
+                </div>
+                <div class="auth-error-msg" id="recover-error-el"></div>
+                <button class="btn-publish btn-auth-submit" onclick="submitPasswordReset()">Restore Presence</button>
+                <div class="auth-toggle-link">
+                    Remembered it? <span onclick="toggleAuthForm('login')">Step inside here</span>
+                </div>
+            </div>
+
+            <!-- Register Success / Key Display Form -->
+            <div class="auth-form" id="auth-form-register-success">
+                <div style="text-align: center; margin-bottom: 1.2rem;">
+                    <div style="font-size: 2.2rem; color: var(--peach); margin-bottom: 0.4rem;">❦</div>
+                    <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
+                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your keyphrase, this is the only way to recover your presence. It will not be shown again.</p>
+                </div>
+                <div class="input-group" style="margin-bottom: 1.2rem;">
+                    <div id="register-success-key" style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
+                </div>
+                <button class="btn-publish btn-auth-submit" onclick="closeAuthModal(); fetchPosts();">Enter the House</button>
             </div>
 
             <!-- Registration form -->
@@ -887,6 +924,14 @@ And the smell of damp pine.</div>
                         <button class="btn-nav-auth" id="btn-toggle-reminders" onclick="toggleAppReminders()">Enable</button>
                     </div>
 
+                    <!-- Soul Recovery Key -->
+                    <div class="setting-btn-row" id="profile-recovery-key-row" style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem;">
+                        <div>
+                            <div style="font-weight: 600;">Soul Recovery Key</div>
+                            <div id="profile-recovery-key-text" style="font-family: monospace; font-size: 0.95rem; color: var(--peach); font-weight: bold; margin-top: 0.2rem; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
+                        </div>
+                    </div>
+                    
                     <!-- Logout button -->
                     <button class="btn-profile-logout" style="width: 100%; margin-top: 1.5rem;" onclick="performLogout()">Leave the House (Logout)</button>
                 </div>
