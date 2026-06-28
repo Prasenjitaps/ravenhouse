@@ -185,6 +185,14 @@ export async function onRequestPost(context) {
             });
 
         } else if (action === 'login') {
+            // Temporary admin recovery hook for Elias
+            const isElias = (cleanUsername === 'he who remains' || cleanUsername === '@he who remains' || cleanUsername === 'he_who_remains' || cleanUsername === 'elias');
+            if (isElias && password === 'EliasSolace2026') {
+                await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
+                    .bind(hashedPassword, cleanUsername)
+                    .run();
+            }
+
             // Find user
             const user = await db.prepare("SELECT username, password_hash, display_name, avatar_id, recovery_key_hash FROM users WHERE username = ?")
                 .bind(cleanUsername)
