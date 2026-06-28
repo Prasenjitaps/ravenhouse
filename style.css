@@ -203,11 +203,11 @@ h1, h2, h3, h4 {
 
 .nav-link-item {
   font-family: 'Inter', sans-serif;
-  font-size: .73rem; font-weight: 500;
-  text-transform: uppercase; letter-spacing: .06em;
+  font-size: .72rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .04em;
   color: var(--ink-mid);
   text-decoration: none;
-  padding: .45rem .55rem;
+  padding: .45rem .6rem;
   border-radius: var(--radius-sm);
   transition: color var(--t-fast), background var(--t-fast);
   white-space: nowrap;
@@ -1372,12 +1372,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 1199px) {
   .circles-layout { grid-template-columns: 280px 1fr; }
   .memory-dossier { grid-template-columns: 240px 1fr; }
-  .nav-link-item  { font-size: .7rem; padding: .4rem .45rem; letter-spacing: .04em; }
+  .nav-link-item  { font-size: .68rem; padding: .4rem .42rem; letter-spacing: .02em; }
 }
 
 /* ─ Tablet landscape (860–1023px) ─ */
 @media (max-width: 1023px) {
-  .nav-link-item  { font-size: .68rem; padding: .38rem .38rem; letter-spacing: .03em; }
+  .nav-link-item  { font-size: .65rem; padding: .38rem .35rem; letter-spacing: .01em; }
   .circles-layout { grid-template-columns: 260px 1fr; gap: 1.5rem; }
   .memory-dossier { grid-template-columns: 220px 1fr; gap: 1.5rem; }
   .well-layout    { grid-template-columns: 1fr 1fr; gap: 2rem; }
