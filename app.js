@@ -811,6 +811,15 @@ function setupSelector(containerId, stateKey, callback) {
 
 // Safely parse error messages from backend responses
 async function parseErrorResponse(response, defaultMsg) {
+    if (response && response.status === 401) {
+        sessionState.user = null;
+        if (typeof saveSession === 'function') saveSession();
+        if (typeof updateNavProfileUI === 'function') updateNavProfileUI();
+        alert("Your session is invalid or has expired. Please enter the house again.");
+        location.hash = '#sanctuary';
+        if (typeof fetchPosts === 'function') fetchPosts();
+        return "Unauthorized. Stale session cleared.";
+    }
     try {
         const text = await response.text();
         try {
@@ -3239,6 +3248,15 @@ window.startChatFromProfile = function() {
     setTimeout(() => {
         window.openChat(target);
     }, 150);
+};
+
+window.initiatePrivateChat = function() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) to send whispers.");
+        openAuthModal();
+        return;
+    }
+    window.startChatFromProfile();
 };
 
 // DM Real-time Notifications Polling
