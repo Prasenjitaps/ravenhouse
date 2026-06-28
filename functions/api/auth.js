@@ -50,6 +50,14 @@ async function generateSessionToken(username, secret) {
     return `${payload}.${signature}`;
 }
 
+async function legacySha256(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export async function onRequestPost(context) {
     const { env, request } = context;
     const db = env.DB;
@@ -157,7 +165,31 @@ export async function onRequestPost(context) {
                 .bind(cleanUsername)
                 .first();
 
-            if (!user || user.password_hash !== hashedPassword) {
+            if (!user) {
+                return new Response(JSON.stringify({ error: "Invalid username or password." }), {
+                    status: 401,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            let loginSuccess = false;
+
+            // 1. Try PBKDF2 hash match
+            if (user.password_hash === hashedPassword) {
+                loginSuccess = true;
+            } else {
+                // 2. Fall back to old unsalted SHA-256 hash match (legacy compatibility)
+                const oldSha256 = await legacySha256(password);
+                if (user.password_hash === oldSha256) {
+                    loginSuccess = true;
+                    // Automatically upgrade to PBKDF2 in the database!
+                    await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
+                        .bind(hashedPassword, cleanUsername)
+                        .run();
+                }
+            }
+
+            if (!loginSuccess) {
                 return new Response(JSON.stringify({ error: "Invalid username or password." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }
