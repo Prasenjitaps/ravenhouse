@@ -347,7 +347,7 @@ window.handleRoute = function() {
     let activeViewId = '';
     let activeLinkId = '';
 
-    if (hash === '#sanctuary' || hash === '#hero' || hash === '') {
+    if (hash === '#sanctuary' || hash === '#hero' || hash === '#threshold' || hash === '') {
         activeViewId = 'home-view';
         activeLinkId = '#sanctuary';
     } else if (hash === '#wanderers') {
