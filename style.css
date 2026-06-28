@@ -639,19 +639,20 @@ body:not(.light-mode) .theme-twilight { background: color-mix(in srgb, var(--bg-
 
 .circles-list-scroll { max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: .8rem; }
 
-/* Individual circle card */
 .circle-card {
-  padding: 1.1rem 1.2rem;
+  padding: 1.2rem;
   border: 1px solid var(--ink-rule);
   border-radius: var(--radius-md);
   cursor: pointer;
+  background: var(--bg-surface);
   transition: border-color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
 }
 .circle-card:hover { border-color: var(--peach-border); box-shadow: var(--shadow-card); }
 .circle-card.active { border-color: var(--peach); background: var(--peach-pale); }
-.circle-card h4 { font-size: 1.1rem; margin-bottom: .3rem; }
-.circle-card p  { font-size: .85rem; color: var(--ink-mid); margin-bottom: .5rem; line-height: 1.4; }
-.circle-card-meta { display: flex; justify-content: space-between; font-size: .72rem; color: var(--ink-faded); }
+.circle-card-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 500; color: var(--ink); margin-bottom: .3rem; }
+.circle-card-desc { font-family: 'EB Garamond', serif; font-size: .88rem; color: var(--ink-mid); margin-bottom: .8rem; line-height: 1.4; }
+.circle-card-footer { display: flex; justify-content: space-between; font-size: .75rem; color: var(--ink-faded); border-top: 1px dashed var(--ink-rule); padding-top: .5rem; }
+.circle-badge-member { font-weight: 500; color: var(--peach); }
 
 /* Circle detail pane */
 .circle-detail-pane { min-height: 400px; }
@@ -731,25 +732,32 @@ body:not(.light-mode) .theme-twilight { background: color-mix(in srgb, var(--bg-
 .registry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
 
 .registry-card {
-  text-align: center; padding: 2rem 1.5rem !important; cursor: pointer;
+  padding: 1.5rem !important; cursor: pointer;
+  background: var(--bg-surface);
   transition: transform var(--t-med), box-shadow var(--t-med), border-color var(--t-med);
 }
 .registry-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--peach-border); }
 
+.registry-card-header {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem;
+}
+
 .registry-avatar {
-  width: 64px; height: 64px; border-radius: 50%;
-  margin: 0 auto 1.1rem;
-  background: var(--peach-pale); border: 2px solid var(--peach-border);
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--peach-pale); border: 1.5px solid var(--peach-border);
   display: flex; align-items: center; justify-content: center; color: var(--peach);
+  flex-shrink: 0;
 }
-.registry-avatar svg { width: 32px; height: 32px; }
-.registry-name { font-size: 1.25rem; margin-bottom: .25rem; }
-.registry-username { font-size: .82rem; color: var(--ink-faded); margin-bottom: .9rem; }
-.registry-stats {
-  display: flex; justify-content: center; gap: 1.2rem;
-  font-size: .75rem; color: var(--ink-faded);
-  border-top: 1px dashed var(--ink-rule); padding-top: .75rem;
+.registry-avatar svg { width: 24px; height: 24px; }
+.registry-display-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 500; color: var(--ink); margin-bottom: .15rem; text-align: left; }
+.registry-username { font-family: 'Inter', sans-serif; font-size: .78rem; color: var(--ink-faded); text-align: left; display: block; }
+.registry-card-stats {
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px dashed var(--ink-rule); padding-top: .8rem;
+  font-size: .8rem;
 }
+.registry-title-tag { font-family: 'EB Garamond', serif; font-style: italic; color: var(--ink-mid); }
+.registry-shards-count { font-family: 'Inter', sans-serif; font-weight: 500; color: var(--peach); font-size: .75rem; text-transform: uppercase; letter-spacing: .02em; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    MEMORY ROOM (Soul Profile)
