@@ -2975,6 +2975,15 @@ window.writeInCircle = function() {
     navigateToView('writer');
 };
 
+window.openWriterForCircle = function() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) to share an expression.");
+        openAuthModal();
+        return;
+    }
+    window.writeInCircle();
+};
+
 function renderCirclePosts(posts) {
     const grid = document.getElementById('circle-posts-grid');
     grid.innerHTML = '';
