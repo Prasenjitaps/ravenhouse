@@ -7,6 +7,8 @@
     <meta name="description" content="Raven House is a quiet home for people who write, read, and need somewhere to be still. Come in.">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
@@ -21,17 +23,15 @@
                 <img src="assets/logo.png" alt="Raven House Logo">
                 <span>Raven House</span>
             </a>
-            <ul class="nav-links">
-                <li><a href="#sanctuary" class="nav-link-item">The Sanctuary</a></li>
+            <ul class="nav-links" id="nav-links-menu">
+                <li><a href="#sanctuary" class="nav-link-item active">The Sanctuary</a></li>
                 <li><a href="#circles" class="nav-link-item">The Reading Room</a></li>
                 <li><a href="#wanderers" class="nav-link-item">The Wanderers</a></li>
                 <li><a href="#yearners" class="nav-link-item">Yearner's Corner</a></li>
                 <li><a href="#writer" class="nav-link-item">The Writing Desk</a></li>
                 <li><a href="#well" class="nav-link-item">The Well</a></li>
-                <li class="nav-mobile-ornament">— ✦ ☾ ✦ —</li>
             </ul>
             
-            <!-- Navigation Actions Wrapper -->
             <div class="nav-actions">
                 <!-- Theme Toggle Button -->
                 <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
@@ -55,7 +55,7 @@
 
                 <!-- Direct Messages Trigger Button -->
                 <button class="btn-search-trigger hidden" id="btn-messages-trigger" onclick="navigateToView('messages')" aria-label="Direct messages" style="position: relative;">
-                    <svg class="icon-chat" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
                     <span class="messages-unread-badge-el" id="messages-unread-badge-el" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 14px; height: 14px; font-size: 8px; line-height: 14px; border-radius: 50%; background: var(--color-accent-crimson); color: white; text-align: center; font-weight: bold;">0</span>
@@ -64,15 +64,17 @@
                 <!-- Navigation Profile / Authentication Status -->
                 <div class="nav-profile" id="nav-profile-el">
                     <button class="btn-nav-auth" id="btn-nav-login" onclick="openAuthModal()">Enter House</button>
+                    
                     <div class="profile-badge hidden" id="profile-badge-el">
                         <div class="profile-avatar-icon" id="nav-avatar-icon-el">
                             <!-- Inserted dynamically via JS -->
                         </div>
                         <span class="profile-name" id="nav-profile-name">Soul</span>
                     </div>
+
                     <!-- Breezes Notifications Trigger -->
                     <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
-                        <svg class="icon-breeze" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                             <path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/>
                         </svg>
                         <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
@@ -91,7 +93,8 @@
                 </div>
             </div>
 
-            <button class="menu-toggle" id="menu-toggle-el" aria-label="Toggle navigation menu" aria-expanded="false">
+            <!-- Hamburger Toggle Button -->
+            <button class="menu-toggle" id="menu-toggle-el" aria-label="Toggle navigation menu" onclick="document.getElementById('nav-links-menu').classList.toggle('active')">
                 <span class="hamburger-line"></span>
                 <span class="hamburger-line"></span>
                 <span class="hamburger-line"></span>
@@ -99,7 +102,7 @@
         </div>
     </header>
 
-    <!-- Home View -->
+    <!-- ─── Home View (Hero, Threshold, Sanctuary) ─── -->
     <div id="home-view" class="app-view">
         <!-- Hero / Landing Section -->
         <section id="hero" class="hero">
@@ -112,910 +115,859 @@
 
         <!-- Threshold — The Hallway Pause -->
         <section id="threshold" class="threshold">
-            <div class="threshold-inner reveal">
+            <div class="threshold-inner">
                 <p class="threshold-prose">There is no rush here.</p>
                 <p class="threshold-prose">Every room has been left open for you.</p>
                 <p class="threshold-prose">Come in when you're ready.</p>
-                <div class="threshold-rule">✦</div>
+                <div class="threshold-rule">❦</div>
             </div>
         </section>
 
-    <!-- Sanctuary Gallery -->
-    <section id="sanctuary">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>The Sanctuary</h2>
-                <p>Words left by others who understood the silence.</p>
-            </div>
-            
-            <div class="sanctuary-controls reveal">
-                <button class="btn-filter active" data-filter="all">All Expressions</button>
-                <button class="btn-filter" data-filter="poetry">Poetry</button>
-                <button class="btn-filter" data-filter="journal">Journals</button>
-                <button class="btn-filter" data-filter="creation">Creations</button>
-                <button class="btn-filter hidden" data-filter="saved" id="filter-saved-el">Saved Library</button>
-            </div>
-
-            <!-- Dynamic & Static Grid Container -->
-            <div class="gallery-grid" id="sanctuary-grid">
+        <!-- Sanctuary Gallery -->
+        <section id="sanctuary">
+            <div class="container">
+                <div class="section-header">
+                    <h2>The Sanctuary</h2>
+                    <p>Words left by others who understood the silence.</p>
+                </div>
                 
-                <!-- Card 1: Artwork -->
-                <div class="glass gallery-card theme-raven font-serif reveal" data-category="creation" id="card-art-1">
-                    <div>
-                        <div class="card-category">Creation</div>
-                        <img src="assets/artwork_1.png" alt="Ethereal glowing jar" class="card-image">
-                        <h3 class="card-title">Release</h3>
-                        <div class="card-content fade-out">Some thoughts are too heavy to hold. We bottle them up, watching them glow in the dark, waiting for the courage to let them fly like paper cranes into the night.</div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="card-author">By Lost Sailor</span>
-                        <div class="card-actions">
-                            <button class="btn-card-action btn-like" aria-label="Like creation" onclick="toggleLike('card-art-1')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                </svg>
-                                <span class="like-count">14</span>
-                            </button>
-                        </div>
-                    </div>
+                <div class="sanctuary-controls">
+                    <button class="btn-filter active" data-filter="all">All Expressions</button>
+                    <button class="btn-filter" data-filter="poetry">Poetry</button>
+                    <button class="btn-filter" data-filter="journal">Journals</button>
+                    <button class="btn-filter" data-filter="creation">Creations</button>
+                    <button class="btn-filter hidden" data-filter="saved" id="filter-saved-el">Saved Library</button>
                 </div>
 
-                <!-- Card 2: Poetry -->
-                <div class="glass gallery-card theme-twilight font-serif reveal" data-category="poetry" id="card-poetry-1">
-                    <div>
-                        <div class="card-category">Poetry</div>
-                        <h3 class="card-title">Midnight Rainfall</h3>
-                        <div class="card-content">The rain does not ask why it falls,
+                <!-- Dynamic & Static Grid Container -->
+                <div class="gallery-grid" id="sanctuary-grid">
+                    
+                    <!-- Card 1: Artwork (Turner) -->
+                    <div class="glass gallery-card theme-raven font-serif" data-category="creation" id="card-art-1">
+                        <div>
+                            <div class="card-category">Creation</div>
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/The_Fighting_Temeraire_JMW_Turner_National_Gallery.jpg" alt="The Fighting Temeraire Victorian oil painting" class="card-image">
+                            <h3 class="card-title">Release</h3>
+                            <div class="card-content">Some thoughts are too heavy to hold. We bottle them up, watching them glow in the dark, waiting for the courage to let them fly like paper cranes into the night.</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-author">By Lost Sailor</span>
+                            <div class="card-actions">
+                                <button class="btn-card-action btn-like" aria-label="Like creation" onclick="toggleLike('card-art-1')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span class="like-count">14</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Poetry -->
+                    <div class="glass gallery-card theme-twilight font-serif" data-category="poetry" id="card-poetry-1">
+                        <div>
+                            <div class="card-category">Poetry</div>
+                            <h3 class="card-title">Midnight Rainfall</h3>
+                            <div class="card-content">The rain does not ask why it falls,
 It simply yields to the pull of the earth,
 Washing away the dust on the glass.
 If only my mind could find such relief,
 Flowing down the dark gutters,
 Leaving behind only clean surfaces
 And the smell of damp pine.</div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="card-author">By Nocturne</span>
-                        <div class="card-actions">
-                            <button class="btn-card-action btn-like" aria-label="Like poem" onclick="toggleLike('card-poetry-1')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                </svg>
-                                <span class="like-count">29</span>
-                            </button>
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-author">By Nocturne</span>
+                            <div class="card-actions">
+                                <button class="btn-card-action btn-like" aria-label="Like poem" onclick="toggleLike('card-poetry-1')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span class="like-count">29</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Card 3: Journal -->
-                <div class="glass gallery-card theme-mist font-typewriter reveal" data-category="journal" id="card-journal-1">
-                    <div>
-                        <div class="card-category">Journal</div>
-                        <h3 class="card-title">June 19 - Quiet Rooms</h3>
-                        <div class="card-content">Walked past the old greenhouse today. The glass is cracked, and wild ivy has claimed the frames. It felt comforting to see something broken become so alive. Maybe that is the trick. You do not fix the glass; you just let the green grow through.</div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="card-author">By Solitary Crow</span>
-                        <div class="card-actions">
-                            <button class="btn-card-action btn-like" aria-label="Like journal entry" onclick="toggleLike('card-journal-1')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                </svg>
-                                <span class="like-count">18</span>
-                            </button>
+                    <!-- Card 3: Journal -->
+                    <div class="glass gallery-card theme-mist font-typewriter" data-category="journal" id="card-journal-1">
+                        <div>
+                            <div class="card-category">Journal</div>
+                            <h3 class="card-title">June 19 - Quiet Rooms</h3>
+                            <div class="card-content">Walked past the old greenhouse today. The glass is cracked, and wild ivy has claimed the frames. It felt comforting to see something broken become so alive. Maybe that is the trick. You do not fix the glass; you just let the green grow through.</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-author">By Solitary Crow</span>
+                            <div class="card-actions">
+                                <button class="btn-card-action btn-like" aria-label="Like journal entry" onclick="toggleLike('card-journal-1')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span class="like-count">18</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Card 4: Artwork -->
-                <div class="glass gallery-card theme-raven font-serif reveal" data-category="creation" id="card-art-2">
-                    <div>
-                        <div class="card-category">Creation</div>
-                        <img src="assets/artwork_2.png" alt="Stormy solitary lighthouse watercolor" class="card-image">
-                        <h3 class="card-title">The Lonely Guide</h3>
-                        <div class="card-content fade-out">Even in the storm, the light keeps spinning. It does not promise to stop the wind or calm the waves; it only promises that it will continue to shine. That is enough.</div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="card-author">By Autumn Wind</span>
-                        <div class="card-actions">
-                            <button class="btn-card-action btn-like" aria-label="Like creation" onclick="toggleLike('card-art-2')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                </svg>
-                                <span class="like-count">42</span>
-                            </button>
+                    <!-- Card 4: Artwork (Luke Fildes Study) -->
+                    <div class="glass gallery-card theme-raven font-serif" data-category="creation" id="card-art-2">
+                        <div>
+                            <div class="card-category">Creation</div>
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/1/1a/Luke_Fildes_-_The_Empty_Chair.jpg" alt="Charles Dickens Study painting" class="card-image">
+                            <h3 class="card-title">The Lonely Guide</h3>
+                            <div class="card-content">Even in the storm, the light keeps spinning. It does not promise to stop the wind or calm the waves; it only promises that it will continue to shine. That is enough.</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="card-author">By Autumn Wind</span>
+                            <div class="card-actions">
+                                <button class="btn-card-action btn-like" aria-label="Like creation" onclick="toggleLike('card-art-2')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span class="like-count">42</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-            </div>
-        </div>
-    </section>
-    </div><!-- end home-view -->
-
-    <!-- Wanderers View -->
-    <div id="wanderers-view" class="app-view hidden">
-        <section id="wanderers">
-            <div class="container">
-                <div class="section-header reveal">
-                    <h2>The Wanderers</h2>
-                    <p>Other souls who have found their way here.</p>
-                </div>
-                
-                <div class="search-registry-container">
-                    <input type="text" id="search-registry-input" class="input-flat search-input" placeholder="Search by pen name or coordinate...">
-                    <button class="btn-publish btn-search" id="btn-search-registry" onclick="performRegistrySearch()">Search Registry</button>
-                </div>
-
-                <div class="registry-grid" id="registry-grid-el">
-                    <!-- Dynamic cards will be rendered here -->
                 </div>
             </div>
         </section>
     </div>
 
-    <!-- Memory Room View (Public Profile) -->
-    <div id="memory-room-view" class="app-view hidden">
-        <section id="memory-room">
-            <div class="container">
-                <div class="profile-header-card glass">
-                    <div class="profile-header-main">
-                        <div class="profile-avatar-display" id="memory-avatar-display-el">
-                            <!-- Avatar SVG -->
-                        </div>
-                        <div class="profile-header-text">
-                            <div class="profile-name-row">
-                                <h2 id="memory-display-name-el">Lost Sailor</h2>
-                                <span class="profile-level-badge" id="memory-level-badge-el">Scribe of Solitude</span>
-                            </div>
-                            <span class="profile-handle" id="memory-username-el">@lost_sailor</span>
-                            <p class="profile-joined-date" id="memory-joined-el">Arrived June 19, 2026</p>
-                        </div>
-                    </div>
-                    
-                    <div class="profile-stats-row">
-                        <div class="profile-stat-box">
-                            <span class="profile-stat-val" id="memory-shards-count-el">48</span>
-                            <span class="profile-stat-lbl">Silver Shards</span>
-                        </div>
-                        <div class="profile-stat-box">
-                            <span class="profile-stat-val" id="memory-posts-count-el">3</span>
-                            <span class="profile-stat-lbl">Creations</span>
-                        </div>
-                        <div class="profile-stat-box">
-                            <span class="profile-stat-val" id="memory-followers-count-el">12</span>
-                            <span class="profile-stat-lbl">Breezes Aligned</span>
-                        </div>
-                        <div class="profile-stat-box">
-                            <span class="profile-stat-val" id="memory-following-count-el">8</span>
-                            <span class="profile-stat-lbl">Winds Joined</span>
-                        </div>
-                    </div>
-
-                    <div class="profile-actions-row" style="display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap;">
-                        <button class="btn-publish btn-follow" id="btn-follow-user" onclick="toggleFollowUser()">Join Wind</button>
-                        <button class="btn-publish" id="btn-message-user" onclick="startChatFromProfile()" style="display: none; background: var(--color-accent-violet); border-color: var(--color-accent-violet); width: auto; margin: 0; padding: 0.75rem 1.5rem;">Send Message</button>
-                        <button class="btn-secondary" onclick="navigateToView('wanderers')" style="margin: 0;">Return to Registry</button>
-                    </div>
-                </div>
-
-                <div class="section-header reveal" style="margin-top: 4rem;">
-                    <h3>Creations of this Soul</h3>
-                    <p>Writings and sentiments released into the house by this wanderer</p>
-                </div>
-
-                <div class="profile-tabs" id="profile-tabs-el">
-                    <button class="profile-tab active" data-tab="writings" onclick="switchProfileTab('writings')">Writings</button>
-                    <button class="profile-tab hidden" data-tab="library" id="profile-tab-library-el" onclick="switchProfileTab('library')">Saved Library</button>
-                    <button class="profile-tab" data-tab="moods" onclick="switchProfileTab('moods')">Atmosphere Logs</button>
-                </div>
-
-                <div class="gallery-grid" id="memory-room-grid">
-                    <!-- User's posts will be rendered here -->
-                </div>
-                
-                <div id="profile-moods-panel" class="glass hidden">
-                    <!-- Mood statistics and chart will be rendered here -->
-                </div>
-            </div>
-        </section>
-    </div>
-
-    <!-- Yearner's Corner View -->
-    <div id="yearners-view" class="app-view hidden">
-        <!-- Yearner's Corner -->
-        <section id="yearners">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>The Yearner's Corner</h2>
-                <p>Poems that felt like they were written for you.</p>
-            </div>
-
-            <div class="yearners-grid">
-                <!-- Card 1 -->
-                <div class="glass yearners-card reveal" data-lyric-id="1">
-                    <div class="yearners-badge">Unheard Sorrow</div>
-                    <blockquote class="yearners-lyric">
-                        نہ سنا اس نے توجہ سے فسانہ دل کا<br>
-                        عمر گزری ہے مگر درد نہ جانا دل کا
-                    </blockquote>
-                    <div class="yearners-transliteration">
-                        Na suna usne tavajjo se fasaana dil ka,<br>
-                        Umr guzri hai magar dard na jaana dil ka.
-                    </div>
-                    <div class="yearners-meta">
-                        <span class="yearners-poet">Pir Naseer-ud-Din Naseer</span>
-                        <span class="yearners-singer">Nusrat Fateh Ali Khan</span>
-                    </div>
-                    <div class="yearners-expand-btn" onclick="toggleYearnerDepth(1)">
-                        <span>Delve into the depth</span>
-                        <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </div>
-                    <div class="yearners-depth-content">
-                        <div class="yearners-translation">
-                            <strong>Translation</strong><br>
-                            <em>"He/She did not listen with attention to the tale of my heart; a lifetime has passed, yet they never understood the pain of my heart."</em>
-                        </div>
-                        <div class="yearners-exposition">
-                            <strong>The Poetic Depth</strong><br>
-                            This couplet captures the crushing weight of silence in unrequited love. The tragedy is not just a single moment of rejection, but the irreversible passage of time ("Umr guzri hai"). The lover spent their entire existence crying out, yet the beloved remained inattentive. In Sufi mysticism, this represents the spiritual searcher's existential plea to the silent Divine, wondering if their lifetime of devotion has reached the ears of the Creator.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="glass yearners-card reveal" data-lyric-id="2">
-                    <div class="yearners-badge">Tested Devotion</div>
-                    <blockquote class="yearners-lyric">
-                        وفاؤں کی ہم سے توقع نہیں ہے<br>
-                        مگر ایک بار آزما کر تو دیکھو
-                    </blockquote>
-                    <div class="yearners-transliteration">
-                        Wafaon ki humse tawaqqo nahi hai,<br>
-                        Magar ek baar aazma kar to dekho.
-                    </div>
-                    <div class="yearners-meta">
-                        <span class="yearners-poet">Purnam Allahabadi</span>
-                        <span class="yearners-singer">Nusrat Fateh Ali Khan</span>
-                    </div>
-                    <div class="yearners-expand-btn" onclick="toggleYearnerDepth(2)">
-                        <span>Delve into the depth</span>
-                        <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </div>
-                    <div class="yearners-depth-content">
-                        <div class="yearners-translation">
-                            <strong>Translation</strong><br>
-                            <em>"You do not expect loyalty or faithfulness from us; but try testing us at least once."</em>
-                        </div>
-                        <div class="yearners-exposition">
-                            <strong>The Poetic Depth</strong><br>
-                            A profound confrontation of doubt. The beloved has already assumed the lover will fail or be unfaithful. Rather than arguing or getting defensive, the lover softly pleads for a single test ("ek baar aazma kar"). It highlights the tragedy of being pre-judged, and the quiet confidence that true love, once put to the test, will shine through. It is an invitation to experience the weight of true devotion, which the beloved has only ever observed from a distance.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="glass yearners-card reveal" data-lyric-id="3">
-                    <div class="yearners-badge">Existential Exhaustion</div>
-                    <blockquote class="yearners-lyric">
-                        جو گزاری نہ جا سکی ہم سے<br>
-                        ہم نے وہ زندگی گزاری ہے
-                    </blockquote>
-                    <div class="yearners-transliteration">
-                        Jo guzaari na ja saki humse,<br>
-                        Humne wo zindagi guzaari hai.
-                    </div>
-                    <div class="yearners-meta">
-                        <span class="yearners-poet">Jaun Elia</span>
-                        <span class="yearners-singer">Classic Ghazal Kalam</span>
-                    </div>
-                    <div class="yearners-expand-btn" onclick="toggleYearnerDepth(3)">
-                        <span>Delve into the depth</span>
-                        <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </div>
-                    <div class="yearners-depth-content">
-                        <div class="yearners-translation">
-                            <strong>Translation</strong><br>
-                            <em>"The life that was impossible for us to live; we have spent/endured that very life."</em>
-                        </div>
-                        <div class="yearners-exposition">
-                            <strong>The Poetic Depth</strong><br>
-                            The ultimate expression of existential melancholy. Jaun Elia speaks of life not as a gift or a journey, but as an impossible burden that one is forced to carry anyway. To "live a life that could not be lived" is the core paradox of surviving through heartbreak, depression, and loss. You are alive, yet the essence of your life was destroyed long ago. It is a quiet, devastating testament to endurance in the face of absolute despair.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </section>
-    </div>
-
-    <!-- Writing Desk View -->
-    <div id="writer-view" class="app-view hidden">
-        <!-- The Writing Desk -->
-        <section id="writer">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>The Writing Desk</h2>
-                <p>An open notebook waiting for your thoughts.</p>
-            </div>
-
-            <div class="writer-layout">
-                <!-- Editor Space -->
-                <div class="glass editor-container theme-raven font-serif" id="live-editor-box">
-                    <input type="text" id="editor-title-input" class="editor-field editor-title" placeholder="Give it a title..." aria-label="Title of your writing">
-                    <textarea id="editor-body-input" class="editor-field editor-body" placeholder="Write your words here... Let them take shape slowly." aria-label="Content of your writing"></textarea>
-                </div>
-
-                <!-- Customization Panel -->
-                <div class="sidebar-controls">
-                    <div class="glass control-panel">
-                        <h3>Customization</h3>
-                        
-                        <div class="setting-group">
-                            <span class="setting-label">Style Category</span>
-                            <div class="option-select-grid" id="category-selector">
-                                <button class="btn-option active" data-category="poetry">Poetry</button>
-                                <button class="btn-option" data-category="journal">Journal</button>
-                                <button class="btn-option" data-category="creation">Thought</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <span class="setting-label">Typography Type</span>
-                            <div class="option-select-grid" id="font-selector">
-                                <button class="btn-option active" data-font="font-serif">Serif</button>
-                                <button class="btn-option" data-font="font-typewriter">Courier</button>
-                                <button class="btn-option" data-font="font-gothic">Gothic</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <span class="setting-label">Card Theme</span>
-                            <div class="option-select-grid" id="theme-selector">
-                                <button class="btn-option active" data-theme="theme-raven">Raven</button>
-                                <button class="btn-option" data-theme="theme-mist">Mist</button>
-                                <button class="btn-option" data-theme="theme-twilight">Twilight</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <span class="setting-label">Visibility</span>
-                            <div class="option-select-grid" id="visibility-selector">
-                                <button class="btn-option active" data-private="0">Public</button>
-                                <button class="btn-option" data-private="1">Private</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <span class="setting-label">Atmospheric Mood</span>
-                            <div class="option-select-grid" id="mood-selector" style="grid-template-columns: repeat(3, 1fr);">
-                                <button class="btn-option active" data-mood="none">None</button>
-                                <button class="btn-option" data-mood="fog">Fog</button>
-                                <button class="btn-option" data-mood="drizzle">Rain</button>
-                                <button class="btn-option" data-mood="dusk">Dusk</button>
-                                <button class="btn-option" data-mood="wind">Wind</button>
-                                <button class="btn-option" data-mood="night">Night</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <span class="setting-label">Backdrop Effect</span>
-                            <div class="option-select-grid" id="backdrop-selector" style="grid-template-columns: repeat(2, 1fr);">
-                                <button class="btn-option active" data-backdrop="none">None</button>
-                                <button class="btn-option" data-backdrop="raindrops">Raindrops</button>
-                                <button class="btn-option" data-backdrop="fog">Mist/Fog</button>
-                                <button class="btn-option" data-backdrop="stars">Starlight</button>
-                                <button class="btn-option" data-backdrop="leaves" style="grid-column: span 2;">Autumn Leaves</button>
-                            </div>
-                        </div>
-
-                        <div class="setting-group">
-                            <span class="setting-label">Pen Name</span>
-                            <input type="text" id="editor-author-input" class="input-flat" placeholder="Anonymous Soul" aria-label="Author pen name">
-                        </div>
-                    </div>
-
-                    <button class="btn-publish" id="btn-release-writing">Release to the Wind</button>
-                </div>
-            </div>
-        </div>
-        </section>
-    </div>
-
-    <!-- Resonance Chamber View (Temporarily Removed)
-    <div id="resonance-view" class="app-view hidden">
-        <section id="resonance">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>The Resonance Chamber</h2>
-                <p>Soft sounds for a quiet room.</p>
-            </div>
-
-            <div class="ambient-grid">
-                <div class="glass ambient-card" id="sound-rain">
-                    <div class="ambient-icon-wrapper" onclick="toggleAmbientSound('rain')" role="button" aria-label="Toggle rain sound" tabindex="0">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4C9.11 4 6.6 5.64 5.35 8.04C2.34 8.36 0 10.91 0 14C0 17.31 2.69 20 6 20H19C21.76 20 24 17.76 24 15C24 12.36 21.95 10.22 19.35 10.04ZM19 18H6C3.79 18 2 16.21 2 14C2 11.95 3.53 10.24 5.56 10.03L6.63 9.92L7.13 8.97C8.08 7.14 9.94 6 12 6C14.89 6 17.39 8.01 17.85 10.87L18.06 12.15L19.36 12.24C20.88 12.35 22 13.62 22 15C22 16.65 20.65 18 19 18Z"/>
-                            <path d="M9 22L7.5 24M13 22L11.5 24M17 22L15.5 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="ambient-title">Rainfall</div>
-                    <div class="ambient-desc">A gentle patter of rain against the window glass.</div>
-                    <div class="slider-container">
-                        <span class="setting-label">Vol</span>
-                        <input type="range" min="0" max="1" step="0.05" value="0.3" class="volume-slider" id="volume-rain" aria-label="Rain volume control">
-                    </div>
-                </div>
-
-                <div class="glass ambient-card" id="sound-wind">
-                    <div class="ambient-icon-wrapper" onclick="toggleAmbientSound('wind')" role="button" aria-label="Toggle wind sound" tabindex="0">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M9.5 5.5C9.5 4.12 8.38 3 7 3C5.62 3 4.5 4.12 4.5 5.5C4.5 6.88 5.62 8 7 8H18C19.66 8 21 6.66 21 5C21 3.34 19.66 2 18 2C16.34 2 15 3.34 15 5M12.5 15.5C12.5 14.12 11.38 13 10 13C8.62 13 7.5 14.12 7.5 15.5C7.5 16.88 8.62 18 10 18H16C17.66 18 19 16.66 19 15C19 13.34 17.66 12 16 12C14.34 12 13 13.34 13 15M7.5 10.5C7.5 9.12 6.38 8 5 8C3.62 8 2.5 9.12 2.5 10.5C2.5 11.88 3.62 13 5 13H14C15.66 13 17 11.66 17 10C17 8.34 15.66 7 14 7C12.34 7 11 8.34 11 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
-                        </svg>
-                    </div>
-                    <div class="ambient-title">Autumn Wind</div>
-                    <div class="ambient-desc">A soft, whispering draft rustling through fallen leaves.</div>
-                    <div class="slider-container">
-                        <span class="setting-label">Vol</span>
-                        <input type="range" min="0" max="1" step="0.05" value="0.3" class="volume-slider" id="volume-wind" aria-label="Wind volume control">
-                    </div>
-                </div>
-
-                <div class="glass ambient-card" id="sound-fire">
-                    <div class="ambient-icon-wrapper" onclick="toggleAmbientSound('fire')" role="button" aria-label="Toggle fire sound" tabindex="0">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2C11.3 4.23 9.42 5.56 8.35 7.1C7.19 8.76 6.5 10.66 6.5 12.5C6.5 15.54 8.96 18 12 18C15.04 18 17.5 15.54 17.5 12.5C17.5 10.15 15.89 7.82 14.15 6.08C13.5 5.43 12.5 5.86 12.5 6.78V10.5C12.5 11.05 12.05 11.5 11.5 11.5C10.95 11.5 10.5 11.05 10.5 10.5V8.5C10.5 6.2 12.63 4.28 12 2ZM12 20C10.6 20 9 20 7.8 19.3C7.2 18.9 6.8 18.2 7.1 17.5C7.4 16.7 8.3 16.5 9 16.9C9.8 17.4 10.8 17.5 11.8 17.2C13.2 16.8 14.2 15.6 14.4 14.1C14.7 12 13.4 10.1 11.5 9.7C10.9 9.5 10.5 9 10.5 8.38V8.3C11.5 8.9 12.5 9.5 12.5 10.5C12.5 11.6 13.4 12.5 14.5 12.5C15.6 12.5 16.5 11.6 16.5 10.5C16.5 9.5 15.7 8.5 14.8 7.7C16.2 9.2 17.5 11.3 17.5 13.5C17.5 17.09 15.09 20 12 20Z"/>
-                        </svg>
-                    </div>
-                    <div class="ambient-title">Hearth Fire</div>
-                    <div class="ambient-desc">A comforting, crackling warmth of glowing embers.</div>
-                    <div class="slider-container">
-                        <span class="setting-label">Vol</span>
-                        <input type="range" min="0" max="1" step="0.05" value="0.3" class="volume-slider" id="volume-fire" aria-label="Fire volume control">
-                    </div>
-                </div>
-
-                <div class="glass ambient-card" id="sound-piano">
-                    <div class="ambient-icon-wrapper" onclick="toggleAmbientSound('piano')" role="button" aria-label="Toggle piano sound" tabindex="0">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12ZM10 19C8.9 19 8 18.1 8 17C8 15.9 8.9 15 10 15C11.1 15 12 15.9 12 17C12 18.1 11.1 19 10 19Z"/>
-                        </svg>
-                    </div>
-                    <div class="ambient-title">Distant Piano</div>
-                    <div class="ambient-desc">Slow, atmospheric piano chords echoing down the corridor.</div>
-                    <div class="slider-container">
-                        <span class="setting-label">Vol</span>
-                        <input type="range" min="0" max="1" step="0.05" value="0.3" class="volume-slider" id="volume-piano" aria-label="Piano volume control">
-                    </div>
-                </div>
-            </div>
-        </div>
-        </section>
-    </div>
-    -->
-
-    <!-- Whispering Well View -->
-    <div id="well-view" class="app-view hidden">
-        <!-- The Whispering Well -->
-        <section id="well">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>The Whispering Well</h2>
-                <p>A quiet place to breathe when everything feels too much.</p>
-            </div>
-
-            <div class="glass well-container">
-                <!-- Breathing Circle -->
-                <div class="breathing-guide-box">
-                    <div class="breath-circle" id="breath-circle-el">
-                        <div class="breath-circle-inner"></div>
-                    </div>
-                    <span class="breath-text" id="breath-status-text">Breathe.</span>
-                </div>
-
-                <!-- Grounding comforting quote -->
-                <div class="well-quote" id="well-quote-el">
-                    "Draw a deep breath. Let it fill you. Let it go. You do not have to carry everything all at once."
-                </div>
-                
-                <button class="btn-primary btn-well" id="btn-next-prompt">Whisper another comfort</button>
-            </div>
-        </div>
-        </section>
-    </div>
-
-    <!-- Reading Circles View -->
+    <!-- ─── Reading Room (Circles) View ─── -->
     <div id="circles-view" class="app-view hidden">
         <section id="circles">
             <div class="container">
-                <div class="section-header reveal">
+                <div class="section-header">
                     <h2>The Reading Room</h2>
-                    <p>Gather around a book with people who read slowly.</p>
+                    <p>Gatherings of kindred minds around themes of literature, philosophy, and quietude.</p>
                 </div>
                 
-                <!-- Circle Actions / Tabs -->
-                <div class="circles-controls-bar" style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-bottom: 3rem; flex-wrap: wrap;">
-                    <button class="btn-publish btn-create-circle-trigger" onclick="openCreateCircleModal()" style="width: auto; min-width: 150px; padding: 0.6rem 1.5rem; margin: 0;">Create a Circle</button>
-                    <button class="btn-filter active" id="btn-circles-all" onclick="filterCircles('all')">All Circles</button>
-                    <button class="btn-filter" id="btn-circles-joined" onclick="filterCircles('joined')">My Circles</button>
-                </div>
-
-                <!-- Grid of Circles -->
-                <div class="circles-grid" id="circles-grid-el" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
-                    <!-- Injected dynamically via JS -->
-                </div>
-
-                <!-- Circle Detail Pane (Shows when a circle is opened) -->
-                <div class="circle-detail-pane glass hidden" id="circle-detail-pane-el" style="margin-top: 2rem; padding: 3rem 2rem;">
-                    <div style="display: flex; justify-content: flex-start; margin-bottom: 2rem;">
-                        <button class="btn-card-action" onclick="closeCircleDetail()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; padding: 0.4rem 1rem;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="19" y1="12" x2="5" y2="12"></line>
-                                <polyline points="12 19 5 12 12 5"></polyline>
-                            </svg>
-                            <span>Back to Circles</span>
-                        </button>
-                    </div>
-                    
-                    <div class="circle-detail-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 2rem; margin-bottom: 2rem; flex-wrap: wrap;">
-                        <div class="circle-info" style="flex: 1; min-width: 250px;">
-                            <h3 id="circle-detail-title" style="font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Circle Name</h3>
-                            <p id="circle-detail-desc" style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.25rem; color: var(--text-secondary); margin-bottom: 1rem;">Circle Description</p>
-                            <span class="circle-meta-info" id="circle-detail-meta" style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">By Scribe • 1 member</span>
+                <div class="circles-layout">
+                    <!-- Left Sidebar Circle Directory -->
+                    <div class="glass circles-sidebar-box">
+                        <div class="circles-header-row">
+                            <h3>Circles</h3>
+                            <button class="btn-create-circle" onclick="openCreateCircleModal()">New Circle</button>
                         </div>
-                        <button class="btn-publish btn-circle-join" id="btn-circle-join-toggle" onclick="toggleJoinCircle()" style="width: auto; min-width: 140px; padding: 0.7rem 1.5rem; margin: 0;">Join Circle</button>
+                        <div class="circles-filter-row">
+                            <button class="btn-circle-filter active" id="btn-circles-all" onclick="filterCircles('all')">All Groups</button>
+                            <button class="btn-circle-filter" id="btn-circles-joined" onclick="filterCircles('joined')">My Circles</button>
+                        </div>
+                        <div class="circles-list-scroll" id="circles-grid-el">
+                            <!-- Filled dynamically via JS -->
+                        </div>
                     </div>
 
-                    <!-- Write in Circle Trigger -->
-                    <div class="circle-write-trigger hidden" id="circle-write-trigger-el" style="background: var(--color-bg-deep); border: 1px solid var(--color-border-subtle); border-radius: 12px; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 3rem;">
-                        <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-style: italic; color: var(--text-secondary);">Have a reflection or poetry to release inside this circle?</p>
-                        <button class="btn-publish" onclick="writeInCircle()" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.75rem; margin: 0;">Release a Writing</button>
-                    </div>
+                    <!-- Right Circle Posts & Detail Panel -->
+                    <div class="glass circle-detail-pane" id="circle-detail-pane-el">
+                        <div class="circle-detail-header-block">
+                            <div class="circle-detail-title-row">
+                                <h2 id="circle-detail-title">Select a Circle</h2>
+                                <button class="btn-circle-join" id="btn-circle-join-toggle" onclick="toggleCircleJoin()">Join Circle</button>
+                            </div>
+                            <p class="circle-detail-desc" id="circle-detail-desc">Choose a sanctuary group from the left pane to view discussions and expressions.</p>
+                            <div class="circle-detail-meta" id="circle-detail-meta">No circle active.</div>
+                        </div>
 
-                    <div class="section-header reveal" style="margin-top: 1rem; margin-bottom: 2rem; text-align: left;">
-                        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700;">Circle Expressions</h3>
-                        <p style="margin: 0; text-align: left; font-size: 0.95rem; color: var(--text-muted);">Shared sentiments preserved within this specific group</p>
-                    </div>
+                        <!-- Write trigger inside active circle -->
+                        <div class="circle-write-trigger" id="circle-write-trigger-el" onclick="openWriterForCircle()">
+                            ❦ Jot down an expression inside this circle...
+                        </div>
 
-                    <div class="gallery-grid" id="circle-posts-grid">
-                        <!-- Dynamic posts will be injected here -->
+                        <!-- Circle expressions feed -->
+                        <div class="gallery-grid" id="circle-posts-grid">
+                            <!-- Filled dynamically via JS -->
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
     </div>
 
-    <!-- Direct Messages View -->
+    <!-- ─── Wanderers Registry View ─── -->
+    <div id="wanderers-view" class="app-view hidden">
+        <section id="wanderers">
+            <div class="container">
+                <div class="section-header">
+                    <h2>The Wanderers</h2>
+                    <p>A directory of souls who reside in the house. Search by pen name or coordinate.</p>
+                </div>
+
+                <div class="search-registry-box">
+                    <p>Enter a pen name or username to locate their writing desk:</p>
+                    <div class="search-input-group">
+                        <input type="text" id="search-registry-input" class="search-input-flat" placeholder="Search pen name...">
+                        <button class="btn-search-submit" onclick="performRegistrySearch()" aria-label="Submit search">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Wanderers Search Grid -->
+                <div class="registry-grid" id="registry-grid-el">
+                    <!-- Filled dynamically via JS -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ─── Soul Profile / Memory Room View ─── -->
+    <div id="memory-room-view" class="app-view hidden">
+        <section id="memory-room">
+            <div class="container">
+                <div class="memory-dossier">
+                    <!-- Sidebar: Profile Stats card -->
+                    <div class="glass memory-sidebar">
+                        <div class="memory-avatar-large" id="memory-avatar-display-el">
+                            <!-- SVG avatar inserted dynamically -->
+                        </div>
+                        <h2 class="memory-name" id="memory-display-name-el">Soul</h2>
+                        <p class="memory-username" id="memory-username-el">@username</p>
+                        
+                        <div class="memory-meta-list">
+                            <div class="memory-meta-item">
+                                <span>Registry Date</span>
+                                <span id="memory-joined-el">-</span>
+                            </div>
+                            <div class="memory-meta-item">
+                                <span>Soul Level</span>
+                                <span id="memory-level-badge-el">Level 1</span>
+                            </div>
+                            <div class="memory-meta-item">
+                                <span>Silver Shards</span>
+                                <span id="memory-shards-count-el">0</span>
+                            </div>
+                            <div class="memory-meta-item">
+                                <span>Expressions</span>
+                                <span id="memory-posts-count-el">0</span>
+                            </div>
+                            <div class="memory-meta-item">
+                                <span>Followers</span>
+                                <span id="memory-followers-count-el">0</span>
+                            </div>
+                            <div class="memory-meta-item">
+                                <span>Following</span>
+                                <span id="memory-following-count-el">0</span>
+                            </div>
+                        </div>
+
+                        <div class="memory-btn-group">
+                            <button class="btn-dossier btn-dossier-primary" id="btn-follow-user" onclick="toggleFollowUser()">Follow Residence</button>
+                            <button class="btn-dossier" id="btn-message-user" onclick="initiatePrivateChat()">Send Whisper</button>
+                        </div>
+                    </div>
+
+                    <!-- Right pane: writings, bookmarks, circles tabs -->
+                    <div>
+                        <div class="dossier-tabs">
+                            <button class="btn-dossier-tab active" id="profile-tab-writings-el" onclick="switchProfileTab('writings')">Writings</button>
+                            <button class="btn-dossier-tab" id="profile-tab-library-el" onclick="switchProfileTab('library')">Bookmarked</button>
+                            <button class="btn-dossier-tab" id="profile-tab-circles-el" onclick="switchProfileTab('circles')">Circles</button>
+                        </div>
+
+                        <!-- Grid representing writings / bookmarks -->
+                        <div class="gallery-grid" id="memory-room-grid">
+                            <!-- Filled dynamically via JS -->
+                        </div>
+
+                        <!-- Mood tracking panel if present -->
+                        <div id="profile-moods-panel" class="glass hidden" style="margin-top: 3rem;">
+                            <!-- Inserted dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ─── Yearner's Corner (Ghazal kalam archive) View ─── -->
+    <div id="yearners-view" class="app-view hidden">
+        <section id="yearners">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Yearner's Corner</h2>
+                    <p>A repository of classic ghazals representing longing, exhaustion, and quiet devotional sorrow.</p>
+                </div>
+
+                <!-- Victorian painting: woman at writing desk by window -->
+                <img
+                    src="assets/artwork_1.png"
+                    alt="A Victorian woman gazing pensively from a writing desk by a window, roses and a quill beside her"
+                    class="yearners-hero-img"
+                    loading="lazy"
+                >
+
+                <div class="yearners-layout">
+                    <!-- Ghazal Card 1 -->
+                    <div class="glass yearners-card reveal" data-lyric-id="1">
+                        <div class="yearners-badge">Unheard Sorrow</div>
+                        <blockquote class="yearners-lyric">
+                            نہ سنا اس نے توجہ سے فسانہ دل کا<br>
+                            عمر گزری ہے مگر درد نہ جانا دل کا
+                        </blockquote>
+                        <div class="yearners-transliteration">
+                            Na suna usne tavajjo se fasaana dil ka,<br>
+                            Umr guzri hai magar dard na jaana dil ka.
+                        </div>
+                        <div class="yearners-meta">
+                            <span class="yearners-poet">Pir Naseer-ud-Din Naseer</span>
+                            <span class="yearners-singer">Nusrat Fateh Ali Khan</span>
+                        </div>
+                        <div class="yearners-expand-btn" onclick="toggleYearnerDepth(1)">
+                            <span>Delve into the depth</span>
+                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="yearners-depth-content" id="depth-1">
+                            <div class="yearners-translation">
+                                <strong>Translation</strong><br>
+                                <em>"He/She did not listen with attention to the tale of my heart; a lifetime has passed, yet they never understood the pain of my heart."</em>
+                            </div>
+                            <div class="yearners-exposition">
+                                <strong>The Poetic Depth</strong><br>
+                                This couplet captures the crushing weight of silence in unrequited love. The tragedy is not just a single moment of rejection, but the irreversible passage of time ("Umr guzri hai"). The lover spent their entire existence crying out, yet the beloved remained inattentive. In Sufi mysticism, this represents the spiritual searcher's existential plea to the silent Divine, wondering if their lifetime of devotion has reached the ears of the Creator.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ghazal Card 2 -->
+                    <div class="glass yearners-card reveal" data-lyric-id="2">
+                        <div class="yearners-badge">Tested Devotion</div>
+                        <blockquote class="yearners-lyric">
+                            وفاؤں کی ہم سے توقع نہیں ہے<br>
+                            مگر ایک بار آزما کر تو دیکھو
+                        </blockquote>
+                        <div class="yearners-transliteration">
+                            Wafaon ki humse tawaqqo nahi hai,<br>
+                            Magar ek baar aazma kar to dekho.
+                        </div>
+                        <div class="yearners-meta">
+                            <span class="yearners-poet">Purnam Allahabadi</span>
+                            <span class="yearners-singer">Nusrat Fateh Ali Khan</span>
+                        </div>
+                        <div class="yearners-expand-btn" onclick="toggleYearnerDepth(2)">
+                            <span>Delve into the depth</span>
+                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="yearners-depth-content" id="depth-2">
+                            <div class="yearners-translation">
+                                <strong>Translation</strong><br>
+                                <em>"You do not expect loyalty or faithfulness from us; but try testing us at least once."</em>
+                            </div>
+                            <div class="yearners-exposition">
+                                <strong>The Poetic Depth</strong><br>
+                                A profound confrontation of doubt. The beloved has already assumed the lover will fail or be unfaithful. Rather than arguing or getting defensive, the lover softly pleads for a single test ("ek baar aazma kar"). It highlights the tragedy of being pre-judged, and the quiet confidence that true love, once put to the test, will shine through. It is an invitation to experience the weight of true devotion, which the beloved has only ever observed from a distance.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ghazal Card 3 -->
+                    <div class="glass yearners-card reveal" data-lyric-id="3">
+                        <div class="yearners-badge">Existential Exhaustion</div>
+                        <blockquote class="yearners-lyric">
+                            جو گزاری نہ جا سکی ہم سے<br>
+                            ہم نے وہ زندگی گزاری ہے
+                        </blockquote>
+                        <div class="yearners-transliteration">
+                            Jo guzaari na ja saki humse,<br>
+                            Humne wo zindagi guzaari hai.
+                        </div>
+                        <div class="yearners-meta">
+                            <span class="yearners-poet">Jaun Elia</span>
+                            <span class="yearners-singer">Classic Ghazal Kalam</span>
+                        </div>
+                        <div class="yearners-expand-btn" onclick="toggleYearnerDepth(3)">
+                            <span>Delve into the depth</span>
+                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="yearners-depth-content" id="depth-3">
+                            <div class="yearners-translation">
+                                <strong>Translation</strong><br>
+                                <em>"The life that was impossible for us to live; we have spent/endured that very life."</em>
+                            </div>
+                            <div class="yearners-exposition">
+                                <strong>The Poetic Depth</strong><br>
+                                The ultimate expression of existential melancholy. Jaun Elia speaks of life not as a gift or a journey, but as an impossible burden that one is forced to carry anyway. To "live a life that could not be lived" is the core paradox of surviving through heartbreak, depression, and loss. You are alive, yet the essence of your life was destroyed long ago. It is a quiet, devastating testament to endurance in the face of absolute despair.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ─── Writing Desk (The Writer) View ─── -->
+    <div id="writer-view" class="app-view hidden">
+        <section id="writer">
+            <div class="container">
+                <div class="writer-container">
+                    <div class="glass writer-paper theme-raven font-serif" id="live-editor-box">
+                        <div class="writer-header">
+                            <h2>The Writing Desk</h2>
+                            <p>Select your canvas style, choose a script, and leave your thoughts in the inkwell.</p>
+                        </div>
+
+                        <!-- Formatting selectors -->
+                        <div class="editor-settings-row">
+                            <div class="editor-setting-col">
+                                <span class="setting-label">Style Category</span>
+                                <div class="option-select-grid" id="category-selector">
+                                    <button class="btn-option active" data-category="poetry">Poetry</button>
+                                    <button class="btn-option" data-category="journal">Journal</button>
+                                    <button class="btn-option" data-category="creation">Creation</button>
+                                </div>
+                            </div>
+
+                            <div class="editor-setting-col">
+                                <span class="setting-label">Typography</span>
+                                <div class="option-select-grid" id="font-selector">
+                                    <button class="btn-option active" data-font="font-serif">Serif</button>
+                                    <button class="btn-option" data-font="font-typewriter">Typewriter</button>
+                                    <button class="btn-option" data-font="font-sans">Clean</button>
+                                </div>
+                            </div>
+
+                            <div class="editor-setting-col">
+                                <span class="setting-label">Card Theme</span>
+                                <div class="option-select-grid" id="theme-selector">
+                                    <button class="btn-option active" data-theme="theme-raven">Raven</button>
+                                    <button class="btn-option" data-theme="theme-mist">Mist</button>
+                                    <button class="btn-option" data-theme="theme-twilight">Twilight</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="editor-settings-row" style="margin-bottom: 3rem;">
+                            <div class="editor-setting-col">
+                                <span class="setting-label">Visibility</span>
+                                <div class="option-select-grid" id="visibility-selector">
+                                    <button class="btn-option active" data-private="0">Public</button>
+                                    <button class="btn-option" data-private="1">Private</button>
+                                </div>
+                            </div>
+
+                            <div class="editor-setting-col">
+                                <span class="setting-label">Atmospheric Mood</span>
+                                <div class="option-select-grid" id="mood-selector" style="grid-template-columns: repeat(3, 1fr);">
+                                    <button class="btn-option active" data-mood="none">None</button>
+                                    <button class="btn-option" data-mood="fog">Fog</button>
+                                    <button class="btn-option" data-mood="drizzle">Rain</button>
+                                    <button class="btn-option" data-mood="dusk">Dusk</button>
+                                    <button class="btn-option" data-mood="wind">Wind</button>
+                                    <button class="btn-option" data-mood="night">Night</button>
+                                </div>
+                            </div>
+
+                            <div class="editor-setting-col">
+                                <span class="setting-label">Backdrop Effect</span>
+                                <div class="option-select-grid" id="backdrop-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                    <button class="btn-option active" data-backdrop="none">None</button>
+                                    <button class="btn-option" data-backdrop="raindrops">Raindrops</button>
+                                    <button class="btn-option" data-backdrop="fog">Mist</button>
+                                    <button class="btn-option" data-backdrop="stars">Starlight</button>
+                                    <button class="btn-option" data-backdrop="leaves" style="grid-column: span 2;">Leaves</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <span class="setting-label">Pen Name</span>
+                            <input type="text" id="editor-author-input" class="input-flat" placeholder="Anonymous Soul">
+                        </div>
+
+                        <input type="text" id="editor-title-input" class="input-flat-title" placeholder="Give it a title...">
+                        <textarea id="editor-body-input" class="textarea-flat-body" placeholder="Write your words here... Let them take shape slowly."></textarea>
+
+                        <div class="writer-footer">
+                            <span class="setting-label" style="text-transform: none;">Let it fly to the wind...</span>
+                            <button class="btn-publish" id="btn-release-writing">Release to the Wind</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ─── The Well (Solace & Ambient sound) View ─── -->
+    <div id="well-view" class="app-view hidden">
+        <section id="well">
+            <div class="container">
+                <div class="section-header">
+                    <h2>The Well of Solace</h2>
+                    <p>A quiet room. Breathe deeply. Rest your ears.</p>
+                </div>
+
+                <div class="well-layout">
+                    <!-- Left: Breathing circle -->
+                    <div class="glass well-breathing-pane">
+                        <div class="breath-circle-container">
+                            <div class="breath-circle-ring" id="breath-ring-out"></div>
+                            <div class="breath-circle-ring" id="breath-ring-mid" style="inset: 30px;"></div>
+                            <div class="breath-circle-inner" id="breath-circle-el">Breathe</div>
+                        </div>
+                        <div class="breath-status" id="breath-status-text">Ready to begin</div>
+                        <div class="well-quote" id="well-quote-el">"In the middle of a world that calls for your attention, here is a room that asks for nothing."</div>
+                        <button class="btn-next-prompt-flat" id="btn-next-prompt">Seek Another Prompt</button>
+                    </div>
+
+                    <!-- Right: Ambient Sound board -->
+                    <div class="glass well-sound-pane">
+                        <h3>Soundscapes</h3>
+                        <p>Synthesized elements to drape over the silence.</p>
+                        
+                        <div class="sound-controls-list">
+                            <!-- Rain sound -->
+                            <div class="sound-control-row" id="sound-rain">
+                                <span class="sound-label">Rainfall</span>
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.5" class="input-slider" id="volume-rain">
+                                    <button class="btn-sound-play" onclick="toggleAmbientSound('rain')">Play</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Wind sound -->
+                            <div class="sound-control-row" id="sound-wind">
+                                <span class="sound-label">Forest Wind</span>
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.4" class="input-slider" id="volume-wind">
+                                    <button class="btn-sound-play" onclick="toggleAmbientSound('wind')">Play</button>
+                                </div>
+                            </div>
+
+                            <!-- Fire sound -->
+                            <div class="sound-control-row" id="sound-fire">
+                                <span class="sound-label">Logfire</span>
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.5" class="input-slider" id="volume-fire">
+                                    <button class="btn-sound-play" onclick="toggleAmbientSound('fire')">Play</button>
+                                </div>
+                            </div>
+
+                            <!-- Piano sound -->
+                            <div class="sound-control-row" id="sound-piano">
+                                <span class="sound-label">Improvisation</span>
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.3" class="input-slider" id="volume-piano">
+                                    <button class="btn-sound-play" onclick="toggleAmbientSound('piano')">Play</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ─── Whispers View (Direct Messages) ─── -->
     <div id="messages-view" class="app-view hidden">
         <section id="messages">
             <div class="container">
-                <div class="section-header reveal">
-                    <h2>Direct Messages</h2>
-                    <p>A space for slow, quiet letters.</p>
-                </div>
-                
-                <div class="chat-layout glass">
-                    <!-- Left Pane: Conversations Inbox List -->
-                    <div class="chat-sidebar">
-                        <div class="chat-sidebar-header">
-                            <h3>Correspondence</h3>
-                        </div>
+                <div class="glass chat-layout">
+                    <!-- Left sidebar: active inbox logs -->
+                    <div class="chat-inbox">
+                        <div class="chat-inbox-header">Whispers</div>
                         <div class="chat-inbox-list" id="chat-inbox-list-el">
-                            <!-- Injected dynamically via JS -->
+                            <!-- Filled dynamically via JS -->
                         </div>
                     </div>
 
-                   <!-- Right Pane: Active Chat window -->
-                   <div class="chat-main">
-                       <!-- Default state: no active chat -->
-                       <div class="chat-empty-state" id="chat-empty-state-el">
-                           <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" class="chat-empty-icon">
-                               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                           </svg>
-                           <p>Select a soul from the Wanderers Registry or click a conversation on the left to start corresponding.</p>
-                       </div>
+                    <!-- Right chat feed -->
+                    <div class="chat-pane">
+                        <div class="chat-empty-state" id="chat-empty-state-el">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <p>Select a soul to exchange whispers.</p>
+                        </div>
 
-                       <!-- Active Chat pane -->
-                       <div class="chat-active-pane hidden" id="chat-active-pane-el">
-                           <div class="chat-active-header">
-                               <div class="chat-partner-avatar" id="chat-partner-avatar-el"></div>
-                               <div class="chat-partner-info">
-                                   <h4 id="chat-partner-name-el">Soul Name</h4>
-                                   <span id="chat-partner-username-el">@username</span>
-                               </div>
-                               <button class="btn-card-action chat-close-btn" onclick="closeActiveChat()" aria-label="Return to list">
-                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                       <line x1="19" y1="12" x2="5" y2="12"></line>
-                                       <polyline points="12 19 5 12 12 5"></polyline>
-                                   </svg>
-                               </button>
-                           </div>
+                        <div class="hidden" id="chat-active-pane-el" style="display: flex; flex-direction: column; height: 100%;">
+                            <div class="chat-active-header">
+                                <div class="chat-partner-avatar" id="chat-partner-avatar-el">SO</div>
+                                <div class="chat-partner-info">
+                                    <h4 id="chat-partner-name-el">Soul</h4>
+                                    <p id="chat-partner-username-el">@username</p>
+                                </div>
+                            </div>
 
-                           <div class="chat-messages-feed" id="chat-messages-feed-el">
-                               <!-- Chat messages bubble stream injected here -->
-                           </div>
+                            <div class="chat-messages-feed" id="chat-messages-feed-el">
+                                <!-- Filled dynamically via JS -->
+                            </div>
 
-                           <div class="chat-input-area">
-                               <textarea id="chat-input-textarea" class="input-flat" placeholder="Write a correspondence... let the ink flow slowly."></textarea>
-                               <button class="btn-publish btn-chat-send" onclick="sendDirectMessage()">Send</button>
-                           </div>
-                       </div>
-                   </div>
+                            <div class="chat-input-bar">
+                                <textarea id="chat-input-textarea" class="chat-input-textarea" placeholder="Type a whisper..."></textarea>
+                                <button class="btn-chat-send" onclick="sendDirectMessage()" aria-label="Send message">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
-    <nav class="mobile-bottom-nav">
-        <a href="#sanctuary" class="mobile-nav-item active" data-view="sanctuary">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    <!-- ─── MODAL LIGHTBOXES ─── -->
+
+    <!-- Modal 1: Expression Details (Poem/Creation detail) -->
+    <div class="modal" id="poem-modal">
+        <div class="glass modal-content font-serif theme-raven">
+            <div class="modal-header">
+                <span class="card-category" id="modal-category-el">Creation</span>
+                <button class="btn-close-modal" id="btn-close-modal-el" aria-label="Close modal">✕</button>
+            </div>
+            <h2 class="card-title" id="modal-title-el">-</h2>
+            <div class="modal-body-prose" id="modal-body-el">-</div>
+            <div class="modal-header" style="border: none; margin-bottom: 1rem;">
+                <span class="card-author" id="modal-author-el">By Anonymous</span>
+            </div>
+
+            <!-- Echoes / Comments section -->
+            <div class="modal-echoes-section">
+                <h4>Echoes in the Hallway</h4>
+                <div class="modal-echoes-list" id="modal-echoes-list">
+                    <!-- Inserted dynamically via JS -->
+                </div>
+                <div class="echo-input-group" id="modal-echo-input-group">
+                    <input type="text" id="modal-echo-input" class="input-flat" style="flex: 1;" placeholder="Add your echo to the room...">
+                    <button class="btn-nav-auth" onclick="submitEcho()">Echo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Auth Modal -->
+    <div class="modal" id="auth-modal">
+        <div class="glass modal-content font-serif" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 id="auth-modal-title">Enter House</h3>
+                <button class="btn-close-modal" onclick="closeAuthModal()" aria-label="Close modal">✕</button>
+            </div>
+
+            <!-- Login form -->
+            <div class="auth-form active" id="auth-form-login">
+                <div class="input-group">
+                    <label for="login-username" class="setting-label">Pen Name Username</label>
+                    <input type="text" id="login-username" class="input-flat" placeholder="e.g. lost_sailor">
+                </div>
+                <div class="input-group">
+                    <label for="login-password" class="setting-label">Keyphrase (Password)</label>
+                    <input type="password" id="login-password" class="input-flat" placeholder="Enter keyphrase">
+                </div>
+                <div class="auth-error-msg" id="login-error-el"></div>
+                <button class="btn-publish btn-auth-submit" onclick="submitLogin()">Step Inside</button>
+                <div class="auth-toggle-link">
+                    First time at the house? <span onclick="toggleAuthForm('register')">Register your soul</span>
+                </div>
+            </div>
+
+            <!-- Registration form -->
+            <div class="auth-form" id="auth-form-register">
+                <div class="input-group">
+                    <label for="register-display-name" class="setting-label">Display Name</label>
+                    <input type="text" id="register-display-name" class="input-flat" placeholder="e.g. Lost Sailor">
+                </div>
+                <div class="input-group">
+                    <label for="register-username" class="setting-label">Unique Username</label>
+                    <input type="text" id="register-username" class="input-flat" placeholder="e.g. lost_sailor">
+                </div>
+                <div class="input-group">
+                    <label for="register-password" class="setting-label">Password</label>
+                    <input type="password" id="register-password" class="input-flat" placeholder="Choose a password">
+                </div>
+                
+                <div class="input-group">
+                    <span class="setting-label">Choose your Representation</span>
+                    <div class="avatar-selection-grid" id="avatar-selection-grid-el">
+                        <!-- Avatar 1: Raven -->
+                        <div class="avatar-option active" data-avatar-id="avatar-raven" onclick="selectAvatar('avatar-raven')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 2: Moon -->
+                        <div class="avatar-option" data-avatar-id="avatar-moon" onclick="selectAvatar('avatar-moon')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 3: Lantern -->
+                        <div class="avatar-option" data-avatar-id="avatar-lantern" onclick="selectAvatar('avatar-lantern')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 4: Pine -->
+                        <div class="avatar-option" data-avatar-id="avatar-pine" onclick="selectAvatar('avatar-pine')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 5: Quill -->
+                        <div class="avatar-option" data-avatar-id="avatar-quill" onclick="selectAvatar('avatar-quill')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 6: Moth -->
+                        <div class="avatar-option" data-avatar-id="avatar-moth" onclick="selectAvatar('avatar-moth')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invisible sitekey for Turnstile wrapper -->
+                <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible" id="registration-turnstile"></div>
+                <div class="auth-error-msg" id="register-error-el"></div>
+                <button class="btn-publish btn-auth-submit" onclick="submitRegister()">Begin the Journey</button>
+                <div class="auth-toggle-link">
+                    Already registered? <span onclick="toggleAuthForm('login')">Step inside here</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Profile Modal -->
+    <div class="modal" id="profile-modal">
+        <div class="glass modal-content font-serif" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3>Soul Profile</h3>
+                <button class="btn-close-modal" onclick="closeProfileModal()" aria-label="Close modal">✕</button>
+            </div>
+
+            <div class="profile-modal-grid">
+                <div class="profile-modal-avatar" id="profile-avatar-display-el">
+                    <!-- Cloned from active avatar option -->
+                </div>
+                <div class="profile-modal-info">
+                    <h2 id="profile-display-name-el">Soul</h2>
+                    <p class="memory-username" id="profile-username-el">@username</p>
+                    <p class="card-author" id="profile-avatar-name-el" style="font-size: 0.95rem; margin-top: 0.3rem;">Quill Representation</p>
+                </div>
+
+                <div class="profile-modal-stats">
+                    <div>
+                        <div class="profile-stat-val" id="profile-level-el">1</div>
+                        <div class="profile-stat-lbl">Soul Level</div>
+                    </div>
+                    <div>
+                        <div class="profile-stat-val" id="profile-shards-el">0</div>
+                        <div class="profile-stat-lbl">Silver Shards</div>
+                    </div>
+                    <div>
+                        <div class="profile-stat-val" id="profile-social-el">0</div>
+                        <div class="profile-stat-lbl">Connections</div>
+                    </div>
+                </div>
+
+                <div class="profile-settings-block">
+                    <!-- Notifications -->
+                    <div class="setting-checkbox-row" id="app-notifications-setting" style="display: none;">
+                        <input type="checkbox" id="checkbox-app-notifications" style="accent-color: var(--color-accent-peach);">
+                        <label for="checkbox-app-notifications">Allow App Notifications</label>
+                    </div>
+
+                    <!-- Reminders toggle -->
+                    <div class="setting-btn-row">
+                        <div>
+                            <div style="font-weight: 600;">Daily Reminders</div>
+                            <div id="reminder-status-text" style="font-size: 0.8rem; color: var(--text-muted);">Disabled</div>
+                        </div>
+                        <button class="btn-nav-auth" id="btn-toggle-reminders" onclick="toggleAppReminders()">Enable</button>
+                    </div>
+
+                    <!-- Logout button -->
+                    <button class="btn-profile-logout" style="width: 100%; margin-top: 1.5rem;" onclick="performLogout()">Leave the House (Logout)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Create Circle Modal -->
+    <div class="modal" id="create-circle-modal">
+        <div class="glass modal-content font-serif" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3>Form a Circle</h3>
+                <button class="btn-close-modal" onclick="closeCreateCircleModal()" aria-label="Close modal">✕</button>
+            </div>
+
+            <div class="input-group">
+                <label for="circle-name-input" class="setting-label">Circle Name</label>
+                <input type="text" id="circle-name-input" class="input-flat" placeholder="e.g. The Quiet Philosophers">
+            </div>
+            <div class="input-group">
+                <label for="circle-desc-input" class="setting-label">Description / Covenant</label>
+                <input type="text" id="circle-desc-input" class="input-flat" placeholder="e.g. Discussions on loneliness and wisdom.">
+            </div>
+
+            <div class="auth-error-msg" id="create-circle-error-el"></div>
+            <button class="btn-publish btn-auth-submit" onclick="submitCreateCircle()">Establish Circle</button>
+        </div>
+    </div>
+
+
+    <!-- ─── Mobile Bottom Navigation ─── -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation">
+
+        <a href="#sanctuary" class="mobile-nav-item active" aria-label="The Sanctuary">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
             <span>Sanctuary</span>
         </a>
-        <a href="#wanderers" class="mobile-nav-item" data-view="wanderers">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+
+        <a href="#circles" class="mobile-nav-item" aria-label="The Reading Room">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <span>Wanderers</span>
-        </a>
-        <a href="#writer" class="mobile-nav-item" data-view="writer">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-            <span>Writing</span>
+            <span>Circles</span>
         </a>
 
-        <a href="#well" class="mobile-nav-item" data-view="well">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        <a href="#writer" class="mobile-nav-item mobile-nav-write" aria-label="The Writing Desk">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>Write</span>
+        </a>
+
+        <a href="#yearners" class="mobile-nav-item" aria-label="Yearner's Corner">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span>Yearner</span>
+        </a>
+
+        <a href="#well" class="mobile-nav-item" aria-label="The Well">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
             </svg>
             <span>The Well</span>
         </a>
+
     </nav>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container" style="text-align: center; padding: 3.5rem 0 2.5rem; border-top: 1px solid rgba(165, 148, 249, 0.1); color: var(--text-muted); font-size: 0.9rem; font-family: 'Cormorant Garamond', 'EB Garamond', serif; font-style: italic;">
-            <div style="margin-bottom: 0.75rem; letter-spacing: 0.25em; font-size: 0.8rem; opacity: 0.4;">— ✦ —</div>
-            <p>Raven House &copy; 2026 &nbsp;&middot;&nbsp; A safe haven for creative solitude.</p>
-        </div>
-    </footer>
-
-    <!-- Lightbox Modal for Reading Poems -->
-    <div id="poem-modal" class="modal">
-        <div class="glass modal-content theme-raven font-serif">
-            <button class="btn-close-modal" id="btn-close-modal-el" aria-label="Close modal">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-            <div class="modal-category" id="modal-category-el">Poetry</div>
-            <h2 class="modal-title" id="modal-title-el">Midnight Rainfall</h2>
-            <div class="modal-body" id="modal-body-el">
-                The rain does not ask why it falls...
-            </div>
-            <div class="modal-footer">
-                <span class="card-author" id="modal-author-el">By Nocturne</span>
-            </div>
-            
-            <!-- Echoes (Comments) Section -->
-            <div class="modal-echoes-section">
-                <h4 class="echoes-title">Echoes of this Expression</h4>
-                <div class="echoes-list" id="modal-echoes-list">
-                    <!-- Dynamic comments will be injected here -->
-                </div>
-                <div class="echo-input-group" id="modal-echo-input-group">
-                    <textarea id="modal-echo-input" class="input-flat" placeholder="Whisper an echo..."></textarea>
-                    <button class="btn-publish btn-echo-submit" id="btn-submit-echo" onclick="submitEcho()">Echo</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Authentication Modal (Login / Register) -->
-    <div id="auth-modal" class="modal">
-        <div class="glass modal-content theme-raven font-serif auth-modal-content">
-            <button class="btn-close-modal" id="btn-close-auth-el" aria-label="Close modal" onclick="closeAuthModal()">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-
-            <!-- Login Form Pane -->
-            <div id="auth-form-login" class="auth-form-pane active">
-                <h2 class="modal-title auth-modal-title">Enter the House</h2>
-                <p class="auth-modal-subtitle">Sync your writings and find your space in the quiet rooms.</p>
-                <div class="auth-fields">
-                    <div class="input-group">
-                        <label for="login-username" class="setting-label">Username</label>
-                        <input type="text" id="login-username" class="input-flat" placeholder="e.g. wanderer12">
-                    </div>
-                    <div class="input-group">
-                        <label for="login-password" class="setting-label">Password</label>
-                        <input type="password" id="login-password" class="input-flat" placeholder="••••••••">
-                    </div>
-                </div>
-                <div class="auth-error-msg" id="login-error-el"></div>
-                <button class="btn-publish btn-auth-submit" id="btn-login-submit" onclick="submitLogin()">Authenticate</button>
-                <div class="auth-toggle-link">
-                    First time visiting? <a href="#" onclick="toggleAuthForm('register'); return false;">Create a profile</a>
-                </div>
-            </div>
-
-            <!-- Registration Form Pane -->
-            <div id="auth-form-register" class="auth-form-pane">
-                <h2 class="modal-title auth-modal-title">Create a Profile</h2>
-                <p class="auth-modal-subtitle">Choose a pen name and set an anchor in the mist.</p>
-                <div class="auth-fields">
-                    <div class="input-group">
-                        <label for="register-displayname" class="setting-label">Display Name (Pen Name)</label>
-                        <input type="text" id="register-displayname" class="input-flat" placeholder="e.g. Lost Sailor">
-                    </div>
-                    <div class="input-group">
-                        <label for="register-username" class="setting-label">Username (Unique ID)</label>
-                        <input type="text" id="register-username" class="input-flat" placeholder="e.g. wanderer12">
-                    </div>
-                    <div class="input-group">
-                        <label for="register-password" class="setting-label">Password</label>
-                        <input type="password" id="register-password" class="input-flat" placeholder="Choose a password">
-                    </div>
-                    <div class="input-group">
-                        <span class="setting-label">Choose your Avatar Representation</span>
-                        <div class="avatar-selection-grid" id="avatar-selection-grid-el">
-                            <!-- Avatar 1: Raven -->
-                            <div class="avatar-option active" data-avatar-id="avatar-raven" onclick="selectAvatar('avatar-raven')">
-                                <div class="avatar-svg-wrapper">
-                                    <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>
-                                </div>
-                            </div>
-                            <!-- Avatar 2: Moon -->
-                            <div class="avatar-option" data-avatar-id="avatar-moon" onclick="selectAvatar('avatar-moon')">
-                                <div class="avatar-svg-wrapper">
-                                    <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>
-                                </div>
-                            </div>
-                            <!-- Avatar 3: Lantern -->
-                            <div class="avatar-option" data-avatar-id="avatar-lantern" onclick="selectAvatar('avatar-lantern')">
-                                <div class="avatar-svg-wrapper">
-                                    <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>
-                                </div>
-                            </div>
-                            <!-- Avatar 4: Pine -->
-                            <div class="avatar-option" data-avatar-id="avatar-pine" onclick="selectAvatar('avatar-pine')">
-                                <div class="avatar-svg-wrapper">
-                                    <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>
-                                </div>
-                            </div>
-                            <!-- Avatar 5: Quill -->
-                            <div class="avatar-option" data-avatar-id="avatar-quill" onclick="selectAvatar('avatar-quill')">
-                                <div class="avatar-svg-wrapper">
-                                    <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>
-                                </div>
-                            </div>
-                            <!-- Avatar 6: Moth -->
-                            <div class="avatar-option" data-avatar-id="avatar-moth" onclick="selectAvatar('avatar-moth')">
-                                <div class="avatar-svg-wrapper">
-                                    <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Cloudflare Turnstile Widget (Invisible) -->
-                    <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible" id="registration-turnstile"></div>
-                </div>
-                <div class="auth-error-msg" id="register-error-el"></div>
-                <button class="btn-publish btn-auth-submit" id="btn-register-submit" onclick="submitRegister()">Begin the Journey</button>
-                <div class="auth-toggle-link">
-                    Already registered? <a href="#" onclick="toggleAuthForm('login'); return false;">Enter the House</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Profile Room Modal -->
-    <div id="profile-modal" class="modal">
-        <div class="glass modal-content theme-raven font-serif profile-modal-content">
-            <button class="btn-close-modal" id="btn-close-profile-el" aria-label="Close modal" onclick="closeProfileModal()">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-            <h2 class="modal-title">The Profile Room</h2>
-            <p class="auth-modal-subtitle">Your unique reflection within the house.</p>
-            
-            <div class="profile-details-box">
-                <div class="profile-avatar-display" id="profile-avatar-display-el">
-                    <!-- Inserted dynamically -->
-                </div>
-                
-                <div class="profile-fields-list">
-                    <div class="profile-field-item">
-                        <span class="profile-field-label">Soul Signature (Pen Name)</span>
-                        <div class="profile-field-value" id="profile-display-name-el">Anonymous Soul</div>
-                    </div>
-                    
-                    <div class="profile-field-item">
-                        <span class="profile-field-label">Celestial Coordinate (Username)</span>
-                        <div class="profile-field-value" id="profile-username-el">wanderer</div>
-                    </div>
-                    
-                    <div class="profile-field-item">
-                        <span class="profile-field-label">Spirit Emblem (Avatar)</span>
-                        <div class="profile-field-value" id="profile-avatar-name-el">Raven</div>
-                    </div>
-
-                    <div class="profile-field-item">
-                        <span class="profile-field-label">Poetic Title (Level)</span>
-                        <div class="profile-field-value" id="profile-level-el">Silent Observer</div>
-                    </div>
-
-                    <div class="profile-field-item">
-                        <span class="profile-field-label">Silver Shards (Reflections)</span>
-                        <div class="profile-field-value" id="profile-shards-el">✦ 0 Shards</div>
-                    </div>
-
-                    <!-- App-only Daily Reminders Setting -->
-                    <div class="profile-field-item" id="app-notifications-setting" style="display: none;">
-                        <span class="profile-field-label">Daily Invitation (Reminders)</span>
-                        <div class="profile-field-value" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;">
-                            <span id="reminder-status-text" style="font-size: 0.85rem; color: var(--text-secondary);">Quiet evening notification (9:00 PM)</span>
-                            <button class="btn-publish btn-option" id="btn-toggle-reminders" onclick="toggleAppReminders()" style="margin: 0; padding: 4px 12px; font-size: 0.75rem; width: auto; min-width: 80px;">Enable</button>
-                        </div>
-                    </div>
-
-                    <div class="profile-field-item">
-                        <span class="profile-field-label">Winds & Breezes</span>
-                        <div class="profile-field-value" id="profile-social-el">0 Winds Joined &middot; 0 Breezes Aligned</div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="profile-modal-actions">
-                <button class="btn-publish btn-logout" id="btn-profile-logout" onclick="performLogout()">Step Out of the House</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Create Circle Modal -->
-    <div id="create-circle-modal" class="modal">
-        <div class="glass modal-content theme-raven font-serif auth-modal-content" style="max-width: 500px; padding: 3rem;">
-            <button class="btn-close-modal" id="btn-close-create-circle-el" aria-label="Close modal" onclick="closeCreateCircleModal()">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-            <h2 class="modal-title auth-modal-title" style="margin-bottom: 0.5rem;">Create a Reading Circle</h2>
-            <p class="auth-modal-subtitle" style="margin-bottom: 2rem; color: var(--text-secondary);">Establish a quiet niche for collaborative melancholy expressions.</p>
-            <div class="auth-fields" style="display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.5rem;">
-                <div class="input-group">
-                    <label for="circle-name-input" class="setting-label">Circle Name</label>
-                    <input type="text" id="circle-name-input" class="input-flat" placeholder="e.g. Victorian Pessimism">
-                </div>
-                <div class="input-group">
-                    <label for="circle-desc-input" class="setting-label">Description / Theme</label>
-                    <textarea id="circle-desc-input" class="input-flat" style="height: 100px; resize: none; border-radius: 12px; padding: 0.75rem 1rem;" placeholder="What expressions gather in this circle?"></textarea>
-                </div>
-            </div>
-            <div class="auth-error-msg" id="create-circle-error-el" style="color: var(--color-accent-crimson); font-size: 0.82rem; margin-bottom: 1rem; min-height: 18px;"></div>
-            <button class="btn-publish btn-auth-submit" onclick="submitCreateCircle()" style="margin: 0; width: 100%;">Establish Niche</button>
-        </div>
-    </div>
-
-    <!-- Logic Script -->
     <script src="app.js"></script>
 </body>
 </html>
