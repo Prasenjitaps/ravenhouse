@@ -72,7 +72,14 @@ sqliteFiles.forEach(file => {
 });
 
 if (updatedCount > 0) {
-    console.log(`\nPassword reset successfully for "${targetUsername}" in ${updatedCount} database file(s).`);
+    console.log(`\n[+] Password reset successfully for "${targetUsername}" in ${updatedCount} local database file(s).`);
 } else {
-    console.log(`\nCould not find user "${targetUsername}" in any database file.`);
+    console.log(`\n[-] Could not find user "${targetUsername}" in any local database files.`);
 }
+
+console.log(`\n========================================`);
+console.log(`PRODUCTION CLOUDFLARE D1 INSTRUCTIONS`);
+console.log(`========================================`);
+console.log(`To apply this password update to your production D1 database, run:`);
+console.log(`\nnpx wrangler d1 execute raven_house_db --remote --command "UPDATE users SET password_hash = '${hash}' WHERE username = '${targetUsername}';"\n`);
+
