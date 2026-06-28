@@ -1694,12 +1694,19 @@ authModal.addEventListener('click', (e) => {
 window.toggleYearnerDepth = function(lyricId) {
     const card = document.querySelector(`.yearners-card[data-lyric-id="${lyricId}"]`);
     if (card) {
-        card.classList.toggle('active');
+        const btn = card.querySelector('.yearners-expand-btn');
         const content = card.querySelector('.yearners-depth-content');
-        if (card.classList.contains('active')) {
-            content.style.maxHeight = content.scrollHeight + "px";
-        } else {
-            content.style.maxHeight = null;
+        
+        const isActive = card.classList.toggle('active');
+        if (btn) btn.classList.toggle('active', isActive);
+        if (content) {
+            content.classList.toggle('active', isActive);
+            if (isActive) {
+                // Set max-height to scrollHeight plus some padding for expansion
+                content.style.maxHeight = (content.scrollHeight + 50) + "px";
+            } else {
+                content.style.maxHeight = null;
+            }
         }
     }
 };
