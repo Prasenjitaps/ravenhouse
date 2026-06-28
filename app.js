@@ -18,7 +18,68 @@ function escapeHTML(str) {
     });
 }
 let db = {
-    creations: []
+    creations: [
+        {
+            id: 'card-art-1',
+            category: 'creation',
+            theme: 'theme-raven',
+            font: 'font-serif',
+            title: 'Release',
+            body: 'Some thoughts are too heavy to hold. We bottle them up, watching them glow in the dark, waiting for the courage to let them fly like paper cranes into the night.',
+            img: 'assets/artwork_1.png',
+            author: 'Lost Sailor',
+            authorUsername: 'lost_sailor',
+            authorPostCount: 3,
+            likesCount: 14,
+            likedByUser: false,
+            bookmarked: false
+        },
+        {
+            id: 'card-poetry-1',
+            category: 'poetry',
+            theme: 'theme-twilight',
+            font: 'font-serif',
+            title: 'Midnight Rainfall',
+            body: 'The rain does not ask why it falls,\nIt simply yields to the pull of the earth,\nWashing away the dust on the glass.\nIf only my mind could find such relief,\nFlowing down the dark gutters,\nLeaving behind only clean surfaces\nAnd the smell of damp pine.',
+            img: null,
+            author: 'Nocturne',
+            authorUsername: 'nocturne',
+            authorPostCount: 5,
+            likesCount: 29,
+            likedByUser: false,
+            bookmarked: false
+        },
+        {
+            id: 'card-journal-1',
+            category: 'journal',
+            theme: 'theme-mist',
+            font: 'font-typewriter',
+            title: 'June 19 - Quiet Rooms',
+            body: 'Walked past the old greenhouse today. The glass is cracked, and wild ivy has claimed the frames. It felt comforting to see something broken become so alive. Maybe that is the trick. You do not fix the glass; you just let the green grow through.',
+            img: null,
+            author: 'Solitary Crow',
+            authorUsername: 'solitary_crow',
+            authorPostCount: 1,
+            likesCount: 18,
+            likedByUser: false,
+            bookmarked: false
+        },
+        {
+            id: 'card-art-2',
+            category: 'creation',
+            theme: 'theme-raven',
+            font: 'font-serif',
+            title: 'The Lonely Guide',
+            body: 'Even in the storm, the light keeps spinning. It does not promise to stop the wind or calm the waves; it only promises that it will continue to shine. That is enough.',
+            img: 'assets/artwork_2.png',
+            author: 'Autumn Wind',
+            authorUsername: 'autumn_wind',
+            authorPostCount: 4,
+            likesCount: 42,
+            likedByUser: false,
+            bookmarked: false
+        }
+    ]
 };
 
 // --- Ambient Particles Canvas ---
@@ -372,7 +433,12 @@ window.handleRoute = function() {
     } else if (hash === '#circles') {
         activeViewId = 'circles-view';
         activeLinkId = '#circles';
-        window.fetchCircles();
+        if (typeof window.fetchCircles === 'function') {
+            window.fetchCircles();
+        } else {
+            // fetchCircles not yet defined (DOMContentLoaded still in progress) — defer
+            setTimeout(() => { if (typeof window.fetchCircles === 'function') window.fetchCircles(); }, 0);
+        }
     } else if (hash === '#messages') {
         if (!sessionState.user) {
             alert("Please enter the house (login) to view messages.");
@@ -406,10 +472,14 @@ window.handleRoute = function() {
         }
     });
 
-    if (location.hash === '#sanctuary' && activeViewId === 'home-view') {
-        const sanctuarySec = document.getElementById('sanctuary');
-        if (sanctuarySec) {
-            sanctuarySec.scrollIntoView({ behavior: 'smooth' });
+    if (activeViewId === 'home-view') {
+        const targetId = location.hash ? location.hash.substring(1) : 'hero';
+        const targetSec = document.getElementById(targetId);
+        if (targetSec) {
+            // Use smooth scrolling if navigating from inside the page, otherwise instant
+            targetSec.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
         }
     } else {
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -761,9 +831,11 @@ async function fetchPosts() {
             renderSanctuaryCards();
         } else {
             console.error("Failed to fetch posts:", await response.text());
+            renderSanctuaryCards();
         }
     } catch (err) {
-        console.error("Error fetching posts:", err);
+        console.warn("Posts API unavailable (local mode). Rendering default seed cards.");
+        renderSanctuaryCards();
     }
 }
 
