@@ -158,11 +158,10 @@ h1, h2, h3, h4 {
   transition: background var(--t-med), border-color var(--t-med);
 }
 
-.nav-container {
-  display: flex; align-items: center;
-  height: 62px;
-  gap: 1rem;
-  overflow: visible;
+/* Tier 1: Branding Row */
+.nav-tier-top {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px;
   max-width: 1160px;
   margin: 0 auto;
   padding: 0 1.5rem;
@@ -189,38 +188,38 @@ h1, h2, h3, h4 {
 }
 .logo span { white-space: nowrap; }
 
-/* Nav links (centered, shrink gracefully) */
-.nav-links {
-  display: flex; align-items: center;
-  gap: 0;
-  list-style: none;
+/* Tier 2: Editorial links strip */
+.nav-tier-links {
+  display: flex; align-items: center; justify-content: center;
+  height: 38px;
+  border-top: 1px solid var(--ink-rule);
+  max-width: 1160px;
   margin: 0 auto;
-  flex-wrap: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
+  padding: 0 1.5rem;
+  width: 100%;
+}
+
+.nav-sep {
+  color: var(--ink-faded);
+  margin: 0 0.5rem;
+  font-size: 0.8rem;
+  pointer-events: none;
+  opacity: 0.35;
 }
 
 .nav-link-item {
   font-family: 'Inter', sans-serif;
-  font-size: .72rem; font-weight: 500;
-  text-transform: uppercase; letter-spacing: .04em;
+  font-size: .72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em;
   color: var(--ink-mid);
   text-decoration: none;
-  padding: .45rem .6rem;
-  border-radius: var(--radius-sm);
-  transition: color var(--t-fast), background var(--t-fast);
+  padding: .25rem .4rem;
+  transition: color var(--t-fast);
   white-space: nowrap;
-  position: relative;
   flex-shrink: 0;
 }
-.nav-link-item:hover     { color: var(--peach); background: var(--peach-pale); }
+.nav-link-item:hover     { color: var(--peach); }
 .nav-link-item.active    { color: var(--peach); }
-.nav-link-item.active::after {
-  content: '';
-  position: absolute; bottom: -2px; left: .7rem; right: .7rem; height: 2px;
-  background: var(--peach); border-radius: 1px;
-}
 
 /* Nav actions (right) */
 .nav-actions {
@@ -317,7 +316,7 @@ h1, h2, h3, h4 {
 /* ═══════════════════════════════════════════════════════════════════════════
    VIEW WRAPPER
    ═══════════════════════════════════════════════════════════════════════════ */
-.app-view { padding-top: 62px; min-height: 100vh; position: relative; z-index: 1; }
+.app-view { padding-top: 90px; min-height: 100vh; position: relative; z-index: 1; }
 #home-view { padding-top: 0; }
 
 section { padding: 6rem 0; }
@@ -1387,7 +1386,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 859px) {
   /* hamburger hidden — bottom nav takes over */
   .menu-toggle { display: none; }
-  .nav-links { display: none !important; } /* always hidden on mobile; bottom nav is used */
+  .nav-tier-links { display: none !important; } /* hide second tier; mobile bottom nav handles navigation */
+  .app-view { padding-top: 52px; }
 
   .circles-layout, .memory-dossier, .well-layout { grid-template-columns: 1fr; }
   .chat-layout { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
