@@ -114,12 +114,28 @@ input, textarea, select { font-family: inherit; }
 }
 .hidden { display: none !important; }
 
-/* Reveal animation */
+/* Reveal animation — triggers on scroll via IntersectionObserver */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  will-change: opacity, transform;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered delay helpers */
+.delay-1 { transition-delay: 0.15s; }
+.delay-2 { transition-delay: 0.35s; }
+.delay-3 { transition-delay: 0.55s; }
+.delay-4 { transition-delay: 0.75s; }
+
 @keyframes revealUp {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: translateY(0);    }
 }
-.reveal { animation: revealUp .5s var(--ease-out) both; }
 .app-view { animation: revealUp .35s var(--ease-out) both; }
 
 /* ─── TYPOGRAPHY ────────────────────────────────────────────────────────── */
@@ -1024,6 +1040,7 @@ body:not(.light-mode) #well {
   font-family: 'EB Garamond', serif; font-size: 1.05rem; font-style: italic;
   color: var(--ink-faded); max-width: 300px; margin: 0 auto 1.5rem;
   line-height: 1.6; min-height: 70px;
+  transition: opacity 0.5s var(--ease-out);
 }
 .btn-next-prompt-flat {
   background: none; border: 1.5px solid var(--peach-border);

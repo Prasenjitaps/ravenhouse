@@ -26,12 +26,12 @@ let db = {
             font: 'font-serif',
             title: 'Release',
             body: 'Some thoughts are too heavy to hold. We bottle them up, watching them glow in the dark, waiting for the courage to let them fly like paper cranes into the night.',
-            img: 'assets/artwork_1.png',
+            img: 'https://upload.wikimedia.org/wikipedia/commons/3/30/The_Fighting_Temeraire_JMW_Turner_National_Gallery.jpg',
             author: 'Lost Sailor',
             authorUsername: 'lost_sailor',
             authorPostCount: 3,
-            likesCount: 14,
-            likedByUser: false,
+            likes: 14,
+            liked: false,
             bookmarked: false
         },
         {
@@ -45,8 +45,8 @@ let db = {
             author: 'Nocturne',
             authorUsername: 'nocturne',
             authorPostCount: 5,
-            likesCount: 29,
-            likedByUser: false,
+            likes: 29,
+            liked: false,
             bookmarked: false
         },
         {
@@ -60,8 +60,8 @@ let db = {
             author: 'Solitary Crow',
             authorUsername: 'solitary_crow',
             authorPostCount: 1,
-            likesCount: 18,
-            likedByUser: false,
+            likes: 18,
+            liked: false,
             bookmarked: false
         },
         {
@@ -71,12 +71,12 @@ let db = {
             font: 'font-serif',
             title: 'The Lonely Guide',
             body: 'Even in the storm, the light keeps spinning. It does not promise to stop the wind or calm the waves; it only promises that it will continue to shine. That is enough.',
-            img: 'assets/artwork_2.png',
+            img: 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Luke_Fildes_-_The_Empty_Chair.jpg',
             author: 'Autumn Wind',
             authorUsername: 'autumn_wind',
             authorPostCount: 4,
-            likesCount: 42,
-            likedByUser: false,
+            likes: 42,
+            liked: false,
             bookmarked: false
         }
     ]
@@ -695,6 +695,7 @@ function triggerPianoSequence() {
 window.toggleAmbientSound = function(soundKey) {
     const state = audioStates[soundKey];
     const card = document.getElementById(`sound-${soundKey}`);
+    const btn = card ? card.querySelector('.btn-sound-play') : null;
     
     if (state.playing) {
         // Stop
@@ -707,11 +708,19 @@ window.toggleAmbientSound = function(soundKey) {
             try { state.lfo.stop(); } catch(e){}
             state.lfo = null;
         }
-        card.classList.remove('active');
+        if (card) card.classList.remove('active');
+        if (btn) {
+            btn.classList.remove('playing');
+            btn.textContent = 'Play';
+        }
     } else {
         // Start
         state.playing = true;
-        card.classList.add('active');
+        if (card) card.classList.add('active');
+        if (btn) {
+            btn.classList.add('playing');
+            btn.textContent = 'Stop';
+        }
         if (soundKey === 'rain') startRain();
         else if (soundKey === 'wind') startWind();
         else if (soundKey === 'fire') startFire();
@@ -815,6 +824,18 @@ async function parseErrorResponse(response, defaultMsg) {
     }
 }
 
+function mapVictorianImages(posts) {
+    if (!posts) return [];
+    return posts.map(post => {
+        if (post && post.img === 'assets/artwork_1.png') {
+            post.img = 'https://upload.wikimedia.org/wikipedia/commons/3/30/The_Fighting_Temeraire_JMW_Turner_National_Gallery.jpg';
+        } else if (post && post.img === 'assets/artwork_2.png') {
+            post.img = 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Luke_Fildes_-_The_Empty_Chair.jpg';
+        }
+        return post;
+    });
+}
+
 /// Fetch posts from backend
 async function fetchPosts() {
     try {
@@ -827,7 +848,7 @@ async function fetchPosts() {
         const response = await fetch('/api/posts', { headers });
         if (response.ok) {
             const data = await response.json();
-            db.creations = data.posts;
+            db.creations = mapVictorianImages(data.posts);
             renderSanctuaryCards();
         } else {
             console.error("Failed to fetch posts:", await response.text());
@@ -1268,8 +1289,32 @@ window.submitEcho = async function() {
     }
 };
 
-window.openPoemModal = function(cardId) {
-    const card = db.creations.find(c => c.id === cardId);
+window.openPoemModal = async function(cardId) {
+    let card = db.creations.find(c => c.id === cardId);
+    if (!card) {
+        card = memoryRoomPosts.find(c => c.id === cardId);
+    }
+    if (!card && typeof currentCirclePosts !== 'undefined') {
+        card = currentCirclePosts.find(c => c.id === cardId);
+    }
+    if (!card) {
+        try {
+            const headers = {};
+            if (sessionState.user) {
+                headers['X-Auth-Username'] = sessionState.user.username;
+                headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+            }
+            const response = await fetch(`/api/posts?id=${encodeURIComponent(cardId)}`, { headers });
+            if (response.ok) {
+                const data = await response.json();
+                if (data.posts && data.posts.length > 0) {
+                    card = mapVictorianImages([data.posts[0]])[0];
+                }
+            }
+        } catch (err) {
+            console.error("Error fetching single post for modal:", err);
+        }
+    }
     if (!card) return;
     
     activeModalCardId = cardId;
@@ -1717,6 +1762,7 @@ nextPromptBtn.addEventListener('click', nextComfortPrompt);
 // --- Wanderers Registry & Memory Room Controllers ---
 let currentMemoryUser = null;
 let memoryRoomPosts = [];
+let currentCirclePosts = [];
 let activeProfileTab = 'writings';
 
 window.performRegistrySearch = async function() {
@@ -1899,7 +1945,7 @@ window.loadMemoryRoom = async function(username) {
         const postsRes = await fetch(`/api/posts?author=${encodeURIComponent(user.username)}`, { headers });
         if (postsRes.ok) {
             const postsData = await postsRes.json();
-            memoryRoomPosts = postsData.posts;
+            memoryRoomPosts = mapVictorianImages(postsData.posts);
             
             const libTab = document.getElementById('profile-tab-library-el');
             if (libTab) {
@@ -2839,10 +2885,11 @@ window.openCircleDetail = async function(circleId) {
             }
 
             // Load and render posts
-            const postsResponse = await fetch(`/api/posts?circleId=${circleId}`, { headers });
+            const postsResponse = await fetch(`/api/posts?circle=${circleId}`, { headers });
             if (postsResponse.ok) {
                 const postsData = await postsResponse.json();
-                renderCirclePosts(postsData.posts);
+                currentCirclePosts = mapVictorianImages(postsData.posts);
+                renderCirclePosts(currentCirclePosts);
             } else {
                 postsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load expressions: ${await parseErrorResponse(postsResponse, "Query failed.")}</div>`;
             }
