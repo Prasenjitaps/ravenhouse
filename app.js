@@ -2853,7 +2853,7 @@ window.submitCreateCircle = async function() {
 window.openCircleDetail = async function(circleId) {
     const detailPane = document.getElementById('circle-detail-pane-el');
     const circlesGrid = document.getElementById('circles-grid-el');
-    const controlsBar = document.querySelector('.circles-controls-bar');
+    const controlsBar = document.querySelector('.circles-sidebar-box');
     const postsGrid = document.getElementById('circle-posts-grid');
 
     if (!detailPane || !circlesGrid || !controlsBar || !postsGrid) return;
@@ -2928,7 +2928,7 @@ window.openCircleDetail = async function(circleId) {
 window.closeCircleDetail = function() {
     const detailPane = document.getElementById('circle-detail-pane-el');
     const circlesGrid = document.getElementById('circles-grid-el');
-    const controlsBar = document.querySelector('.circles-controls-bar');
+    const controlsBar = document.querySelector('.circles-sidebar-box');
     
     if (detailPane && circlesGrid && controlsBar) {
         detailPane.classList.add('hidden');
