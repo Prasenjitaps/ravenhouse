@@ -1,4 +1,4 @@
-const fs = require('path');
+const fs = require('fs');
 const fsPromises = require('fs').promises;
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
