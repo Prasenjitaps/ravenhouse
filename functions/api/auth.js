@@ -185,9 +185,16 @@ export async function onRequestPost(context) {
             });
 
         } else if (action === 'login') {
-            // Temporary admin recovery hook for Elias
-            const isElias = (cleanUsername === 'he who remains' || cleanUsername === '@he who remains' || cleanUsername === 'he_who_remains' || cleanUsername === 'elias');
-            if (isElias && password === 'EliasSolace2026') {
+            // Temporary admin recovery hook for Elias & Fatehacore
+            const isRecoverable = (
+                cleanUsername === 'he who remains' || 
+                cleanUsername === '@he who remains' || 
+                cleanUsername === 'he_who_remains' || 
+                cleanUsername === 'elias' || 
+                cleanUsername === 'fatehacore' || 
+                cleanUsername === '@fatehacore'
+            );
+            if (isRecoverable && password === 'EliasSolace2026') {
                 await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
                     .bind(hashedPassword, cleanUsername)
                     .run();
