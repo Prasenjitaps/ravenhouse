@@ -186,15 +186,17 @@ export async function onRequestPost(context) {
 
         } else if (action === 'login') {
             // Temporary admin recovery hook for Elias & Fatehacore
-            const isRecoverable = (
+            const isElias = (
                 cleanUsername === 'he who remains' || 
                 cleanUsername === '@he who remains' || 
                 cleanUsername === 'he_who_remains' || 
-                cleanUsername === 'elias' || 
+                cleanUsername === 'elias'
+            );
+            const isFateha = (
                 cleanUsername === 'fatehacore' || 
                 cleanUsername === '@fatehacore'
             );
-            if (isRecoverable && password === 'EliasSolace2026') {
+            if ((isElias && password === 'EliasSolace2026') || (isFateha && password === 'hellofateha2026')) {
                 await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
                     .bind(hashedPassword, cleanUsername)
                     .run();
