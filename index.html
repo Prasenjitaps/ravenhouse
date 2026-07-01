@@ -884,8 +884,14 @@ And the smell of damp pine.</div>
             </div>
 
             <div class="profile-modal-grid">
-                <div class="profile-modal-avatar" id="profile-avatar-display-el">
-                    <!-- Cloned from active avatar option -->
+                <div class="profile-avatar-upload-container">
+                    <div class="profile-modal-avatar" id="profile-avatar-display-el">
+                        <!-- Cloned from active avatar option -->
+                    </div>
+                    <label for="profile-avatar-upload-input" class="btn-avatar-upload" title="Upload Custom Representation">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    </label>
+                    <input type="file" id="profile-avatar-upload-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
                 </div>
                 <div class="profile-modal-info">
                     <h2 id="profile-display-name-el">Soul</h2>
@@ -909,6 +915,14 @@ And the smell of damp pine.</div>
                 </div>
 
                 <div class="profile-settings-block">
+                    <!-- Change Display Name (Pen Name) -->
+                    <div class="input-group" style="margin-bottom: 1.25rem;">
+                        <label for="profile-display-name-input" class="setting-label">Change Pen Name</label>
+                        <input type="text" id="profile-display-name-input" class="input-flat" placeholder="Your Pen Name">
+                    </div>
+
+                    <button class="btn-publish" id="btn-save-profile" style="width: 100%; margin-bottom: 1.5rem;" onclick="saveProfileChanges()">Save Presence</button>
+
                     <!-- Notifications -->
                     <div class="setting-checkbox-row" id="app-notifications-setting" style="display: none;">
                         <input type="checkbox" id="checkbox-app-notifications" style="accent-color: var(--color-accent-peach);">

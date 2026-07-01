@@ -171,3 +171,83 @@ export async function onRequestGet(context) {
         });
     }
 }
+
+// POST /api/users - Update user display_name
+export async function onRequestPost(context) {
+    const { env, request } = context;
+    const db = env.DB;
+
+    if (!db) {
+        return new Response(JSON.stringify({ error: "Database binding 'DB' is missing." }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
+    try {
+        const currentUser = await getAuthUser(request, db, env);
+        if (!currentUser) {
+            return new Response(JSON.stringify({ error: "Unauthorized. Please login again." }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const body = await request.json();
+        const { displayName } = body;
+
+        const username = currentUser.username.trim().toLowerCase();
+
+        if (displayName === undefined) {
+            return new Response(JSON.stringify({ error: "No fields to update." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const cleanName = displayName.trim();
+        if (!cleanName) {
+            return new Response(JSON.stringify({ error: "Pen name cannot be empty." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        // Update users table
+        await db.prepare("UPDATE users SET display_name = ? WHERE username = ?")
+            .bind(cleanName, username)
+            .run();
+
+        // Sync display name in posts and comments
+        await db.prepare("UPDATE posts SET author_display_name = ? WHERE author_username = ?")
+            .bind(cleanName, username)
+            .run();
+        await db.prepare("UPDATE comments SET author_display_name = ? WHERE author_username = ?")
+            .bind(cleanName, username)
+            .run();
+
+        // Get updated user record
+        const updatedUser = await db.prepare("SELECT username, display_name, avatar_id FROM users WHERE username = ?")
+            .bind(username)
+            .first();
+
+        return new Response(JSON.stringify({
+            success: true,
+            user: {
+                username: updatedUser.username,
+                displayName: updatedUser.display_name,
+                avatarId: updatedUser.avatar_id
+            }
+        }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+    } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}
+

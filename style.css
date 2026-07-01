@@ -1425,8 +1425,40 @@ body:not(.light-mode) #well {
   width: 72px; height: 72px; border-radius: 50%; margin: 0 auto;
   background: var(--peach-pale); border: 2px solid var(--peach-border);
   display: flex; align-items: center; justify-content: center; color: var(--peach);
+  overflow: hidden;
 }
 .profile-modal-avatar svg { width: 40px; height: 40px; }
+
+.profile-avatar-upload-container {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+}
+.btn-avatar-upload {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--peach-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-mid);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--t-fast);
+  z-index: 2;
+}
+.btn-avatar-upload:hover {
+  background: var(--peach-pale);
+  color: var(--peach);
+  border-color: var(--peach);
+  transform: scale(1.08);
+}
 .profile-modal-info { text-align: center; }
 .profile-modal-info h2 { font-size: 1.5rem; }
 

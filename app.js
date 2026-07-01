@@ -17,6 +17,25 @@ function escapeHTML(str) {
         return escapeMap[match];
     });
 }
+
+window.getAvatarHtml = function(avatarId) {
+    if (avatarId && avatarId.startsWith('avatar-') && avatarId.includes('.')) {
+        return `<img src="/api/avatar?key=${escapeHTML(avatarId)}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;">`;
+    }
+    if (avatarId && (avatarId.startsWith('data:image/') || avatarId.startsWith('http://') || avatarId.startsWith('https://') || avatarId.startsWith('/'))) {
+        return `<img src="${escapeHTML(avatarId)}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;">`;
+    }
+    const avatarIcons = {
+        'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
+        'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
+        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
+        'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
+        'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
+        'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
+    };
+    return avatarIcons[avatarId] || avatarIcons['avatar-raven'];
+};
+
 let db = {
     creations: [
         {
@@ -1226,20 +1245,11 @@ async function fetchAndRenderEchoes(cardId) {
                 return;
             }
             
-            const avatarIcons = {
-                'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
-                'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
-                'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
-                'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
-                'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
-                'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
-            };
-            
             data.comments.forEach(comment => {
                 const echoEl = document.createElement('div');
                 echoEl.className = 'echo-item';
                 
-                const avatarSvg = avatarIcons[comment.avatarId] || avatarIcons['avatar-raven'];
+                const avatarSvg = getAvatarHtml(comment.avatarId);
                 const timeStr = timeAgo(comment.createdAt);
                 
                 echoEl.innerHTML = `
@@ -1460,13 +1470,7 @@ function updateNavProfileUI() {
             authorInput.value = sessionState.user.displayName;
         }
         
-        // Find selected avatar SVG in the modal options and clone it to header
-        const activeOption = document.querySelector(`.avatar-option[data-avatar-id="${sessionState.user.avatarId}"]`);
-        if (activeOption) {
-            avatarIconEl.innerHTML = activeOption.querySelector('.avatar-svg-wrapper').innerHTML;
-        } else {
-            avatarIconEl.innerHTML = `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`;
-        }
+        avatarIconEl.innerHTML = getAvatarHtml(sessionState.user.avatarId);
 
         // Start polling notifications
         startBreezesPolling();
@@ -1687,17 +1691,23 @@ window.openProfileModal = async function() {
         'avatar-quill': 'Quill',
         'avatar-moth': 'Moth'
     };
-    const avatarName = avatarNames[sessionState.user.avatarId] || 'Soul';
+    const avatarName = avatarNames[sessionState.user.avatarId] || 'Custom Representation';
     document.getElementById('profile-avatar-name-el').innerText = avatarName;
     
-    // Load avatar SVG
+    // Load avatar
     const avatarDisplay = document.getElementById('profile-avatar-display-el');
-    const activeOption = document.querySelector(`.avatar-option[data-avatar-id="${sessionState.user.avatarId}"]`);
-    if (activeOption) {
-        avatarDisplay.innerHTML = activeOption.querySelector('.avatar-svg-wrapper').innerHTML;
-    } else {
-        avatarDisplay.innerHTML = `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`;
+    if (avatarDisplay) {
+        avatarDisplay.innerHTML = getAvatarHtml(sessionState.user.avatarId);
     }
+
+    // Populate name input
+    const displayNameInput = document.getElementById('profile-display-name-input');
+    if (displayNameInput) {
+        displayNameInput.value = sessionState.user.displayName;
+    }
+
+    // Reset pending avatar state
+    window.pendingAvatarDataUrl = null;
     
     // Set loading placeholders
     const levelEl = document.getElementById('profile-level-el');
@@ -1740,6 +1750,130 @@ window.closeProfileModal = function() {
     const profileModal = document.getElementById('profile-modal');
     profileModal.classList.remove('active');
     document.body.style.overflow = '';
+};
+
+window.pendingAvatarDataUrl = null;
+
+window.handleAvatarUpload = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        alert("Please select a valid image file.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            // Resize and crop to 160x160 square
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+
+            const size = Math.min(img.width, img.height);
+            const sx = (img.width - size) / 2;
+            const sy = (img.height - size) / 2;
+
+            ctx.drawImage(img, sx, sy, size, size, 0, 0, 160, 160);
+
+            // Compress to JPEG Base64
+            const base64DataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            window.pendingAvatarDataUrl = base64DataUrl;
+
+            // Update preview in modal
+            const avatarDisplay = document.getElementById('profile-avatar-display-el');
+            if (avatarDisplay) {
+                avatarDisplay.innerHTML = `<img src="${base64DataUrl}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;">`;
+            }
+            document.getElementById('profile-avatar-name-el').innerText = "Custom Representation";
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+};
+
+window.saveProfileChanges = async function() {
+    if (!sessionState.user) return;
+
+    const displayNameInput = document.getElementById('profile-display-name-input');
+    const saveBtn = document.getElementById('btn-save-profile');
+    if (!displayNameInput || !saveBtn) return;
+
+    const newDisplayName = displayNameInput.value.trim();
+    if (!newDisplayName) {
+        alert("Pen name cannot be empty.");
+        return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.innerText = "Saving Presence...";
+
+    try {
+        // 1. If user uploaded a new avatar, save it to R2 first
+        let updatedAvatarId = sessionState.user.avatarId;
+        if (window.pendingAvatarDataUrl) {
+            const response = await fetch('/api/avatar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Auth-Username': sessionState.user.username,
+                    'X-Auth-Password-Hash': sessionState.user.passwordHash
+                },
+                body: JSON.stringify({ image: window.pendingAvatarDataUrl })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                updatedAvatarId = data.avatarId;
+            } else {
+                throw new Error(await parseErrorResponse(response, "Failed to upload profile picture."));
+            }
+        }
+
+        // 2. Save pen name changes if any
+        if (newDisplayName !== sessionState.user.displayName) {
+            const response = await fetch('/api/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Auth-Username': sessionState.user.username,
+                    'X-Auth-Password-Hash': sessionState.user.passwordHash
+                },
+                body: JSON.stringify({ displayName: newDisplayName })
+            });
+
+            if (!response.ok) {
+                throw new Error(await parseErrorResponse(response, "Failed to save display name."));
+            }
+        }
+
+        // 3. Update local session state
+        sessionState.user.displayName = newDisplayName;
+        sessionState.user.avatarId = updatedAvatarId;
+        saveSession();
+
+        // 4. Update UI elements
+        updateNavProfileUI();
+        document.getElementById('profile-display-name-el').innerText = newDisplayName;
+        
+        // Reset pending avatar uploads
+        window.pendingAvatarDataUrl = null;
+
+        alert("Your Presence has been saved to the wind.");
+        closeProfileModal();
+        
+        // Refresh posts to show updated author display name / profile picture
+        fetchPosts();
+
+    } catch (err) {
+        alert(err.message);
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Save Presence";
+    }
 };
 
 window.performLogout = function() {
@@ -1898,15 +2032,6 @@ function renderRegistryCards(users) {
         return;
     }
     
-    const avatarIcons = {
-        'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
-        'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
-        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
-        'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
-        'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
-        'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
-    };
-
     users.forEach(user => {
         const card = document.createElement('div');
         card.className = 'glass registry-card font-serif';
@@ -1914,7 +2039,7 @@ function renderRegistryCards(users) {
             navigateToProfile(user.username);
         };
         
-        const avatarSvg = avatarIcons[user.avatarId] || avatarIcons['avatar-raven'];
+        const avatarSvg = getAvatarHtml(user.avatarId);
         const title = getPoeticTitle(user.postsCount);
         const shards = calculateSilverShards(user.postsCount, user.totalLikes);
         
@@ -1998,17 +2123,8 @@ window.loadMemoryRoom = async function(username) {
         if (followersEl) followersEl.innerText = user.followersCount;
         if (followingEl) followingEl.innerText = user.followingCount;
 
-        // Avatar
-        const avatarIcons = {
-            'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
-            'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
-            'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
-            'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
-            'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
-            'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
-        };
         if (avatarDisplay) {
-            avatarDisplay.innerHTML = avatarIcons[user.avatarId] || avatarIcons['avatar-raven'];
+            avatarDisplay.innerHTML = getAvatarHtml(user.avatarId);
         }
 
         // Follow Button & Message Button config
@@ -2393,35 +2509,7 @@ function renderBreezes(notifications) {
         return;
     }
 
-    const avatarIcons = {
-        'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
-        'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
-        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
-        'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
-        'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
-        'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
-    };
-
-    notifications.forEach(notif => {
-        const item = document.createElement('div');
-        item.className = `breeze-item ${notif.isRead ? '' : 'unread'}`;
-        
-        // Handle click on notification
-        item.addEventListener('click', async () => {
-            await window.markBreezeAsRead(notif.id);
-            
-            // Close dropdown
-            const dropdown = document.getElementById('breezes-dropdown-el');
-            if (dropdown) dropdown.classList.add('hidden');
-
-            if (notif.type === 'follow') {
-                navigateToProfile(notif.senderUsername);
-            } else if ((notif.type === 'like' || notif.type === 'comment') && notif.postId) {
-                openPoemModal(notif.postId);
-            }
-        });
-
-        const avatarSvg = avatarIcons[notif.senderAvatarId] || avatarIcons['avatar-raven'];
+        const avatarSvg = getAvatarHtml(notif.senderAvatarId);
         let notifText = '';
         if (notif.type === 'follow') {
             notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> joined your wind.`;
