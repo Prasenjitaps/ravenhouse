@@ -548,6 +548,8 @@ body.light-mode .link-invitation {
 
 .card-footer {
   display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   padding: 1rem 1.5rem;
   border-top: 1px solid var(--ink-rule);
   margin-top: auto;
@@ -556,9 +558,11 @@ body.light-mode .link-invitation {
 .card-author {
   font-family: 'EB Garamond', serif;
   font-size: .95rem; font-style: italic; color: var(--ink-faded);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.card-actions { display: flex; align-items: center; gap: .5rem; }
+.card-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
 
 .btn-card-action {
   display: flex; align-items: center; gap: .35rem;
@@ -573,7 +577,99 @@ body.light-mode .link-invitation {
 .btn-card-action.liked svg { fill: var(--peach); }
 
 /* Card backdrop overlays (atmospheric effects from writer) */
-.card-backdrop-overlay { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.card-backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Raindrops Backdrop */
+.card-backdrop-overlay.raindrops {
+  background: linear-gradient(180deg, rgba(230, 185, 170, 0.02) 0%, rgba(230, 185, 170, 0.05) 100%);
+  opacity: 0.35;
+}
+.card-backdrop-overlay.raindrops::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, var(--peach) 1px, transparent 1px);
+  background-size: 30px 60px;
+  animation: fall-rain 3s linear infinite;
+}
+@keyframes fall-rain {
+  0% { background-position: 0px 0px; }
+  100% { background-position: 15px 60px; }
+}
+
+/* Mist (Fog) Backdrop */
+.card-backdrop-overlay.fog {
+  background: radial-gradient(circle at 50% 110%, rgba(230, 235, 240, 0.18) 0%, transparent 80%);
+  opacity: 0.4;
+  filter: blur(4px);
+  animation: drift-fog 10s ease-in-out infinite alternate;
+}
+@keyframes drift-fog {
+  0% { transform: scale(1) translate(-3%, 0); }
+  100% { transform: scale(1.1) translate(3%, -3%); }
+}
+
+/* Starlight (Stars) Backdrop */
+.card-backdrop-overlay.stars {
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.02) 0%, transparent 70%);
+  opacity: 0.45;
+}
+.card-backdrop-overlay.stars .star-decor-1,
+.card-backdrop-overlay.stars .star-decor-2 {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--peach);
+  border-radius: 50%;
+  box-shadow: 0 0 4px var(--peach);
+}
+.card-backdrop-overlay.stars .star-decor-1 {
+  top: 20%; left: 25%;
+  animation: sparkle 4s ease-in-out infinite;
+}
+.card-backdrop-overlay.stars .star-decor-2 {
+  top: 40%; left: 70%;
+  animation: sparkle 5s ease-in-out infinite 2s;
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0.1; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.4); }
+}
+
+/* Leaves Backdrop */
+.card-backdrop-overlay.leaves {
+  opacity: 0.22;
+}
+.card-backdrop-overlay.leaves::after {
+  content: '🍃';
+  position: absolute;
+  font-size: 0.65rem;
+  top: -20px;
+  left: 20%;
+  animation: float-leaf 7s linear infinite;
+}
+.card-backdrop-overlay.leaves::before {
+  content: '🍂';
+  position: absolute;
+  font-size: 0.6rem;
+  top: -20px;
+  left: 75%;
+  animation: float-leaf 9s linear infinite 3.5s;
+}
+@keyframes float-leaf {
+  0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translateY(260px) rotate(360deg) translateX(40px); opacity: 0; }
+}
+
 .gallery-card { position: relative; }
 
 /* Bookmarked button state */

@@ -1394,7 +1394,7 @@ window.closeAuthModal = function() {
     document.getElementById('login-password').value = '';
     document.getElementById('register-username').value = '';
     document.getElementById('register-password').value = '';
-    document.getElementById('register-displayname').value = '';
+    document.getElementById('register-display-name').value = '';
     document.getElementById('login-error-el').innerText = '';
     document.getElementById('register-error-el').innerText = '';
 };
@@ -1540,7 +1540,7 @@ window.submitLogin = async function() {
 };
 
 window.submitRegister = async function() {
-    const displayName = document.getElementById('register-displayname').value.trim();
+    const displayName = document.getElementById('register-display-name').value.trim();
     const username = document.getElementById('register-username').value.trim();
     const password = document.getElementById('register-password').value.trim();
     const errorEl = document.getElementById('register-error-el');
@@ -1588,7 +1588,7 @@ window.submitRegister = async function() {
             if (keyEl) keyEl.innerText = data.recoveryKey || 'XXXX-XXXX-XXXX-XXXX';
             
             // Clear registration inputs
-            document.getElementById('register-displayname').value = '';
+            document.getElementById('register-display-name').value = '';
             document.getElementById('register-username').value = '';
             document.getElementById('register-password').value = '';
             
