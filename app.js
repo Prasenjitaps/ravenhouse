@@ -36,6 +36,13 @@ window.getAvatarHtml = function(avatarId) {
     return avatarIcons[avatarId] || avatarIcons['avatar-raven'];
 };
 
+window.getVerifiedBadgeHtml = function(username) {
+    if (username && username.trim().toLowerCase() === 'prasenjit') {
+        return `<span class="verified-badge" title="Verified Presence" style="display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-left: 4px; color: #1d9bf0; flex-shrink: 0;"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="display: inline-block; vertical-align: middle;"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span>`;
+    }
+    return '';
+};
+
 let db = {
     creations: [
         {
@@ -1058,7 +1065,7 @@ function renderSanctuaryCards() {
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
+                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}')" aria-label="Delete entry">
@@ -1256,7 +1263,7 @@ async function fetchAndRenderEchoes(cardId) {
                     <div class="echo-avatar">${avatarSvg}</div>
                     <div class="echo-content">
                         <div class="echo-header">
-                            <span class="echo-author" onclick="navigateToProfile('${escapeHTML(comment.authorUsername)}')">${escapeHTML(comment.authorDisplayName)}</span>
+                            <span class="echo-author" style="display: inline-flex; align-items: center;" onclick="navigateToProfile('${escapeHTML(comment.authorUsername)}')">${escapeHTML(comment.authorDisplayName)}${getVerifiedBadgeHtml(comment.authorUsername)}</span>
                             <span class="echo-time">${timeStr}</span>
                         </div>
                         <div class="echo-body">${escapeHTML(comment.body)}</div>
@@ -1348,7 +1355,7 @@ window.openPoemModal = async function(cardId) {
     modalCat.innerText = card.category;
     modalTitle.innerText = card.title;
     modalBody.innerText = card.body;
-    modalAuthor.innerText = `By ${card.author}`;
+    modalAuthor.innerHTML = `By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}`;
     
     // Apply styling themes matching card
     const modalContent = modal.querySelector('.modal-content');
@@ -1462,7 +1469,7 @@ function updateNavProfileUI() {
         if (breezesTrigger) breezesTrigger.classList.remove('hidden');
         if (savedFilter) savedFilter.classList.remove('hidden');
         if (messagesTrigger) messagesTrigger.classList.remove('hidden');
-        nameEl.innerText = sessionState.user.displayName;
+        nameEl.innerHTML = `${escapeHTML(sessionState.user.displayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
         
         // Pre-populate Writing Desk pen name with user's display name
         const authorInput = document.getElementById('editor-author-input');
@@ -1668,7 +1675,7 @@ window.openProfileModal = async function() {
     if (!sessionState.user) return;
     
     // Set fields with artistic names
-    document.getElementById('profile-display-name-el').innerText = sessionState.user.displayName;
+    document.getElementById('profile-display-name-el').innerHTML = `${escapeHTML(sessionState.user.displayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
     document.getElementById('profile-username-el').innerText = sessionState.user.username;
     
     // Set recovery key in profile settings
@@ -1857,7 +1864,7 @@ window.saveProfileChanges = async function() {
 
         // 4. Update UI elements
         updateNavProfileUI();
-        document.getElementById('profile-display-name-el').innerText = newDisplayName;
+        document.getElementById('profile-display-name-el').innerHTML = `${escapeHTML(newDisplayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
         
         // Reset pending avatar uploads
         window.pendingAvatarDataUrl = null;
@@ -2047,7 +2054,7 @@ function renderRegistryCards(users) {
             <div class="registry-card-header">
                 <div class="registry-avatar">${avatarSvg}</div>
                 <div>
-                    <h4 class="registry-display-name">${escapeHTML(user.displayName)}</h4>
+                    <h4 class="registry-display-name" style="display: flex; align-items: center;">${escapeHTML(user.displayName)}${getVerifiedBadgeHtml(user.username)}</h4>
                     <span class="registry-username">@${escapeHTML(user.username)}</span>
                 </div>
             </div>
@@ -2108,7 +2115,7 @@ window.loadMemoryRoom = async function(username) {
         const user = data.user;
         currentMemoryUser = user;
 
-        if (displayNameEl) displayNameEl.innerText = user.displayName;
+        if (displayNameEl) displayNameEl.innerHTML = `${escapeHTML(user.displayName)}${getVerifiedBadgeHtml(user.username)}`;
         if (usernameEl) usernameEl.innerText = `@${user.username}`;
         
         const date = new Date(user.createdAt);
@@ -2229,7 +2236,7 @@ function renderMemoryRoomCards(posts, grid) {
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}</span>
+                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}</span>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username); })" aria-label="Delete entry">
@@ -3225,7 +3232,7 @@ function renderCirclePosts(posts) {
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
+                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentCircle) openCircleDetail(currentCircle.id); })" aria-label="Delete entry">
