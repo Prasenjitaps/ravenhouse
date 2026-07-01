@@ -501,7 +501,11 @@ body.light-mode .link-invitation {
   box-shadow: var(--shadow-hover);
   border-left-color: var(--peach);
 }
-.gallery-card > div:first-child { padding: 1.5rem 1.5rem 0; flex: 1; }
+.gallery-card > div:not(.card-backdrop-overlay):first-child,
+.gallery-card > .card-backdrop-overlay + div {
+  padding: 1.5rem 1.5rem 0;
+  flex: 1;
+}
 
 .card-category {
   font-family: 'Inter', sans-serif;
