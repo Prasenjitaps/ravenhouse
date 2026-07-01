@@ -548,8 +548,6 @@ body.light-mode .link-invitation {
 
 .card-footer {
   display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
   padding: 1rem 1.5rem;
   border-top: 1px solid var(--ink-rule);
   margin-top: auto;
@@ -560,6 +558,8 @@ body.light-mode .link-invitation {
   font-size: .95rem; font-style: italic; color: var(--ink-faded);
   flex: 1 1 auto;
   min-width: 0;
+  padding-right: 0.5rem;
+  line-height: 1.25;
 }
 
 .card-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
