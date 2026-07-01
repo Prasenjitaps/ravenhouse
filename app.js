@@ -2509,6 +2509,26 @@ function renderBreezes(notifications) {
         return;
     }
 
+
+    notifications.forEach(notif => {
+        const item = document.createElement('div');
+        item.className = `breeze-item ${notif.isRead ? '' : 'unread'}`;
+        
+        // Handle click on notification
+        item.addEventListener('click', async () => {
+            await window.markBreezeAsRead(notif.id);
+            
+            // Close dropdown
+            const dropdown = document.getElementById('breezes-dropdown-el');
+            if (dropdown) dropdown.classList.add('hidden');
+
+            if (notif.type === 'follow') {
+                navigateToProfile(notif.senderUsername);
+            } else if ((notif.type === 'like' || notif.type === 'comment') && notif.postId) {
+                openPoemModal(notif.postId);
+            }
+        });
+
         const avatarSvg = getAvatarHtml(notif.senderAvatarId);
         let notifText = '';
         if (notif.type === 'follow') {
