@@ -560,6 +560,9 @@ body.light-mode .link-invitation {
   min-width: 0;
   padding-right: 0.5rem;
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
