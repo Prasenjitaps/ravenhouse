@@ -4,7 +4,8 @@
   "description": "Raven House Web Application",
   "main": "app.js",
   "scripts": {
-    "start": "wrangler pages dev ."
+    "start": "wrangler pages dev .",
+    "build": "echo 'Building static assets...'"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^1.0.2"
