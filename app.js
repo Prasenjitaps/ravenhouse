@@ -55,10 +55,12 @@ let db = {
             img: 'https://upload.wikimedia.org/wikipedia/commons/3/30/The_Fighting_Temeraire_JMW_Turner_National_Gallery.jpg',
             author: 'Lost Sailor',
             authorUsername: 'lost_sailor',
+            authorAvatarId: 'avatar-moth',
             authorPostCount: 3,
             likes: 14,
             liked: false,
-            bookmarked: false
+            bookmarked: false,
+            timestamp: 1718812800000
         },
         {
             id: 'card-poetry-1',
@@ -70,10 +72,12 @@ let db = {
             img: null,
             author: 'Nocturne',
             authorUsername: 'nocturne',
+            authorAvatarId: 'avatar-raven',
             authorPostCount: 5,
             likes: 29,
             liked: false,
-            bookmarked: false
+            bookmarked: false,
+            timestamp: 1718813400000
         },
         {
             id: 'card-journal-1',
@@ -85,10 +89,12 @@ let db = {
             img: null,
             author: 'Solitary Crow',
             authorUsername: 'solitary_crow',
+            authorAvatarId: 'avatar-pine',
             authorPostCount: 1,
             likes: 18,
             liked: false,
-            bookmarked: false
+            bookmarked: false,
+            timestamp: 1718814000000
         },
         {
             id: 'card-art-2',
@@ -100,10 +106,12 @@ let db = {
             img: 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Luke_Fildes_-_The_Empty_Chair.jpg',
             author: 'Autumn Wind',
             authorUsername: 'autumn_wind',
+            authorAvatarId: 'avatar-moon',
             authorPostCount: 4,
             likes: 42,
             liked: false,
-            bookmarked: false
+            bookmarked: false,
+            timestamp: 1718814600000
         }
     ]
 };
@@ -1056,16 +1064,36 @@ function renderSanctuaryCards() {
             ? `<span class="card-mood-badge" style="border-color: rgba(239, 68, 68, 0.2); color: rgba(239, 68, 68, 0.8);">🔒 Private</span>`
             : '';
             
+        const dateStr = card.timestamp ? timeAgo(card.timestamp) : 'some time ago';
+
         cardEl.innerHTML = `
             ${backdropHtml}
-            <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${escapeHTML(card.category)}${moodBadgeHtml}${privateBadgeHtml}</div>
+            <div class="gallery-card-header">
+                <div class="gallery-card-avatar" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">
+                    ${getAvatarHtml(card.authorAvatarId)}
+                </div>
+                <div class="gallery-card-meta">
+                    <div class="gallery-card-author-row">
+                        <span class="gallery-card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}</span>
+                    </div>
+                    <div class="gallery-card-date-row">
+                        <span class="gallery-card-level">${escapeHTML(authorTitle)}</span>
+                        <span class="gallery-card-separator">·</span>
+                        <span class="gallery-card-date">${dateStr}</span>
+                    </div>
+                </div>
+            </div>
+            <div onclick="openPoemModal('${card.id}')" class="gallery-card-body" style="cursor: pointer;">
                 ${imgHtml}
-                <h3 class="card-title">${escapeHTML(card.title)}</h3>
+                <h3 class="card-title" style="margin-top: 0.5rem;">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
+                <div class="card-category-footer">
+                    <span class="card-footer-category">${escapeHTML(card.category)}</span>
+                    ${moodBadgeHtml}
+                    ${privateBadgeHtml}
+                </div>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}')" aria-label="Delete entry">
@@ -2227,16 +2255,37 @@ function renderMemoryRoomCards(posts, grid) {
             ? `<span class="card-mood-badge" style="border-color: rgba(239, 68, 68, 0.2); color: rgba(239, 68, 68, 0.8);">🔒 Private</span>`
             : '';
 
+        const authorTitle = getPoeticTitle(card.authorPostCount || 0);
+        const dateStr = card.timestamp ? timeAgo(card.timestamp) : 'some time ago';
+
         cardEl.innerHTML = `
             ${backdropHtml}
-            <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${escapeHTML(card.category)}${moodBadgeHtml}${privateBadgeHtml}</div>
+            <div class="gallery-card-header">
+                <div class="gallery-card-avatar" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">
+                    ${getAvatarHtml(card.authorAvatarId)}
+                </div>
+                <div class="gallery-card-meta">
+                    <div class="gallery-card-author-row">
+                        <span class="gallery-card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}</span>
+                    </div>
+                    <div class="gallery-card-date-row">
+                        <span class="gallery-card-level">${escapeHTML(authorTitle)}</span>
+                        <span class="gallery-card-separator">·</span>
+                        <span class="gallery-card-date">${dateStr}</span>
+                    </div>
+                </div>
+            </div>
+            <div onclick="openPoemModal('${card.id}')" class="gallery-card-body" style="cursor: pointer;">
                 ${imgHtml}
-                <h3 class="card-title">${escapeHTML(card.title)}</h3>
+                <h3 class="card-title" style="margin-top: 0.5rem;">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}</span>
+                <div class="card-category-footer">
+                    <span class="card-footer-category">${escapeHTML(card.category)}</span>
+                    ${moodBadgeHtml}
+                    ${privateBadgeHtml}
+                </div>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentMemoryUser) loadMemoryRoom(currentMemoryUser.username); })" aria-label="Delete entry">
@@ -3223,16 +3272,35 @@ function renderCirclePosts(posts) {
             ? `<span class="card-mood-badge" title="Mood: ${escapeHTML(card.mood)}">${moodEmojis[card.mood]} ${escapeHTML(card.mood)}</span>`
             : '';
 
+        const dateStr = card.timestamp ? timeAgo(card.timestamp) : 'some time ago';
+
         cardEl.innerHTML = `
             ${backdropHtml}
-            <div onclick="openPoemModal('${card.id}')" style="cursor: pointer;">
-                <div class="card-category">${escapeHTML(card.category)}${moodBadgeHtml}</div>
+            <div class="gallery-card-header">
+                <div class="gallery-card-avatar" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">
+                    ${getAvatarHtml(card.authorAvatarId)}
+                </div>
+                <div class="gallery-card-meta">
+                    <div class="gallery-card-author-row">
+                        <span class="gallery-card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}</span>
+                    </div>
+                    <div class="gallery-card-date-row">
+                        <span class="gallery-card-level">${escapeHTML(authorTitle)}</span>
+                        <span class="gallery-card-separator">·</span>
+                        <span class="gallery-card-date">${dateStr}</span>
+                    </div>
+                </div>
+            </div>
+            <div onclick="openPoemModal('${card.id}')" class="gallery-card-body" style="cursor: pointer;">
                 ${imgHtml}
-                <h3 class="card-title">${escapeHTML(card.title)}</h3>
+                <h3 class="card-title" style="margin-top: 0.5rem;">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
             </div>
             <div class="card-footer">
-                <span class="card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)} <span class="compact-level-badge">${escapeHTML(authorTitle)}</span></span>
+                <div class="card-category-footer">
+                    <span class="card-footer-category">${escapeHTML(card.category)}</span>
+                    ${moodBadgeHtml}
+                </div>
                 <div class="card-actions">
                     ${isAuthor ? `
                         <button class="btn-card-action" onclick="deleteCard('${card.id}').then(() => { if (currentCircle) openCircleDetail(currentCircle.id); })" aria-label="Delete entry">

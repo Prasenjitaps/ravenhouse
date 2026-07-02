@@ -17,6 +17,19 @@ async function signToken(message, secret) {
         .join('');
 }
 
+async function sendExpoPush(to, title, body) {
+    if (!to || !to.startsWith('ExponentPushToken')) return;
+    try {
+        await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ to, title, body, sound: 'default', priority: 'normal' }),
+        });
+    } catch (e) {
+        console.error('Expo push failed:', e);
+    }
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -127,6 +140,22 @@ export async function onRequestPost(context) {
             }
             await db.batch(batchOps);
             liked = true;
+
+            // Send Expo push notification to the post author (if they have a push token)
+            if (post.author_username.trim().toLowerCase() !== user.username.trim().toLowerCase()) {
+                try {
+                    const pushUserRow = await db.prepare("SELECT push_token, display_name FROM users WHERE username = ?")
+                        .bind(post.author_username)
+                        .first();
+                    if (pushUserRow?.push_token) {
+                        await sendExpoPush(
+                            pushUserRow.push_token,
+                            'Someone resonated with your writing ❤️',
+                            `${user.display_name} liked your piece on Raven House.`
+                        );
+                    }
+                } catch (e) { /* Non-blocking — push failure must not break the like */ }
+            }
         }
 
         // Fetch the updated likes count

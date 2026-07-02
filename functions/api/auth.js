@@ -81,11 +81,61 @@ export async function onRequestPost(context) {
         });
     }
 
-    // Self-healing database migration for recovery keys
+    // Self-healing database migrations
     try {
         await db.prepare("ALTER TABLE users ADD COLUMN recovery_key_hash TEXT").run();
-    } catch (e) {
-        // Column already exists, ignore
+    } catch (e) { /* Column already exists */ }
+    try {
+        await db.prepare("ALTER TABLE users ADD COLUMN push_token TEXT").run();
+    } catch (e) { /* Column already exists */ }
+
+    // --- Mobile push-token registration (uses URL param ?action=push-token) ---
+    const urlAction = new URL(request.url).searchParams.get('action');
+    if (urlAction === 'push-token') {
+        try {
+            const sUsername = request.headers.get('X-Auth-Username');
+            const sToken = request.headers.get('X-Auth-Password-Hash');
+            if (!sUsername || !sToken) {
+                return new Response(JSON.stringify({ error: "Unauthorized." }), {
+                    status: 401, headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            const secret = env.SESSION_SECRET || "the_quiet_raven_secret_key_2026";
+            const tokenParts = sToken.split('.');
+            if (tokenParts.length !== 3) {
+                return new Response(JSON.stringify({ error: "Invalid session." }), {
+                    status: 401, headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            const [tUser, expStr, sig] = tokenParts;
+            if (tUser !== sUsername.toLowerCase()) {
+                return new Response(JSON.stringify({ error: "Invalid session." }), {
+                    status: 401, headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            if (Date.now() > parseInt(expStr, 10)) {
+                return new Response(JSON.stringify({ error: "Session expired." }), {
+                    status: 401, headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            const bodyData = await request.json();
+            const { token: pushToken } = bodyData;
+            if (!pushToken || typeof pushToken !== 'string') {
+                return new Response(JSON.stringify({ error: "Push token is required." }), {
+                    status: 400, headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            await db.prepare("UPDATE users SET push_token = ? WHERE username = ?")
+                .bind(pushToken.trim(), sUsername.trim().toLowerCase())
+                .run();
+            return new Response(JSON.stringify({ success: true }), {
+                status: 200, headers: { 'Content-Type': 'application/json' }
+            });
+        } catch (e) {
+            return new Response(JSON.stringify({ error: e.message }), {
+                status: 500, headers: { 'Content-Type': 'application/json' }
+            });
+        }
     }
 
     try {
@@ -346,6 +396,12 @@ export async function onRequestPost(context) {
                 headers: { 'Content-Type': 'application/json' }
             });
 
+        } else if (action === 'push-token') {
+            // Should have been caught above via URL param, but handle body route too
+            return new Response(JSON.stringify({ error: "Use ?action=push-token in the URL." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
         } else {
             return new Response(JSON.stringify({ error: "Invalid action." }), {
                 status: 400,

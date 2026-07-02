@@ -17,6 +17,19 @@ async function signToken(message, secret) {
         .join('');
 }
 
+async function sendExpoPush(to, title, body) {
+    if (!to || !to.startsWith('ExponentPushToken')) return;
+    try {
+        await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ to, title, body, sound: 'default', priority: 'normal' }),
+        });
+    } catch (e) {
+        console.error('Expo push failed:', e);
+    }
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -129,6 +142,20 @@ export async function onRequestPost(context) {
                 `).bind(newNotifId, targetLower, selfLower, timestamp)
             ]);
             followed = true;
+
+            // Send Expo push notification to the target user
+            try {
+                const pushUserRow = await db.prepare("SELECT push_token, display_name FROM users WHERE username = ?")
+                    .bind(targetLower)
+                    .first();
+                if (pushUserRow?.push_token) {
+                    await sendExpoPush(
+                        pushUserRow.push_token,
+                        'A new soul has aligned with yours ✨',
+                        `${user.display_name} is now following you on Raven House.`
+                    );
+                }
+            } catch (e) { /* Non-blocking */ }
         }
 
         // Get updated followers/following count for target user

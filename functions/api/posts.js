@@ -74,10 +74,12 @@ export async function onRequestGet(context) {
 
         let query = `
             SELECT p.*, 
+                   u.avatar_id AS author_avatar_id,
                    (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked,
                    (CASE WHEN b.username IS NOT NULL THEN 1 ELSE 0 END) AS bookmarked,
                    (SELECT COUNT(*) FROM posts WHERE author_username = p.author_username) AS author_post_count
             FROM posts p
+            LEFT JOIN users u ON p.author_username = u.username
             LEFT JOIN likes l ON p.id = l.post_id AND l.username = ?
             LEFT JOIN bookmarks b ON p.id = b.post_id AND b.username = ?
         `;
@@ -126,6 +128,7 @@ export async function onRequestGet(context) {
             body: row.body,
             author: row.author_display_name,
             authorUsername: row.author_username,
+            authorAvatarId: row.author_avatar_id,
             authorPostCount: row.author_post_count || 0,
             category: row.category,
             font: row.font,
