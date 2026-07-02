@@ -1511,6 +1511,11 @@ function updateNavProfileUI() {
         startBreezesPolling();
         // Start DM notifications polling
         startDMPolling();
+        
+        // Trigger browser push subscription flow
+        if (typeof subscribeUserToPush === 'function') {
+            subscribeUserToPush();
+        }
     } else {
         loginBtn.classList.remove('hidden');
         badge.classList.add('hidden');
@@ -3601,3 +3606,81 @@ async function pollDMUpdates() {
         console.error("Error polling DMs:", err);
     }
 }
+
+
+// --- Web Push Notifications Subscription ---
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+        .replace(/\-/g, '+')
+        .replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
+async function subscribeUserToPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !sessionState.user) {
+        return;
+    }
+
+    try {
+        // Register the background service worker
+        const registration = await navigator.serviceWorker.register('/sw.js');
+        console.log('Service Worker registered with scope:', registration.scope);
+
+        // Fetch the VAPID public key from backend
+        const keyRes = await fetch('/api/web-push-subscribe');
+        if (!keyRes.ok) {
+            console.warn('Failed to retrieve VAPID public key.');
+            return;
+        }
+        const { publicKey } = await keyRes.json();
+        if (!publicKey) {
+            console.log('Web Push VAPID key is not configured on the server. Skipping subscription.');
+            return;
+        }
+
+        // Wait for service worker to be ready
+        await navigator.serviceWorker.ready;
+
+        // Check if user is already subscribed
+        let subscription = await registration.pushManager.getSubscription();
+
+        if (!subscription) {
+            // Request permission & subscribe
+            const convertedVapidKey = urlBase64ToUint8Array(publicKey);
+            subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: convertedVapidKey
+            });
+            console.log('Successfully subscribed device to Browser Push notifications.');
+        }
+
+        // Send subscription object to D1 backend to link with username
+        const headers = {
+            'Content-Type': 'application/json',
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+
+        const subscribeRes = await fetch('/api/web-push-subscribe', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ subscription })
+        });
+
+        if (subscribeRes.ok) {
+            console.log('Browser push subscription linked successfully with username:', sessionState.user.username);
+        } else {
+            console.error('Failed to link browser push subscription with backend.');
+        }
+
+    } catch (error) {
+        console.error('Error establishing browser push subscription:', error);
+    }
+}
+window.subscribeUserToPush = subscribeUserToPush;

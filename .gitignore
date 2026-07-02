@@ -14,3 +14,6 @@ Thumbs.db
 www/
 android/
 ios/
+
+# Local secrets and environment vars
+.dev.vars

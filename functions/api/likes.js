@@ -1,3 +1,5 @@
+import { sendWebPushNotification } from './web-push-helper.js';
+
 async function signToken(message, secret) {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -155,6 +157,17 @@ export async function onRequestPost(context) {
                         );
                     }
                 } catch (e) { /* Non-blocking — push failure must not break the like */ }
+
+                // Send Web Push notification
+                try {
+                    await sendWebPushNotification(
+                        db,
+                        env,
+                        post.author_username,
+                        'Someone resonated with your writing ❤️',
+                        `${user.display_name} liked your piece "${post.title || 'Untitled'}" on Raven House.`
+                    );
+                } catch (e) { /* Non-blocking */ }
             }
         }
 

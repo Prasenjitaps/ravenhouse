@@ -123,3 +123,12 @@ CREATE TABLE IF NOT EXISTS direct_messages (
     FOREIGN KEY (recipient_username) REFERENCES users(username) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS web_subscriptions (
+    username TEXT NOT NULL,
+    endpoint TEXT PRIMARY KEY,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+

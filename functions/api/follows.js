@@ -1,3 +1,5 @@
+import { sendWebPushNotification } from './web-push-helper.js';
+
 async function signToken(message, secret) {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -155,6 +157,17 @@ export async function onRequestPost(context) {
                         `${user.display_name} is now following you on Raven House.`
                     );
                 }
+            } catch (e) { /* Non-blocking */ }
+
+            // Send Web Push notification
+            try {
+                await sendWebPushNotification(
+                    db,
+                    env,
+                    targetLower,
+                    'A new soul has aligned with yours ✨',
+                    `${user.display_name} is now following you on Raven House.`
+                );
             } catch (e) { /* Non-blocking */ }
         }
 

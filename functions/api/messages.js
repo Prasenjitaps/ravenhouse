@@ -1,3 +1,5 @@
+import { sendWebPushNotification } from './web-push-helper.js';
+
 async function signToken(message, secret) {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -236,6 +238,23 @@ export async function onRequestPost(context) {
         await db.prepare("INSERT INTO direct_messages (id, sender_username, recipient_username, body, created_at, is_read) VALUES (?, ?, ?, ?, ?, 0)")
             .bind(newId, selfLower, targetLower, messageText.trim(), timestamp)
             .run();
+
+        // Send Web Push notification to recipient
+        try {
+            const senderUser = await db.prepare("SELECT display_name FROM users WHERE username = ?")
+                .bind(selfLower)
+                .first();
+            const senderName = senderUser ? senderUser.display_name : selfLower;
+            
+            await sendWebPushNotification(
+                db,
+                env,
+                targetLower,
+                'New whisper received ✉️',
+                `${senderName} whispered: "${messageText.trim().substring(0, 40)}${messageText.trim().length > 40 ? '...' : ''}"`,
+                { type: 'message', sender: selfLower }
+            );
+        } catch (e) { /* Non-blocking */ }
 
         return new Response(JSON.stringify({
             message: {
