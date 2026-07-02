@@ -2748,8 +2748,31 @@ window.setupDailyReminders = async function(enabled) {
             console.error('LocalNotifications setup failed:', e);
             return false;
         }
+    } else {
+        // Web Push implementation for standard browsers
+        if (enabled) {
+            try {
+                // Request notification permission and subscribe device to Web Push
+                if (typeof window.subscribeUserToPush === 'function') {
+                    await window.subscribeUserToPush();
+                }
+                
+                // If permission was granted, return true
+                if (Notification.permission === 'granted') {
+                    localStorage.setItem('daily_reminders_enabled', 'true');
+                    return true;
+                } else {
+                    return false;
+                }
+            } catch (err) {
+                console.error('Web push subscription failed:', err);
+                return false;
+            }
+        } else {
+            localStorage.setItem('daily_reminders_enabled', 'false');
+            return true;
+        }
     }
-    return false;
 };
 
 window.toggleAppReminders = async function() {
@@ -2762,13 +2785,13 @@ window.toggleAppReminders = async function() {
     const success = await window.setupDailyReminders(targetState);
     
     if (success) {
-        window.triggerHaptic('success');
+        if (typeof window.triggerHaptic === 'function') window.triggerHaptic('success');
         if (targetState) {
             if (btn) btn.innerText = "Disable";
-            if (statusText) statusText.innerText = "Active: Daily reminder at 9:00 PM";
+            if (statusText) statusText.innerText = "Active: Daily writing reminder";
         } else {
             if (btn) btn.innerText = "Enable";
-            if (statusText) statusText.innerText = "Quiet evening notification (9:00 PM)";
+            if (statusText) statusText.innerText = "Quiet evening notifications";
         }
     } else {
         alert("Could not update notification schedule. Check system permissions.");
@@ -2821,6 +2844,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     loadSession();
 
+    // Read persisted setting and configure UI
+    const btn = document.getElementById('btn-toggle-reminders');
+    const statusText = document.getElementById('reminder-status-text');
+    const isEnabled = localStorage.getItem('daily_reminders_enabled') === 'true';
+    if (isEnabled) {
+        if (btn) btn.innerText = "Disable";
+        if (statusText) statusText.innerText = "Active: Daily writing reminder";
+    } else {
+        if (btn) btn.innerText = "Enable";
+        if (statusText) statusText.innerText = "Quiet evening notifications";
+    }
+
     // Initialize Capacitor mobile plugins if available
     if (window.Capacitor) {
         console.log('Running inside Capacitor Native App environment');
@@ -2831,18 +2866,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             appSettingEl.style.display = 'flex';
         }
         
-        // Read persisted setting and configure UI
-        const btn = document.getElementById('btn-toggle-reminders');
-        const statusText = document.getElementById('reminder-status-text');
-        const isEnabled = localStorage.getItem('daily_reminders_enabled') === 'true';
+        // Ensure Capacitor scheduling is active if enabled
         if (isEnabled) {
-            if (btn) btn.innerText = "Disable";
-            if (statusText) statusText.innerText = "Active: Daily reminder at 9:00 PM";
-            // Ensure scheduled in case OS cancelled it
             window.setupDailyReminders(true);
-        } else {
-            if (btn) btn.innerText = "Enable";
-            if (statusText) statusText.innerText = "Quiet evening notification (9:00 PM)";
         }
 
         // Configure Status Bar
