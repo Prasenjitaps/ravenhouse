@@ -3779,12 +3779,12 @@ function getOdysseyProgressPercent(postsCount, tierIndex) {
     return Math.min(Math.max(progress, 0), 100);
 }
 
-window.openSoulOdyssey = function() {
+window.openSoulOdyssey = function(userOverride) {
     const modal = document.getElementById('soul-odyssey-modal');
     if (!modal) return;
 
-    // Use the currently viewed memory room user
-    const user = currentMemoryUser;
+    // Use provided user or fall back to currently viewed memory room user
+    const user = userOverride || currentMemoryUser;
     if (!user) {
         console.warn('Soul Odyssey: No user data available.');
         return;
@@ -3913,6 +3913,37 @@ window.closeSoulOdyssey = function() {
     if (modal) {
         modal.classList.add('hidden');
         document.body.style.overflow = '';
+    }
+};
+
+// Open Soul Odyssey for the logged-in user (from Soul Profile modal)
+window.openSoulOdysseyOwn = async function() {
+    if (!sessionState.user) {
+        alert('You must be logged in to view your Soul Odyssey.');
+        return;
+    }
+
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const response = await fetch(`/api/users?username=${encodeURIComponent(sessionState.user.username)}`, { headers });
+        if (!response.ok) {
+            alert('Could not load your soul data. Please try again.');
+            return;
+        }
+        const data = await response.json();
+        const user = data.user;
+
+        // Close the profile modal first so odyssey opens cleanly on top
+        closeProfileModal();
+
+        // Open odyssey with the fetched user data
+        openSoulOdyssey(user);
+    } catch (err) {
+        console.error('Error fetching own profile for Soul Odyssey:', err);
+        alert('Something went wrong. Please try again.');
     }
 };
 
