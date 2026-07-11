@@ -357,6 +357,14 @@ And the smell of damp pine.</div>
                             <button class="btn-dossier btn-dossier-primary" id="btn-follow-user" onclick="toggleFollowUser()">Follow Residence</button>
                             <button class="btn-dossier" id="btn-message-user" onclick="initiatePrivateChat()">Send Whisper</button>
                         </div>
+
+                        <button class="btn-soul-odyssey" id="btn-view-odyssey" onclick="openSoulOdyssey()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            View Soul Odyssey
+                        </button>
                     </div>
 
                     <!-- Right pane: writings, bookmarks, circles tabs -->
@@ -1024,6 +1032,40 @@ And the smell of damp pine.</div>
         </a>
 
     </nav>
+
+    <!-- ═══ SOUL ODYSSEY MODAL ═══ -->
+    <div class="odyssey-overlay hidden" id="soul-odyssey-modal">
+        <div class="odyssey-chrome">
+            <div class="odyssey-header">
+                <h2 class="odyssey-title">Soul Odyssey</h2>
+                <p class="odyssey-subtitle" id="odyssey-subtitle-el">The path of <span id="odyssey-username-el">a wandering soul</span></p>
+                <button class="odyssey-close" id="odyssey-close-btn" onclick="closeSoulOdyssey()" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- Shard counter -->
+            <div class="odyssey-shard-banner">
+                <span class="odyssey-shard-icon">✦</span>
+                <span id="odyssey-shard-count">0</span>
+                <span class="odyssey-shard-label">Silver Shards</span>
+            </div>
+
+            <!-- Scrollable map track -->
+            <div class="odyssey-scroll-wrapper" id="odyssey-scroll-wrapper">
+                <div class="odyssey-track" id="odyssey-track">
+                    <!-- Nodes are rendered dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="odyssey-legend">
+                <span class="odyssey-legend-item"><span class="legend-dot completed"></span> Attained</span>
+                <span class="odyssey-legend-item"><span class="legend-dot active"></span> Current</span>
+                <span class="odyssey-legend-item"><span class="legend-dot locked"></span> Awaiting</span>
+            </div>
+        </div>
+    </div>
 
     <script src="app.js"></script>
 </body>

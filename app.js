@@ -3710,3 +3710,226 @@ async function subscribeUserToPush() {
     }
 }
 window.subscribeUserToPush = subscribeUserToPush;
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SOUL ODYSSEY — Progression Map
+// ═══════════════════════════════════════════════════════════════════════════
+
+const ODYSSEY_TIERS = [
+    {
+        title: 'Silent Observer',
+        minPosts: 0,
+        maxPosts: 0,
+        req: '0 Writings',
+        icon: `<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><line x1="1" y1="1" x2="23" y2="23" stroke-width="1.5"/><circle cx="12" cy="12" r="3"/></svg>`
+    },
+    {
+        title: 'Whispering Shadow',
+        minPosts: 1,
+        maxPosts: 2,
+        req: '1 – 2 Writings',
+        icon: `<svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>`
+    },
+    {
+        title: 'Scribe of Solitude',
+        minPosts: 3,
+        maxPosts: 5,
+        req: '3 – 5 Writings',
+        icon: `<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`
+    },
+    {
+        title: 'Weaver of Twilight',
+        minPosts: 6,
+        maxPosts: 10,
+        req: '6 – 10 Writings',
+        icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+    },
+    {
+        title: 'Archivist of Sorrows',
+        minPosts: 11,
+        maxPosts: 20,
+        req: '11 – 20 Writings',
+        icon: `<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="13" y2="11"/></svg>`
+    },
+    {
+        title: 'Sovereign Raven',
+        minPosts: 21,
+        maxPosts: Infinity,
+        req: '21+ Writings',
+        icon: `<svg viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M3 20h18"/></svg>`
+    }
+];
+
+function getOdysseyTierIndex(postsCount) {
+    if (postsCount <= 0)  return 0;
+    if (postsCount <= 2)  return 1;
+    if (postsCount <= 5)  return 2;
+    if (postsCount <= 10) return 3;
+    if (postsCount <= 20) return 4;
+    return 5;
+}
+
+function getOdysseyProgressPercent(postsCount, tierIndex) {
+    const tier = ODYSSEY_TIERS[tierIndex];
+    if (tierIndex === ODYSSEY_TIERS.length - 1) return 100; // max tier
+    const nextTier = ODYSSEY_TIERS[tierIndex + 1];
+    const rangeStart = tier.minPosts;
+    const rangeEnd = nextTier.minPosts;
+    const progress = ((postsCount - rangeStart) / (rangeEnd - rangeStart)) * 100;
+    return Math.min(Math.max(progress, 0), 100);
+}
+
+window.openSoulOdyssey = function() {
+    const modal = document.getElementById('soul-odyssey-modal');
+    if (!modal) return;
+
+    // Use the currently viewed memory room user
+    const user = currentMemoryUser;
+    if (!user) {
+        console.warn('Soul Odyssey: No user data available.');
+        return;
+    }
+
+    const postsCount = user.postsCount || 0;
+    const shards = calculateSilverShards(postsCount, user.totalLikes || 0);
+    const currentTier = getOdysseyTierIndex(postsCount);
+    const progressPercent = getOdysseyProgressPercent(postsCount, currentTier);
+
+    // Update header
+    const usernameEl = document.getElementById('odyssey-username-el');
+    if (usernameEl) usernameEl.textContent = user.displayName || user.username;
+
+    const shardsEl = document.getElementById('odyssey-shard-count');
+    if (shardsEl) shardsEl.textContent = shards;
+
+    // Render the track
+    const track = document.getElementById('odyssey-track');
+    if (!track) return;
+    track.innerHTML = '';
+
+    const isMobile = window.innerWidth <= 640;
+
+    ODYSSEY_TIERS.forEach((tier, i) => {
+        // Add connecting segment before each node (except first)
+        if (i > 0) {
+            const seg = document.createElement('div');
+            seg.className = 'odyssey-segment';
+            if (i <= currentTier) {
+                seg.classList.add('completed');
+            } else if (i === currentTier + 1) {
+                seg.classList.add('active');
+            } else {
+                seg.classList.add('upcoming');
+            }
+            seg.innerHTML = '<div class="odyssey-segment-line"></div>';
+            track.appendChild(seg);
+        }
+
+        // Node
+        const node = document.createElement('div');
+        node.className = 'odyssey-node';
+
+        if (i < currentTier) {
+            node.classList.add('completed');
+        } else if (i === currentTier) {
+            node.classList.add('active');
+        } else {
+            node.classList.add('locked');
+        }
+
+        // Build medallion
+        let medallionInner = tier.icon;
+
+        // Add badge for completed nodes
+        if (i < currentTier) {
+            medallionInner += `
+                <span class="odyssey-check">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>`;
+        }
+
+        // Add lock for locked nodes
+        if (i > currentTier) {
+            medallionInner += `
+                <span class="odyssey-lock">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>`;
+        }
+
+        // Add progress ring for active node
+        if (i === currentTier) {
+            const circumference = 2 * Math.PI * 36; // r=36 for 80px SVG
+            const dashOffset = circumference - (circumference * progressPercent / 100);
+            medallionInner += `
+                <svg class="odyssey-progress-ring" viewBox="0 0 80 80">
+                    <circle class="ring-bg" cx="40" cy="40" r="36" stroke-dasharray="${circumference}" stroke-dashoffset="0"/>
+                    <circle class="ring-fill" cx="40" cy="40" r="36" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"/>
+                </svg>`;
+        }
+
+        if (isMobile) {
+            // Mobile: horizontal row layout
+            node.innerHTML = `
+                <div class="odyssey-medallion">${medallionInner}</div>
+                <div class="odyssey-node-info-mobile">
+                    <span class="odyssey-tier-badge">Tier ${i + 1}</span>
+                    <span class="odyssey-node-title">${tier.title}</span>
+                    <span class="odyssey-node-req">${tier.req}</span>
+                </div>`;
+        } else {
+            // Desktop: vertical column layout
+            node.innerHTML = `
+                <span class="odyssey-tier-badge">Tier ${i + 1}</span>
+                <div class="odyssey-medallion">${medallionInner}</div>
+                <span class="odyssey-node-title">${tier.title}</span>
+                <span class="odyssey-node-req">${tier.req}</span>`;
+        }
+
+        track.appendChild(node);
+    });
+
+    // Show modal
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Auto-scroll track to center the active node (desktop horizontal)
+    if (!isMobile) {
+        const wrapper = document.getElementById('odyssey-scroll-wrapper');
+        if (wrapper) {
+            requestAnimationFrame(() => {
+                const activeNode = track.querySelector('.odyssey-node.active');
+                if (activeNode) {
+                    const nodeCenter = activeNode.offsetLeft + activeNode.offsetWidth / 2;
+                    const scrollTarget = nodeCenter - wrapper.clientWidth / 2;
+                    wrapper.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
+                }
+            });
+        }
+    }
+};
+
+window.closeSoulOdyssey = function() {
+    const modal = document.getElementById('soul-odyssey-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+};
+
+// Close on overlay click (outside the chrome)
+document.addEventListener('click', (e) => {
+    const modal = document.getElementById('soul-odyssey-modal');
+    if (modal && !modal.classList.contains('hidden') && e.target === modal) {
+        closeSoulOdyssey();
+    }
+});
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('soul-odyssey-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+            closeSoulOdyssey();
+        }
+    }
+});

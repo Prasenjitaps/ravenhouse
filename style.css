@@ -1798,6 +1798,415 @@ body:not(.light-mode) .icon-sun  { display: block !important; }
 /* ─ prevent horizontal overflow globally ─ */
 html, body { max-width: 100%; overflow-x: hidden; }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   SOUL ODYSSEY — Progression Map
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Button in memory room sidebar */
+.btn-soul-odyssey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  margin-top: .75rem;
+  padding: .6rem 1rem;
+  background: transparent;
+  border: 1px dashed var(--peach-border);
+  border-radius: var(--radius-pill);
+  color: var(--peach);
+  font-family: 'Cormorant Garamond', 'Georgia', serif;
+  font-size: .85rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: all var(--t-med);
+}
+.btn-soul-odyssey:hover {
+  background: var(--peach-pale);
+  border-color: var(--peach);
+  color: var(--peach-hover);
+}
+
+/* Overlay */
+.odyssey-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 6, 2, .92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: odysseyFadeIn .4s var(--ease-out) both;
+}
+.odyssey-overlay.hidden {
+  display: none !important;
+}
+
+@keyframes odysseyFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Chrome — the card container */
+.odyssey-chrome {
+  width: 94vw;
+  max-width: 1100px;
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--ink-rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: odysseySlideUp .5s var(--ease-out) both;
+}
+@keyframes odysseySlideUp {
+  from { opacity: 0; transform: translateY(30px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Header */
+.odyssey-header {
+  padding: 1.5rem 2rem 1rem;
+  text-align: center;
+  position: relative;
+}
+.odyssey-title {
+  font-family: 'Cormorant Garamond', 'Georgia', serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: .06em;
+  margin-bottom: .25rem;
+}
+.odyssey-subtitle {
+  font-family: 'EB Garamond', 'Georgia', serif;
+  font-size: .95rem;
+  color: var(--ink-faded);
+  font-style: italic;
+}
+.odyssey-subtitle span {
+  color: var(--peach);
+}
+.odyssey-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  background: none;
+  border: none;
+  color: var(--ink-faded);
+  cursor: pointer;
+  padding: .35rem;
+  border-radius: 50%;
+  transition: all var(--t-fast);
+}
+.odyssey-close:hover {
+  color: var(--ink);
+  background: var(--peach-pale);
+}
+
+/* Shard Banner */
+.odyssey-shard-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .5rem 1rem;
+  margin: 0 2rem .75rem;
+  background: var(--peach-pale);
+  border: 1px solid var(--peach-border);
+  border-radius: var(--radius-pill);
+  font-family: 'Inter', sans-serif;
+  font-size: .82rem;
+  color: var(--peach);
+}
+.odyssey-shard-icon {
+  font-size: 1.1rem;
+  color: var(--peach-hover);
+}
+.odyssey-shard-banner #odyssey-shard-count {
+  font-weight: 600;
+  font-size: .95rem;
+  color: var(--ink);
+}
+.odyssey-shard-label {
+  color: var(--ink-faded);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: .7rem;
+}
+
+/* Scrollable track wrapper */
+.odyssey-scroll-wrapper {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1.5rem 2rem 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--peach-border) transparent;
+}
+.odyssey-scroll-wrapper::-webkit-scrollbar { height: 4px; }
+.odyssey-scroll-wrapper::-webkit-scrollbar-track { background: transparent; }
+.odyssey-scroll-wrapper::-webkit-scrollbar-thumb { background: var(--peach-border); border-radius: 2px; }
+
+/* The track itself — horizontal node layout */
+.odyssey-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: max-content;
+  padding: 1rem 0;
+  position: relative;
+}
+
+/* Individual node */
+.odyssey-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Connecting segment between nodes */
+.odyssey-segment {
+  flex-shrink: 0;
+  width: 60px;
+  height: 3px;
+  position: relative;
+  align-self: center;
+  margin-top: -38px; /* align with center of medallion */
+}
+.odyssey-segment-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+}
+.odyssey-segment.completed .odyssey-segment-line {
+  background: linear-gradient(90deg, var(--peach), var(--peach-hover));
+  box-shadow: 0 0 8px rgba(224, 120, 72, .4);
+}
+.odyssey-segment.upcoming .odyssey-segment-line {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink-rule) 0px,
+    var(--ink-rule) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+.odyssey-segment.active .odyssey-segment-line {
+  background: linear-gradient(90deg, var(--peach), var(--ink-rule));
+  box-shadow: 0 0 6px rgba(224, 120, 72, .25);
+}
+
+/* Medallion circle */
+.odyssey-medallion {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all var(--t-med);
+  margin-bottom: .75rem;
+}
+
+/* States */
+.odyssey-node.completed .odyssey-medallion {
+  background: linear-gradient(135deg, #2A1A0A, #3A2510);
+  border: 2px solid var(--peach);
+  box-shadow: 0 0 16px rgba(224, 120, 72, .25), inset 0 0 12px rgba(224, 120, 72, .1);
+}
+.odyssey-node.active .odyssey-medallion {
+  background: linear-gradient(135deg, #3A2010, #4A2A14);
+  border: 2px solid var(--peach-hover);
+  box-shadow:
+    0 0 20px rgba(224, 120, 72, .45),
+    0 0 40px rgba(224, 120, 72, .15),
+    inset 0 0 16px rgba(224, 120, 72, .2);
+  animation: odysseyPulse 2.5s ease-in-out infinite;
+}
+.odyssey-node.locked .odyssey-medallion {
+  background: linear-gradient(135deg, #1A1208, #1E1508);
+  border: 2px solid var(--ink-rule);
+  opacity: .55;
+}
+
+@keyframes odysseyPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(224, 120, 72, .45), 0 0 40px rgba(224, 120, 72, .15); }
+  50%      { box-shadow: 0 0 30px rgba(224, 120, 72, .65), 0 0 60px rgba(224, 120, 72, .25); }
+}
+
+/* Medallion icon */
+.odyssey-medallion svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.odyssey-node.completed .odyssey-medallion svg { stroke: var(--peach); }
+.odyssey-node.active .odyssey-medallion svg    { stroke: var(--peach-hover); }
+.odyssey-node.locked .odyssey-medallion svg    { stroke: var(--ink-faded); }
+
+/* Completion checkmark badge */
+.odyssey-check {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--peach);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+.odyssey-check svg {
+  width: 12px;
+  height: 12px;
+  stroke: var(--bg-base);
+  stroke-width: 2.5;
+  fill: none;
+}
+
+/* Node title label */
+.odyssey-node-title {
+  font-family: 'Cormorant Garamond', 'Georgia', serif;
+  font-size: .85rem;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.25;
+  max-width: 120px;
+  margin-bottom: .25rem;
+}
+.odyssey-node.locked .odyssey-node-title {
+  color: var(--ink-faded);
+  opacity: .6;
+}
+
+/* Requirement label */
+.odyssey-node-req {
+  font-family: 'Inter', sans-serif;
+  font-size: .65rem;
+  color: var(--ink-faded);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  text-align: center;
+}
+.odyssey-node.active .odyssey-node-req {
+  color: var(--peach-muted);
+}
+
+/* Progress ring around active node */
+.odyssey-progress-ring {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 80px;
+  height: 80px;
+}
+.odyssey-progress-ring circle {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.odyssey-progress-ring .ring-bg {
+  stroke: var(--ink-rule);
+}
+.odyssey-progress-ring .ring-fill {
+  stroke: var(--peach);
+  transition: stroke-dashoffset .8s var(--ease-out);
+}
+
+/* Lock icon for locked nodes */
+.odyssey-lock {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 1px solid var(--ink-rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.odyssey-lock svg {
+  width: 10px;
+  height: 10px;
+  stroke: var(--ink-faded);
+  stroke-width: 2;
+  fill: none;
+}
+
+/* Tier number badge */
+.odyssey-tier-badge {
+  font-family: 'Inter', sans-serif;
+  font-size: .6rem;
+  font-weight: 600;
+  color: var(--ink-faded);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: .35rem;
+}
+.odyssey-node.active .odyssey-tier-badge { color: var(--peach); }
+.odyssey-node.completed .odyssey-tier-badge { color: var(--peach-muted); }
+
+/* Legend */
+.odyssey-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: .75rem 2rem 1.25rem;
+  border-top: 1px solid var(--ink-rule);
+}
+.odyssey-legend-item {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-family: 'Inter', sans-serif;
+  font-size: .7rem;
+  color: var(--ink-faded);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.legend-dot.completed {
+  background: var(--peach);
+  box-shadow: 0 0 6px rgba(224, 120, 72, .5);
+}
+.legend-dot.active {
+  background: var(--peach-hover);
+  box-shadow: 0 0 8px rgba(240, 146, 106, .6);
+  animation: odysseyPulse 2.5s ease-in-out infinite;
+}
+.legend-dot.locked {
+  background: var(--ink-rule);
+  border: 1px solid var(--ink-faded);
+}
+
 /* ─ Large desktop (1200px+): comfortable padding ─ */
 @media (min-width: 1200px) {
   .nav-container { padding: 0 2rem; }
@@ -1899,6 +2308,71 @@ html, body { max-width: 100%; overflow-x: hidden; }
   /* Section header */
   .section-header h2 { font-size: 1.9rem; }
   .section-header p  { font-size: 1rem; }
+
+  /* Soul Odyssey — mobile vertical layout */
+  .odyssey-chrome {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  .odyssey-header { padding: 1.25rem 1.25rem .75rem; }
+  .odyssey-title { font-size: 1.4rem; }
+  .odyssey-shard-banner { margin: 0 1rem .5rem; }
+  .odyssey-scroll-wrapper {
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1rem 1.25rem 1.5rem;
+  }
+  .odyssey-track {
+    flex-direction: column;
+    align-items: center;
+    min-width: unset;
+    width: 100%;
+  }
+  .odyssey-node {
+    width: 100%;
+    flex-direction: row;
+    gap: 1rem;
+    padding: .5rem 0;
+  }
+  .odyssey-medallion {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  .odyssey-medallion svg { width: 22px; height: 22px; }
+  .odyssey-progress-ring {
+    width: 64px;
+    height: 64px;
+  }
+  .odyssey-node-info-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    text-align: left;
+  }
+  .odyssey-node-title { text-align: left; max-width: none; }
+  .odyssey-node-req { text-align: left; }
+  .odyssey-segment {
+    width: 3px;
+    height: 30px;
+    margin-top: 0;
+    margin-left: 27px; /* center under medallion */
+  }
+  .odyssey-segment-line { border-radius: 2px; }
+  .odyssey-segment.upcoming .odyssey-segment-line {
+    background: repeating-linear-gradient(
+      180deg,
+      var(--ink-rule) 0px,
+      var(--ink-rule) 4px,
+      transparent 4px,
+      transparent 8px
+    );
+  }
+  .odyssey-legend { gap: .75rem; padding: .6rem 1rem 1rem; }
+  .odyssey-legend-item { font-size: .6rem; }
 }
 
 /* ─ Very small mobile (max 380px) ─ */
