@@ -1,3 +1,35 @@
+async function hashPassword(password, username) {
+    const encoder = new TextEncoder();
+    const salt = encoder.encode(username.toLowerCase() + "raven_house_pepper_2026");
+    const passwordKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveBits', 'deriveKey']
+    );
+    const derivedBits = await crypto.subtle.deriveBits(
+        {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: 50000,
+            hash: 'SHA-256'
+        },
+        passwordKey,
+        256
+    );
+    return Array.from(new Uint8Array(derivedBits))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+async function generateSessionToken(username, secret) {
+    const expiration = Date.now() + (30 * 24 * 60 * 60 * 1000); // 30-day session
+    const payload = `${username.toLowerCase()}.${expiration}`;
+    const signature = await signToken(payload, secret);
+    return `${payload}.${signature}`;
+}
+
 async function signToken(message, secret) {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -172,7 +204,7 @@ export async function onRequestGet(context) {
     }
 }
 
-// POST /api/users - Update user display_name
+// POST /api/users - Update user details (display_name and/or username)
 export async function onRequestPost(context) {
     const { env, request } = context;
     const db = env.DB;
@@ -194,9 +226,10 @@ export async function onRequestPost(context) {
         }
 
         const body = await request.json();
-        const { displayName } = body;
+        const { displayName, newUsername, confirmPassword } = body;
 
-        const username = currentUser.username.trim().toLowerCase();
+        const oldUsername = currentUser.username.trim().toLowerCase();
+        const token = request.headers.get('X-Auth-Password-Hash');
 
         if (displayName === undefined) {
             return new Response(JSON.stringify({ error: "No fields to update." }), {
@@ -213,22 +246,108 @@ export async function onRequestPost(context) {
             });
         }
 
-        // Update users table
-        await db.prepare("UPDATE users SET display_name = ? WHERE username = ?")
-            .bind(cleanName, username)
-            .run();
+        const cleanNewUsername = newUsername ? newUsername.trim().toLowerCase() : null;
+        const isChangingUsername = cleanNewUsername && cleanNewUsername !== oldUsername;
 
-        // Sync display name in posts and comments
-        await db.prepare("UPDATE posts SET author_display_name = ? WHERE author_username = ?")
-            .bind(cleanName, username)
-            .run();
-        await db.prepare("UPDATE comments SET author_display_name = ? WHERE author_username = ?")
-            .bind(cleanName, username)
-            .run();
+        let newSessionToken = token;
+        let finalUsername = oldUsername;
+
+        if (isChangingUsername) {
+            if (!confirmPassword) {
+                return new Response(JSON.stringify({ error: "Confirm keyphrase is required to change username." }), {
+                    status: 400,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            // Fetch current database record to verify keyphrase
+            const dbUser = await db.prepare("SELECT password_hash FROM users WHERE username = ?")
+                .bind(oldUsername)
+                .first();
+
+            if (!dbUser) {
+                return new Response(JSON.stringify({ error: "User record not found." }), {
+                    status: 404,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            const hashedConfirm = await hashPassword(confirmPassword, oldUsername);
+            if (dbUser.password_hash !== hashedConfirm) {
+                return new Response(JSON.stringify({ error: "Incorrect keyphrase. Profile not updated." }), {
+                    status: 401,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            // Validate new username
+            if (cleanNewUsername.length < 3 || cleanNewUsername.length > 15) {
+                return new Response(JSON.stringify({ error: "Username must be between 3 and 15 characters." }), {
+                    status: 400,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            if (!/^[a-z0-9_]+$/.test(cleanNewUsername)) {
+                return new Response(JSON.stringify({ error: "Username can only contain lowercase letters, numbers, and underscores." }), {
+                    status: 400,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            // Check if username is already taken
+            const existingUser = await db.prepare("SELECT 1 FROM users WHERE username = ?")
+                .bind(cleanNewUsername)
+                .first();
+
+            if (existingUser) {
+                return new Response(JSON.stringify({ error: "Username is already taken by another soul." }), {
+                    status: 400,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            // Re-hash the password with the new username salt
+            const newPasswordHash = await hashPassword(confirmPassword, cleanNewUsername);
+
+            // Generate a new session token
+            const secret = env.SESSION_SECRET || "the_quiet_raven_secret_key_2026";
+            newSessionToken = await generateSessionToken(cleanNewUsername, secret);
+            finalUsername = cleanNewUsername;
+
+            // Batch update all reference tables
+            await db.batch([
+                db.prepare("UPDATE users SET username = ?, password_hash = ?, display_name = ? WHERE username = ?").bind(cleanNewUsername, newPasswordHash, cleanName, oldUsername),
+                db.prepare("UPDATE posts SET author_username = ?, author_display_name = ? WHERE author_username = ?").bind(cleanNewUsername, cleanName, oldUsername),
+                db.prepare("UPDATE comments SET author_username = ?, author_display_name = ? WHERE author_username = ?").bind(cleanNewUsername, cleanName, oldUsername),
+                db.prepare("UPDATE likes SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE follows SET follower_username = ? WHERE follower_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE follows SET following_username = ? WHERE following_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE notifications SET recipient_username = ? WHERE recipient_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE notifications SET sender_username = ? WHERE sender_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE bookmarks SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE reading_circles SET creator_username = ? WHERE creator_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE circle_members SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE direct_messages SET sender_username = ? WHERE sender_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE direct_messages SET recipient_username = ? WHERE recipient_username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("UPDATE web_subscriptions SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername)
+            ]);
+        } else {
+            // Normal update without changing username
+            await db.prepare("UPDATE users SET display_name = ? WHERE username = ?")
+                .bind(cleanName, oldUsername)
+                .run();
+            await db.prepare("UPDATE posts SET author_display_name = ? WHERE author_username = ?")
+                .bind(cleanName, oldUsername)
+                .run();
+            await db.prepare("UPDATE comments SET author_display_name = ? WHERE author_username = ?")
+                .bind(cleanName, oldUsername)
+                .run();
+        }
 
         // Get updated user record
         const updatedUser = await db.prepare("SELECT username, display_name, avatar_id FROM users WHERE username = ?")
-            .bind(username)
+            .bind(finalUsername)
             .first();
 
         return new Response(JSON.stringify({
@@ -236,7 +355,8 @@ export async function onRequestPost(context) {
             user: {
                 username: updatedUser.username,
                 displayName: updatedUser.display_name,
-                avatarId: updatedUser.avatar_id
+                avatarId: updatedUser.avatar_id,
+                passwordHash: newSessionToken
             }
         }), {
             status: 200,

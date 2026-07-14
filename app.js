@@ -1746,6 +1746,20 @@ window.openProfileModal = async function() {
         displayNameInput.value = sessionState.user.displayName;
     }
 
+    // Populate username input and reset password confirmation
+    const usernameInput = document.getElementById('profile-username-input');
+    if (usernameInput) {
+        usernameInput.value = sessionState.user.username;
+    }
+    const confirmPasswordInput = document.getElementById('profile-confirm-password-input');
+    if (confirmPasswordInput) {
+        confirmPasswordInput.value = "";
+    }
+    const confirmPasswordContainer = document.getElementById('profile-confirm-password-container');
+    if (confirmPasswordContainer) {
+        confirmPasswordContainer.style.display = 'none';
+    }
+
     // Reset pending avatar state
     window.pendingAvatarDataUrl = null;
     
@@ -1839,12 +1853,28 @@ window.saveProfileChanges = async function() {
     if (!sessionState.user) return;
 
     const displayNameInput = document.getElementById('profile-display-name-input');
+    const usernameInput = document.getElementById('profile-username-input');
+    const confirmPasswordInput = document.getElementById('profile-confirm-password-input');
     const saveBtn = document.getElementById('btn-save-profile');
-    if (!displayNameInput || !saveBtn) return;
+    if (!displayNameInput || !usernameInput || !confirmPasswordInput || !saveBtn) return;
 
     const newDisplayName = displayNameInput.value.trim();
     if (!newDisplayName) {
         alert("Pen name cannot be empty.");
+        return;
+    }
+
+    const newUsername = usernameInput.value.trim().toLowerCase();
+    if (!newUsername) {
+        alert("Username cannot be empty.");
+        return;
+    }
+
+    const confirmPassword = confirmPasswordInput.value;
+    const isChangingUsername = newUsername !== sessionState.user.username;
+
+    if (isChangingUsername && !confirmPassword) {
+        alert("Confirm keyphrase is required to change username.");
         return;
     }
 
@@ -1873,39 +1903,64 @@ window.saveProfileChanges = async function() {
             }
         }
 
-        // 2. Save pen name changes if any
-        if (newDisplayName !== sessionState.user.displayName) {
-            const response = await fetch('/api/users', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Auth-Username': sessionState.user.username,
-                    'X-Auth-Password-Hash': sessionState.user.passwordHash
-                },
-                body: JSON.stringify({ displayName: newDisplayName })
-            });
-
-            if (!response.ok) {
-                throw new Error(await parseErrorResponse(response, "Failed to save display name."));
-            }
+        // 2. Save pen name and/or username changes
+        const requestBody = { displayName: newDisplayName };
+        if (isChangingUsername) {
+            requestBody.newUsername = newUsername;
+            requestBody.confirmPassword = confirmPassword;
         }
 
+        const response = await fetch('/api/users', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+            throw new Error(await parseErrorResponse(response, "Failed to save profile details."));
+        }
+
+        const resultData = await response.json();
+
         // 3. Update local session state
-        sessionState.user.displayName = newDisplayName;
+        const oldProfileHash = `#profile/${encodeURIComponent(sessionState.user.username)}`;
+        
+        sessionState.user.displayName = resultData.user.displayName;
         sessionState.user.avatarId = updatedAvatarId;
+        
+        if (isChangingUsername) {
+            sessionState.user.username = resultData.user.username;
+            sessionState.user.passwordHash = resultData.user.passwordHash;
+            
+            // Redirect the URL hash if they were viewing their own profile page
+            if (location.hash === oldProfileHash) {
+                location.hash = `#profile/${encodeURIComponent(sessionState.user.username)}`;
+            }
+        }
+        
         saveSession();
 
         // 4. Update UI elements
         updateNavProfileUI();
-        document.getElementById('profile-display-name-el').innerHTML = `${escapeHTML(newDisplayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
+        document.getElementById('profile-display-name-el').innerHTML = `${escapeHTML(resultData.user.displayName)}${getVerifiedBadgeHtml(resultData.user.username)}`;
+        document.getElementById('profile-username-el').innerText = resultData.user.username;
         
-        // Reset pending avatar uploads
+        // Reset pending avatar and confirmation state
         window.pendingAvatarDataUrl = null;
+        confirmPasswordInput.value = "";
+        const confirmPasswordContainer = document.getElementById('profile-confirm-password-container');
+        if (confirmPasswordContainer) {
+            confirmPasswordContainer.style.display = 'none';
+        }
 
         alert("Your Presence has been saved to the wind.");
         closeProfileModal();
         
-        // Refresh posts to show updated author display name / profile picture
+        // Refresh posts to show updated author details
         fetchPosts();
 
     } catch (err) {
@@ -2923,6 +2978,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         badge.style.cursor = 'pointer';
         badge.title = "View Profile Room";
         badge.addEventListener('click', openProfileModal);
+    }
+
+    // Username edit input listener to dynamically show confirm keyphrase field
+    const usernameInputEl = document.getElementById('profile-username-input');
+    const confirmPasswordContainerEl = document.getElementById('profile-confirm-password-container');
+    if (usernameInputEl && confirmPasswordContainerEl) {
+        usernameInputEl.addEventListener('input', () => {
+            if (!sessionState.user) return;
+            const currentVal = usernameInputEl.value.trim().toLowerCase();
+            if (currentVal !== sessionState.user.username) {
+                confirmPasswordContainerEl.style.display = '';
+            } else {
+                confirmPasswordContainerEl.style.display = 'none';
+            }
+        });
     }
 
     // Wanderers Registry Search Input keydown hook

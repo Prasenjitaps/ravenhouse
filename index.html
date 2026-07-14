@@ -937,6 +937,18 @@ And the smell of damp pine.</div>
                         <input type="text" id="profile-display-name-input" class="input-flat" placeholder="Your Pen Name">
                     </div>
 
+                    <!-- Change Username -->
+                    <div class="input-group" style="margin-bottom: 1.25rem;">
+                        <label for="profile-username-input" class="setting-label">Change Username</label>
+                        <input type="text" id="profile-username-input" class="input-flat" placeholder="new_username" style="text-transform: lowercase;">
+                    </div>
+
+                    <!-- Confirm Keyphrase (required if changing username) -->
+                    <div id="profile-confirm-password-container" class="input-group" style="margin-bottom: 1.25rem; display: none;">
+                        <label for="profile-confirm-password-input" class="setting-label">Confirm Keyphrase (Required to change username)</label>
+                        <input type="password" id="profile-confirm-password-input" class="input-flat" placeholder="Enter your keyphrase">
+                    </div>
+
                     <button class="btn-publish" id="btn-save-profile" style="width: 100%; margin-bottom: 1.5rem;" onclick="saveProfileChanges()">Save Presence</button>
 
                     <!-- Notifications -->
