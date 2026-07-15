@@ -1387,12 +1387,29 @@ body:not(.light-mode) #well {
 /* ═══════════════════════════════════════════════════════════════════════════
    MESSAGES (Whispers)
    ═══════════════════════════════════════════════════════════════════════════ */
-#messages { padding: 0; }
+#messages-view {
+  height: 100vh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding-top: 90px;
+  padding-bottom: 0;
+}
+
+#messages-view section#messages,
+#messages-view .container {
+  height: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
 
 .chat-layout {
   display: grid; grid-template-columns: 260px 1fr;
-  height: calc(100vh - 62px); gap: 0; padding: 0 !important;
+  height: 100% !important; gap: 0; padding: 0 !important;
   border-radius: 0 !important;
+  border: none !important;
 }
 .chat-inbox {
   border-right: 1px solid var(--ink-rule); overflow-y: auto;
@@ -2407,6 +2424,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 
   /* Optimized Mobile Chatbox */
+  #messages-view {
+    padding-top: 52px;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
   #messages-view .container {
     padding: 0 !important;
     max-width: 100% !important;
@@ -2417,7 +2438,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   }
   .chat-layout {
     display: block !important;
-    height: calc(100vh - 52px - 58px) !important; /* viewport minus top header (52px on mobile) and bottom nav (58px) */
+    height: 100% !important;
     overflow: hidden;
     position: relative;
     border: none !important;
