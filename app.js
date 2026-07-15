@@ -3471,11 +3471,12 @@ function renderInboxList(inbox) {
         item.onclick = () => window.openChat(conv.username);
 
         const initials = (conv.displayName || conv.username).substring(0, 2).toUpperCase();
+        const avatarHtml = (typeof getAvatarHtml === 'function') ? getAvatarHtml(conv.avatarId) : `<div class="inbox-avatar-fallback">${initials}</div>`;
         const timeStr = timeAgo(conv.sentAt);
         const unreadBadge = conv.unreadCount > 0 ? `<span class="inbox-unread-count">${conv.unreadCount}</span>` : '';
 
         item.innerHTML = `
-            <div class="inbox-avatar">${initials}</div>
+            <div class="inbox-avatar">${avatarHtml}</div>
             <div class="inbox-info">
                 <div class="inbox-name-row">
                     <span class="inbox-name">${escapeHTML(conv.displayName)}</span>
@@ -3575,11 +3576,11 @@ async function fetchChatMessages() {
         if (response.ok) {
             const data = await response.json();
             
-            // Set header info
             if (data.partner) {
                 document.getElementById('chat-partner-name-el').innerText = data.partner.displayName;
                 document.getElementById('chat-partner-username-el').innerText = `@${data.partner.username}`;
-                document.getElementById('chat-partner-avatar-el').innerText = data.partner.displayName.substring(0, 2).toUpperCase();
+                const partnerAvatarHtml = (typeof getAvatarHtml === 'function') ? getAvatarHtml(data.partner.avatarId) : data.partner.displayName.substring(0, 2).toUpperCase();
+                document.getElementById('chat-partner-avatar-el').innerHTML = partnerAvatarHtml;
             }
 
             renderChatMessages(data.messages);

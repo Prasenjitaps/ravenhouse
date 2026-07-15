@@ -519,79 +519,91 @@ And the smell of damp pine.</div>
                     <div class="glass writer-paper theme-raven font-serif" id="live-editor-box">
                         <div class="writer-header">
                             <h2>The Writing Desk</h2>
-                            <p>Select your canvas style, choose a script, and leave your thoughts in the inkwell.</p>
+                            <p>Pour your thoughts into the parchment, then adjust its appearance and atmosphere if you wish.</p>
                         </div>
 
-                        <!-- Formatting selectors -->
-                        <div class="editor-settings-row">
-                            <div class="editor-setting-col">
-                                <span class="setting-label">Style Category</span>
-                                <div class="option-select-grid" id="category-selector">
-                                    <button class="btn-option active" data-category="poetry">Poetry</button>
-                                    <button class="btn-option" data-category="journal">Journal</button>
-                                    <button class="btn-option" data-category="creation">Creation</button>
-                                </div>
-                            </div>
-
-                            <div class="editor-setting-col">
-                                <span class="setting-label">Typography</span>
-                                <div class="option-select-grid" id="font-selector">
-                                    <button class="btn-option active" data-font="font-serif">Serif</button>
-                                    <button class="btn-option" data-font="font-typewriter">Typewriter</button>
-                                    <button class="btn-option" data-font="font-sans">Clean</button>
-                                </div>
-                            </div>
-
-                            <div class="editor-setting-col">
-                                <span class="setting-label">Card Theme</span>
-                                <div class="option-select-grid" id="theme-selector">
-                                    <button class="btn-option active" data-theme="theme-raven">Raven</button>
-                                    <button class="btn-option" data-theme="theme-mist">Mist</button>
-                                    <button class="btn-option" data-theme="theme-twilight">Twilight</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="editor-settings-row" style="margin-bottom: 3rem;">
-                            <div class="editor-setting-col">
-                                <span class="setting-label">Visibility</span>
-                                <div class="option-select-grid" id="visibility-selector">
-                                    <button class="btn-option active" data-private="0">Public</button>
-                                    <button class="btn-option" data-private="1">Private</button>
-                                </div>
-                            </div>
-
-                            <div class="editor-setting-col">
-                                <span class="setting-label">Atmospheric Mood</span>
-                                <div class="option-select-grid" id="mood-selector" style="grid-template-columns: repeat(3, 1fr);">
-                                    <button class="btn-option active" data-mood="none">None</button>
-                                    <button class="btn-option" data-mood="fog">Fog</button>
-                                    <button class="btn-option" data-mood="drizzle">Rain</button>
-                                    <button class="btn-option" data-mood="dusk">Dusk</button>
-                                    <button class="btn-option" data-mood="wind">Wind</button>
-                                    <button class="btn-option" data-mood="night">Night</button>
-                                </div>
-                            </div>
-
-                            <div class="editor-setting-col">
-                                <span class="setting-label">Backdrop Effect</span>
-                                <div class="option-select-grid" id="backdrop-selector" style="grid-template-columns: repeat(2, 1fr);">
-                                    <button class="btn-option active" data-backdrop="none">None</button>
-                                    <button class="btn-option" data-backdrop="raindrops">Raindrops</button>
-                                    <button class="btn-option" data-backdrop="fog">Mist</button>
-                                    <button class="btn-option" data-backdrop="stars">Starlight</button>
-                                    <button class="btn-option" data-backdrop="leaves" style="grid-column: span 2;">Leaves</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="input-group">
+                        <!-- Writing inputs first for clean writing experience -->
+                        <div class="input-group" style="margin-bottom: 1.2rem;">
                             <span class="setting-label">Pen Name</span>
                             <input type="text" id="editor-author-input" class="input-flat" placeholder="Anonymous Soul">
                         </div>
 
                         <input type="text" id="editor-title-input" class="input-flat-title" placeholder="Give it a title...">
                         <textarea id="editor-body-input" class="textarea-flat-body" placeholder="Write your words here... Let them take shape slowly."></textarea>
+
+                        <!-- Collapsible canvas & atmospheric options -->
+                        <details class="editor-settings-accordion">
+                            <summary class="editor-settings-summary">
+                                <span>❦ Customize Canvas & Atmosphere</span>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="accordion-arrow">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </summary>
+                            <div class="editor-settings-wrapper">
+                                <!-- Formatting selectors -->
+                                <div class="editor-settings-row">
+                                    <div class="editor-setting-col">
+                                        <span class="setting-label">Style Category</span>
+                                        <div class="option-select-grid" id="category-selector">
+                                            <button class="btn-option active" data-category="poetry">Poetry</button>
+                                            <button class="btn-option" data-category="journal">Journal</button>
+                                            <button class="btn-option" data-category="creation">Creation</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="editor-setting-col">
+                                        <span class="setting-label">Typography</span>
+                                        <div class="option-select-grid" id="font-selector">
+                                            <button class="btn-option active" data-font="font-serif">Serif</button>
+                                            <button class="btn-option" data-font="font-typewriter">Typewriter</button>
+                                            <button class="btn-option" data-font="font-sans">Clean</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="editor-setting-col">
+                                        <span class="setting-label">Card Theme</span>
+                                        <div class="option-select-grid" id="theme-selector">
+                                            <button class="btn-option active" data-theme="theme-raven">Raven</button>
+                                            <button class="btn-option" data-theme="theme-mist">Mist</button>
+                                            <button class="btn-option" data-theme="theme-twilight">Twilight</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="editor-settings-row" style="margin-bottom: 0;">
+                                    <div class="editor-setting-col">
+                                        <span class="setting-label">Visibility</span>
+                                        <div class="option-select-grid" id="visibility-selector">
+                                            <button class="btn-option active" data-private="0">Public</button>
+                                            <button class="btn-option" data-private="1">Private</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="editor-setting-col">
+                                        <span class="setting-label">Atmospheric Mood</span>
+                                        <div class="option-select-grid" id="mood-selector" style="grid-template-columns: repeat(3, 1fr);">
+                                            <button class="btn-option active" data-mood="none">None</button>
+                                            <button class="btn-option" data-mood="fog">Fog</button>
+                                            <button class="btn-option" data-mood="drizzle">Rain</button>
+                                            <button class="btn-option" data-mood="dusk">Dusk</button>
+                                            <button class="btn-option" data-mood="wind">Wind</button>
+                                            <button class="btn-option" data-mood="night">Night</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="editor-setting-col">
+                                        <span class="setting-label">Backdrop Effect</span>
+                                        <div class="option-select-grid" id="backdrop-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                            <button class="btn-option active" data-backdrop="none">None</button>
+                                            <button class="btn-option" data-backdrop="raindrops">Raindrops</button>
+                                            <button class="btn-option" data-backdrop="fog">Mist</button>
+                                            <button class="btn-option" data-backdrop="stars">Starlight</button>
+                                            <button class="btn-option" data-backdrop="leaves" style="grid-column: span 2;">Leaves</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
 
                         <div class="writer-footer">
                             <span class="setting-label" style="text-transform: none;">Let it fly to the wind...</span>
@@ -695,7 +707,7 @@ And the smell of damp pine.</div>
                             <p>Select a soul to exchange whispers.</p>
                         </div>
 
-                        <div class="hidden" id="chat-active-pane-el" style="display: flex; flex-direction: column; height: 100%;">
+                        <div class="hidden" id="chat-active-pane-el" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
                             <div class="chat-active-header">
                                 <button class="btn-chat-back" onclick="closeActiveChat()" aria-label="Back to whispers">
                                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

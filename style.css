@@ -1207,6 +1207,62 @@ body:not(.light-mode) .theme-twilight { background: color-mix(in srgb, var(--bg-
 .writer-header h2 { font-size: 2.2rem; margin-bottom: .4rem; }
 .writer-header p { font-family: 'EB Garamond', serif; font-style: italic; color: var(--ink-mid); }
 
+/* Collapsible Editor Settings Accordion */
+.editor-settings-accordion {
+  margin-bottom: 2rem;
+  border: 1px solid var(--ink-rule);
+  border-radius: var(--radius-md);
+  background: rgba(230, 185, 170, 0.03);
+  overflow: hidden;
+  transition: border-color var(--t-fast);
+}
+
+.editor-settings-accordion:hover {
+  border-color: var(--peach-border);
+}
+
+.editor-settings-accordion[open] {
+  border-color: var(--peach);
+}
+
+.editor-settings-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  user-select: none;
+  list-style: none; /* Hide default browser arrow */
+}
+
+.editor-settings-summary::-webkit-details-marker {
+  display: none; /* Hide Safari default arrow */
+}
+
+.accordion-arrow {
+  color: var(--ink-faded);
+  transition: transform var(--t-normal) ease;
+}
+
+.editor-settings-accordion[open] .accordion-arrow {
+  transform: rotate(180deg);
+  color: var(--peach);
+}
+
+.editor-settings-wrapper {
+  padding: 1.25rem;
+  border-top: 1px solid var(--ink-rule);
+  background: rgba(0, 0, 0, 0.01);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 /* Setting rows */
 .editor-settings-row {
   display: grid; grid-template-columns: repeat(3, 1fr);
@@ -1419,32 +1475,141 @@ body:not(.light-mode) #well {
   font-family: 'Cormorant Garamond', serif; font-size: 1.3rem;
   border-bottom: 1px solid var(--ink-rule); padding-bottom: .8rem; margin-bottom: 1.2rem;
 }
-.chat-inbox-list { display: flex; flex-direction: column; gap: .5rem; }
-.inbox-item {
-  display: flex; align-items: center; gap: .8rem;
-  padding: .7rem .8rem; border-radius: var(--radius-md);
-  border: 1px solid transparent; cursor: pointer;
-  transition: all var(--t-fast);
+.chat-inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.5rem 0;
 }
-.inbox-item:hover { background: var(--peach-pale); border-color: var(--peach-border); }
-.inbox-item.active { background: var(--peach-pale); border-color: var(--peach); }
+
+.chat-inbox-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--ink-rule);
+  cursor: pointer;
+  position: relative;
+  transition: all var(--t-normal) ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.chat-inbox-item:hover {
+  background: var(--peach-pale);
+  border-color: var(--peach-border);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(230, 185, 170, 0.1);
+}
+
+.chat-inbox-item.active {
+  background: var(--peach-pale);
+  border-color: var(--peach);
+  box-shadow: 0 6px 20px rgba(230, 185, 170, 0.18);
+}
+
+/* Gothic decorative left indicator */
+.chat-inbox-item::before {
+  content: '❦';
+  position: absolute;
+  left: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--peach);
+  opacity: 0;
+  transition: opacity var(--t-normal) ease;
+}
+.chat-inbox-item.active::before {
+  opacity: 0.85;
+}
+
 .inbox-avatar {
-  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
-  background: var(--peach-pale); border: 1.5px solid var(--peach-border);
-  display: flex; align-items: center; justify-content: center;
-  font-size: .75rem; font-weight: 700; color: var(--peach);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1.5px solid var(--peach-border);
+  background: rgba(230, 185, 170, 0.05);
+  transition: border-color var(--t-normal), transform var(--t-normal);
 }
-.inbox-info { flex: 1; min-width: 0; }
-.inbox-name-row { display: flex; justify-content: space-between; margin-bottom: .15rem; }
-.inbox-name { font-size: .9rem; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
-.inbox-time { font-size: .65rem; color: var(--ink-faded); }
-.inbox-preview { font-size: .75rem; color: var(--ink-faded); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.chat-inbox-item:hover .inbox-avatar,
+.chat-inbox-item.active .inbox-avatar {
+  border-color: var(--peach);
+  transform: scale(1.05);
+}
+
+.inbox-avatar svg,
+.inbox-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inbox-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 0.25rem;
+}
+
+.inbox-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.2rem;
+}
+
+.inbox-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inbox-time {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+}
+
+.inbox-preview {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.85rem;
+  color: var(--ink-mid);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inbox-unread-count {
+  background: var(--peach);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: bold;
+  padding: 0.15rem 0.4rem;
+  border-radius: 10px;
+  box-shadow: 0 0 6px var(--peach-border);
+}
 
 /* Chat Themes & Moods */
 .chat-pane {
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
   transition: background var(--t-normal), border-color var(--t-normal);
 }
 
@@ -1624,6 +1789,13 @@ body:not(.light-mode) #well {
   background: var(--peach-pale); border: 1.5px solid var(--peach-border);
   display: flex; align-items: center; justify-content: center;
   font-size: .85rem; font-weight: 700; color: var(--peach);
+  overflow: hidden;
+}
+.chat-partner-avatar svg,
+.chat-partner-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .chat-partner-info h4 { font-size: 1.1rem; margin-bottom: .15rem; }
 .chat-partner-info p  { font-size: .8rem; color: var(--ink-faded); }
