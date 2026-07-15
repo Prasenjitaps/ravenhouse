@@ -317,6 +317,7 @@ export async function onRequestPost(context) {
 
             // Batch update all reference tables
             await db.batch([
+                db.prepare("PRAGMA foreign_keys = OFF;"),
                 db.prepare("UPDATE users SET username = ?, password_hash = ?, display_name = ? WHERE username = ?").bind(cleanNewUsername, newPasswordHash, cleanName, oldUsername),
                 db.prepare("UPDATE posts SET author_username = ?, author_display_name = ? WHERE author_username = ?").bind(cleanNewUsername, cleanName, oldUsername),
                 db.prepare("UPDATE comments SET author_username = ?, author_display_name = ? WHERE author_username = ?").bind(cleanNewUsername, cleanName, oldUsername),
@@ -330,7 +331,8 @@ export async function onRequestPost(context) {
                 db.prepare("UPDATE circle_members SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
                 db.prepare("UPDATE direct_messages SET sender_username = ? WHERE sender_username = ?").bind(cleanNewUsername, oldUsername),
                 db.prepare("UPDATE direct_messages SET recipient_username = ? WHERE recipient_username = ?").bind(cleanNewUsername, oldUsername),
-                db.prepare("UPDATE web_subscriptions SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername)
+                db.prepare("UPDATE web_subscriptions SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
+                db.prepare("PRAGMA foreign_keys = ON;")
             ]);
         } else {
             // Normal update without changing username
