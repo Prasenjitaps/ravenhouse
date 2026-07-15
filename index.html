@@ -768,8 +768,8 @@ And the smell of damp pine.</div>
                     <input type="text" id="login-username" class="input-flat" placeholder="e.g. lost_sailor">
                 </div>
                 <div class="input-group">
-                    <label for="login-password" class="setting-label">Keyphrase (Password)</label>
-                    <input type="password" id="login-password" class="input-flat" placeholder="Enter keyphrase">
+                    <label for="login-password" class="setting-label">Password</label>
+                    <input type="password" id="login-password" class="input-flat" placeholder="Enter password">
                 </div>
                 <div class="auth-error-msg" id="login-error-el"></div>
                 <button class="btn-publish btn-auth-submit" onclick="submitLogin()">Step Inside</button>
@@ -777,7 +777,7 @@ And the smell of damp pine.</div>
                     First time at the house? <span onclick="toggleAuthForm('register')">Register your soul</span>
                 </div>
                 <div class="auth-toggle-link" style="margin-top: 0.5rem; font-size: 0.82rem;">
-                    Forgot keyphrase? <span onclick="toggleAuthForm('recover')">Recover your soul</span>
+                    Forgot password? <span onclick="toggleAuthForm('recover')">Recover your soul</span>
                 </div>
             </div>
 
@@ -792,8 +792,8 @@ And the smell of damp pine.</div>
                     <input type="text" id="recover-key" class="input-flat" placeholder="Enter 16-character recovery key">
                 </div>
                 <div class="input-group">
-                    <label for="recover-new-password" class="setting-label">New Keyphrase (Password)</label>
-                    <input type="password" id="recover-new-password" class="input-flat" placeholder="Choose a new keyphrase">
+                    <label for="recover-new-password" class="setting-label">New Password</label>
+                    <input type="password" id="recover-new-password" class="input-flat" placeholder="Choose a new password">
                 </div>
                 <div class="auth-error-msg" id="recover-error-el"></div>
                 <button class="btn-publish btn-auth-submit" onclick="submitPasswordReset()">Restore Presence</button>
@@ -807,7 +807,7 @@ And the smell of damp pine.</div>
                 <div style="text-align: center; margin-bottom: 1.2rem;">
                     <div style="font-size: 2.2rem; color: var(--peach); margin-bottom: 0.4rem;">❦</div>
                     <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
-                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your keyphrase, this is the only way to recover your presence. It will not be shown again.</p>
+                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your password, this is the only way to recover your presence. It will not be shown again.</p>
                 </div>
                 <div class="input-group" style="margin-bottom: 1.2rem;">
                     <div id="register-success-key" style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
@@ -943,10 +943,10 @@ And the smell of damp pine.</div>
                         <input type="text" id="profile-username-input" class="input-flat" placeholder="new_username" style="text-transform: lowercase;">
                     </div>
 
-                    <!-- Confirm Keyphrase (required if changing username) -->
+                    <!-- Confirm Password (required if changing username) -->
                     <div id="profile-confirm-password-container" class="input-group" style="margin-bottom: 1.25rem; display: none;">
-                        <label for="profile-confirm-password-input" class="setting-label">Confirm Keyphrase (Required to change username)</label>
-                        <input type="password" id="profile-confirm-password-input" class="input-flat" placeholder="Enter your keyphrase">
+                        <label for="profile-confirm-password-input" class="setting-label">Confirm Password (Required to change username)</label>
+                        <input type="password" id="profile-confirm-password-input" class="input-flat" placeholder="Enter your password">
                     </div>
 
                     <button class="btn-publish" id="btn-save-profile" style="width: 100%; margin-bottom: 1.5rem;" onclick="saveProfileChanges()">Save Presence</button>
@@ -967,10 +967,16 @@ And the smell of damp pine.</div>
                     </div>
 
                     <!-- Soul Recovery Key -->
-                    <div class="setting-btn-row" id="profile-recovery-key-row" style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem;">
-                        <div>
-                            <div style="font-weight: 600;">Soul Recovery Key</div>
-                            <div id="profile-recovery-key-text" style="font-family: monospace; font-size: 0.95rem; color: var(--peach); font-weight: bold; margin-top: 0.2rem; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
+                    <div class="setting-btn-row" id="profile-recovery-key-row" style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem; flex-direction: column; align-items: stretch; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">Soul Recovery Key</div>
+                                <div id="profile-recovery-key-text" style="font-family: monospace; font-size: 0.95rem; color: var(--peach); font-weight: bold; margin-top: 0.2rem; user-select: all;">••••-••••-••••-••••</div>
+                            </div>
+                            <button class="btn-nav-auth" id="btn-regenerate-recovery" onclick="triggerRegenerateRecoveryKey()" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">Generate New</button>
+                        </div>
+                        <div id="profile-recovery-key-warning" style="font-size: 0.75rem; color: var(--ink-faded); line-height: 1.4; display: none;">
+                            Write this key down immediately! You can use it to restore your presence if you ever forget your password.
                         </div>
                     </div>
                     

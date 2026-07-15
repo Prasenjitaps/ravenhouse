@@ -1685,7 +1685,7 @@ window.submitPasswordReset = async function() {
         });
 
         if (response.ok) {
-            alert("Your presence has been restored! Please step inside using your new keyphrase.");
+            alert("Your presence has been restored! Please step inside using your new password.");
             
             // Clear recover fields
             document.getElementById('recover-username').value = '';
@@ -1713,13 +1713,14 @@ window.openProfileModal = async function() {
     
     // Set recovery key in profile settings
     const recoveryTextEl = document.getElementById('profile-recovery-key-text');
-    const recoveryRowEl = document.getElementById('profile-recovery-key-row');
+    const warningEl = document.getElementById('profile-recovery-key-warning');
     if (recoveryTextEl) {
         if (sessionState.user.recoveryKey) {
             recoveryTextEl.innerText = sessionState.user.recoveryKey;
-            if (recoveryRowEl) recoveryRowEl.style.display = '';
+            if (warningEl) warningEl.style.display = 'block';
         } else {
-            if (recoveryRowEl) recoveryRowEl.style.display = 'none';
+            recoveryTextEl.innerText = "••••-••••-••••-••••";
+            if (warningEl) warningEl.style.display = 'none';
         }
     }
     
@@ -1874,7 +1875,7 @@ window.saveProfileChanges = async function() {
     const isChangingUsername = newUsername !== sessionState.user.username;
 
     if (isChangingUsername && !confirmPassword) {
-        alert("Confirm keyphrase is required to change username.");
+        alert("Confirm password is required to change username.");
         return;
     }
 
@@ -2980,7 +2981,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         badge.addEventListener('click', openProfileModal);
     }
 
-    // Username edit input listener to dynamically show confirm keyphrase field
+    // Username edit input listener to dynamically show confirm password field
     const usernameInputEl = document.getElementById('profile-username-input');
     const confirmPasswordContainerEl = document.getElementById('profile-confirm-password-container');
     if (usernameInputEl && confirmPasswordContainerEl) {
@@ -4034,3 +4035,67 @@ document.addEventListener('keydown', (e) => {
         }
     }
 });
+
+// Regenerate Soul Recovery Key from Profile Modal
+window.triggerRegenerateRecoveryKey = async function() {
+    if (!sessionState.user) return;
+    
+    const password = prompt("Enter your password to regenerate your Soul Recovery Key:");
+    if (password === null) return; // User cancelled
+    if (!password.trim()) {
+        alert("Password cannot be empty.");
+        return;
+    }
+    
+    const btn = document.getElementById('btn-regenerate-recovery');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Generating...";
+    }
+    
+    try {
+        const response = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'regenerate_recovery_key',
+                username: sessionState.user.username,
+                password: password
+            })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const newKey = data.recoveryKey;
+            
+            // Update the local sessionState user object
+            sessionState.user.recoveryKey = newKey;
+            saveSession();
+            
+            // Display the new recovery key in the text element
+            const textEl = document.getElementById('profile-recovery-key-text');
+            if (textEl) {
+                textEl.innerText = newKey;
+                textEl.style.color = 'var(--success)';
+                setTimeout(() => { textEl.style.color = ''; }, 5000);
+            }
+            
+            const warningEl = document.getElementById('profile-recovery-key-warning');
+            if (warningEl) {
+                warningEl.style.display = 'block';
+            }
+            
+            alert("New Soul Recovery Key generated successfully! Please write it down safely.");
+        } else {
+            alert(await parseErrorResponse(response, "Failed to regenerate recovery key. Ensure your password is correct."));
+        }
+    } catch (e) {
+        console.error("Error regenerating recovery key:", e);
+        alert("Connection error. Please try again.");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Generate New";
+        }
+    }
+};
