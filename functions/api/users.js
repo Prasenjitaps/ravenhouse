@@ -315,10 +315,16 @@ export async function onRequestPost(context) {
             newSessionToken = await generateSessionToken(cleanNewUsername, secret);
             finalUsername = cleanNewUsername;
 
-            // Batch update all reference tables
+            // Batch update all reference tables safely respecting foreign keys
             await db.batch([
-                db.prepare("PRAGMA foreign_keys = OFF;"),
-                db.prepare("UPDATE users SET username = ?, password_hash = ?, display_name = ? WHERE username = ?").bind(cleanNewUsername, newPasswordHash, cleanName, oldUsername),
+                // 1. Insert the new user copying details from the old user
+                db.prepare(`
+                    INSERT INTO users (username, password_hash, display_name, avatar_id, created_at, recovery_key_hash)
+                    SELECT ? as username, ? as password_hash, ? as display_name, avatar_id, created_at, recovery_key_hash
+                    FROM users WHERE username = ?
+                `).bind(cleanNewUsername, newPasswordHash, cleanName, oldUsername),
+                
+                // 2. Update child tables to point to the new username
                 db.prepare("UPDATE posts SET author_username = ?, author_display_name = ? WHERE author_username = ?").bind(cleanNewUsername, cleanName, oldUsername),
                 db.prepare("UPDATE comments SET author_username = ?, author_display_name = ? WHERE author_username = ?").bind(cleanNewUsername, cleanName, oldUsername),
                 db.prepare("UPDATE likes SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
@@ -332,7 +338,9 @@ export async function onRequestPost(context) {
                 db.prepare("UPDATE direct_messages SET sender_username = ? WHERE sender_username = ?").bind(cleanNewUsername, oldUsername),
                 db.prepare("UPDATE direct_messages SET recipient_username = ? WHERE recipient_username = ?").bind(cleanNewUsername, oldUsername),
                 db.prepare("UPDATE web_subscriptions SET username = ? WHERE username = ?").bind(cleanNewUsername, oldUsername),
-                db.prepare("PRAGMA foreign_keys = ON;")
+                
+                // 3. Delete the old user record
+                db.prepare("DELETE FROM users WHERE username = ?").bind(oldUsername)
             ]);
         } else {
             // Normal update without changing username
