@@ -1423,10 +1423,161 @@ body:not(.light-mode) #well {
 .inbox-time { font-size: .65rem; color: var(--ink-faded); }
 .inbox-preview { font-size: .75rem; color: var(--ink-faded); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.chat-pane { display: flex; flex-direction: column; height: 100%; }
+/* Chat Themes & Moods */
+.chat-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: background var(--t-normal), border-color var(--t-normal);
+}
+
+.chat-pane.chat-theme-mist {
+  --chat-bg: var(--bg-surface);
+  --chat-bubble-sent: var(--peach-pale);
+  --chat-bubble-sent-border: var(--peach-border);
+  --chat-bubble-received: var(--bg-surface);
+  --chat-bubble-received-border: var(--ink-rule);
+  --chat-text: var(--ink);
+}
+
+.chat-pane.chat-theme-raven {
+  --chat-bg: #0c0804;
+  --chat-bubble-sent: rgba(230, 185, 170, 0.12);
+  --chat-bubble-sent-border: rgba(230, 185, 170, 0.25);
+  --chat-bubble-received: #171109;
+  --chat-bubble-received-border: rgba(230, 185, 170, 0.1);
+  --chat-text: #eae2d5;
+}
+
+.chat-pane.chat-theme-twilight {
+  --chat-bg: #090610;
+  --chat-bubble-sent: rgba(147, 112, 219, 0.15);
+  --chat-bubble-sent-border: rgba(147, 112, 219, 0.3);
+  --chat-bubble-received: #130f21;
+  --chat-bubble-received-border: rgba(147, 112, 219, 0.15);
+  --chat-text: #e2dff0;
+}
+
+.chat-pane.chat-theme-crimson {
+  --chat-bg: #0e0506;
+  --chat-bubble-sent: rgba(186, 12, 47, 0.15);
+  --chat-bubble-sent-border: rgba(186, 12, 47, 0.3);
+  --chat-bubble-received: #1c0a0c;
+  --chat-bubble-received-border: rgba(186, 12, 47, 0.15);
+  --chat-text: #ebdcd7;
+}
+
+/* Apply theme variables to active chat elements */
+.chat-pane.chat-theme-mist,
+.chat-pane.chat-theme-raven,
+.chat-pane.chat-theme-twilight,
+.chat-pane.chat-theme-crimson {
+  background: var(--chat-bg);
+  color: var(--chat-text);
+}
+
+.chat-pane.chat-theme-mist .chat-msg-row.sent .chat-bubble,
+.chat-pane.chat-theme-raven .chat-msg-row.sent .chat-bubble,
+.chat-pane.chat-theme-twilight .chat-msg-row.sent .chat-bubble,
+.chat-pane.chat-theme-crimson .chat-msg-row.sent .chat-bubble {
+  background: var(--chat-bubble-sent);
+  border: 1.5px solid var(--chat-bubble-sent-border);
+  color: var(--chat-text);
+}
+
+.chat-pane.chat-theme-mist .chat-msg-row.received .chat-bubble,
+.chat-pane.chat-theme-raven .chat-msg-row.received .chat-bubble,
+.chat-pane.chat-theme-twilight .chat-msg-row.received .chat-bubble,
+.chat-pane.chat-theme-crimson .chat-msg-row.received .chat-bubble {
+  background: var(--chat-bubble-received);
+  border: 1px solid var(--chat-bubble-received-border);
+  color: var(--chat-text);
+}
+
+/* Mood Selector UI */
+.chat-mood-selector-container {
+  position: relative;
+  display: inline-block;
+}
+
+.btn-chat-mood {
+  background: none;
+  border: none;
+  color: var(--ink-faded);
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--t-fast);
+}
+
+.btn-chat-mood:hover {
+  background: rgba(230, 185, 170, 0.08);
+  color: var(--peach);
+}
+
+.chat-mood-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.5rem;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--peach-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dropdown);
+  width: 130px;
+  z-index: 100;
+  overflow: hidden;
+  animation: fadeInDown var(--t-fast) ease-out;
+}
+
+.chat-mood-option {
+  padding: 0.6rem 0.8rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: var(--ink);
+  transition: all var(--t-fast);
+}
+
+.chat-mood-option:hover {
+  background: rgba(230, 185, 170, 0.08);
+  color: var(--peach);
+}
+
+.chat-mood-option.active {
+  background: var(--peach-pale);
+  color: var(--peach);
+  font-weight: 600;
+}
+
+/* Status Indicator Star styles */
+.chat-msg-status {
+  font-size: 0.65rem;
+  line-height: 1;
+  margin-top: .35rem;
+}
+.chat-msg-status.read {
+  color: var(--peach);
+  text-shadow: 0 0 4px var(--peach-border);
+}
+.chat-msg-status.unread {
+  color: var(--ink-faded);
+}
+
 .chat-empty-state {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  height: 100%; color: var(--ink-faded); text-align: center; gap: 1rem; padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ink-faded);
+  text-align: center;
+  gap: 1rem;
+  padding: 2rem;
 }
 .chat-empty-state p { font-family: 'EB Garamond', serif; font-size: 1.2rem; font-style: italic; }
 
@@ -1481,15 +1632,15 @@ body:not(.light-mode) #well {
   box-shadow: var(--shadow-card);
 }
 .chat-msg-row.received .chat-bubble {
-  background: var(--bg-surface);
-  border: 1px solid var(--ink-rule);
-  color: var(--ink);
+  background: var(--chat-bubble-received, var(--bg-surface));
+  border: 1px solid var(--chat-bubble-received-border, var(--ink-rule));
+  color: var(--chat-text, var(--ink));
   border-bottom-left-radius: 2px;
 }
 .chat-msg-row.sent .chat-bubble {
-  background: var(--peach-pale);
-  border: 1.5px solid var(--peach-border);
-  color: var(--ink);
+  background: var(--chat-bubble-sent, var(--peach-pale));
+  border: 1.5px solid var(--chat-bubble-sent-border, var(--peach-border));
+  color: var(--chat-text, var(--ink));
   border-bottom-right-radius: 2px;
 }
 .chat-msg-time {

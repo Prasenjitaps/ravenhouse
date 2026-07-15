@@ -3509,6 +3509,27 @@ window.openChat = async function(targetUsername) {
         chatLayout.classList.add('has-active-chat');
     }
 
+    // Load and apply the saved chat mood from localStorage
+    let savedMood = 'mist';
+    try {
+        const stored = localStorage.getItem('ravenhouse_chat_moods');
+        if (stored) {
+            const moods = JSON.parse(stored);
+            if (moods[targetUsername]) savedMood = moods[targetUsername];
+        }
+    } catch (e) {
+        console.error("Error reading saved chat mood:", e);
+    }
+    if (typeof applyChatMood === 'function') {
+        applyChatMood(savedMood);
+    } else {
+        // Fallback if defined later
+        const activePane = document.getElementById('chat-active-pane-el');
+        if (activePane) {
+            activePane.className = `chat-theme-${savedMood}`;
+        }
+    }
+
     // Instantly show details of the partner
     document.getElementById('chat-partner-name-el').innerText = "Loading...";
     document.getElementById('chat-partner-username-el').innerText = `@${targetUsername}`;
@@ -3589,7 +3610,10 @@ function renderChatMessages(messages) {
         row.innerHTML = `
             <div class="chat-bubble">
                 <div>${escapeHTML(msg.body)}</div>
-                <span class="chat-msg-time">${timeStr}</span>
+                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem;">
+                    <span class="chat-msg-time">${timeStr}</span>
+                    ${isSent ? `<span class="chat-msg-status ${msg.isRead ? 'read' : 'unread'}" title="${msg.isRead ? 'Read' : 'Sent'}">${msg.isRead ? '✦' : '✧'}</span>` : ''}
+                </div>
             </div>
         `;
         feed.appendChild(row);
@@ -4112,3 +4136,66 @@ window.triggerRegenerateRecoveryKey = async function() {
         }
     }
 };
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Aesthetic Whisper Moods
+// ═══════════════════════════════════════════════════════════════════════════
+
+window.toggleChatMoodDropdown = function(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('chat-mood-dropdown');
+    if (dropdown) {
+        dropdown.classList.toggle('hidden');
+    }
+};
+
+window.changeChatMood = function(moodName) {
+    if (!window.activeChatPartner) return;
+    
+    // Close the dropdown
+    const dropdown = document.getElementById('chat-mood-dropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+    
+    // Save to localStorage
+    let moods = {};
+    try {
+        const stored = localStorage.getItem('ravenhouse_chat_moods');
+        if (stored) moods = JSON.parse(stored);
+    } catch (e) {
+        console.error("Error reading stored chat moods:", e);
+    }
+    moods[window.activeChatPartner] = moodName;
+    localStorage.setItem('ravenhouse_chat_moods', JSON.stringify(moods));
+    
+    // Apply to chat pane
+    applyChatMood(moodName);
+};
+
+window.applyChatMood = function(moodName) {
+    const activePane = document.getElementById('chat-active-pane-el');
+    if (!activePane) return;
+    
+    // Remove any existing theme classes
+    activePane.classList.remove('chat-theme-mist', 'chat-theme-raven', 'chat-theme-twilight', 'chat-theme-crimson');
+    
+    // Add the new theme class
+    activePane.classList.add(`chat-theme-${moodName}`);
+    
+    // Set active class on dropdown options
+    document.querySelectorAll('.chat-mood-option').forEach(opt => {
+        if (opt.dataset.mood === moodName) {
+            opt.classList.add('active');
+        } else {
+            opt.classList.remove('active');
+        }
+    });
+};
+
+// Close chat mood dropdown when clicking outside
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('chat-mood-dropdown');
+    const btn = document.getElementById('btn-chat-mood-el');
+    if (dropdown && !dropdown.classList.contains('hidden') && btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+    }
+});
