@@ -3503,6 +3503,12 @@ window.openChat = async function(targetUsername) {
         activePane.classList.remove('hidden');
     }
 
+    // Toggle has-active-chat class for mobile view switching
+    const chatLayout = document.querySelector('.chat-layout');
+    if (chatLayout) {
+        chatLayout.classList.add('has-active-chat');
+    }
+
     // Instantly show details of the partner
     document.getElementById('chat-partner-name-el').innerText = "Loading...";
     document.getElementById('chat-partner-username-el').innerText = `@${targetUsername}`;
@@ -3523,6 +3529,13 @@ window.closeActiveChat = function() {
         emptyState.classList.remove('hidden');
         activePane.classList.add('hidden');
     }
+
+    // Toggle has-active-chat class for mobile view switching
+    const chatLayout = document.querySelector('.chat-layout');
+    if (chatLayout) {
+        chatLayout.classList.remove('has-active-chat');
+    }
+
     window.loadInbox();
 };
 

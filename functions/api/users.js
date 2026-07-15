@@ -252,15 +252,15 @@ export async function onRequestPost(context) {
         let newSessionToken = token;
         let finalUsername = oldUsername;
 
-        if (isChangingUsername) {
+         if (isChangingUsername) {
             if (!confirmPassword) {
-                return new Response(JSON.stringify({ error: "Confirm keyphrase is required to change username." }), {
+                return new Response(JSON.stringify({ error: "Confirm password is required to change username." }), {
                     status: 400,
                     headers: { 'Content-Type': 'application/json' }
                 });
             }
 
-            // Fetch current database record to verify keyphrase
+            // Fetch current database record to verify password
             const dbUser = await db.prepare("SELECT password_hash FROM users WHERE username = ?")
                 .bind(oldUsername)
                 .first();
@@ -274,7 +274,7 @@ export async function onRequestPost(context) {
 
             const hashedConfirm = await hashPassword(confirmPassword, oldUsername);
             if (dbUser.password_hash !== hashedConfirm) {
-                return new Response(JSON.stringify({ error: "Incorrect keyphrase. Profile not updated." }), {
+                return new Response(JSON.stringify({ error: "Incorrect password. Profile not updated." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }
                 });
