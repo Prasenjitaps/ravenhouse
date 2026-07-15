@@ -634,13 +634,28 @@ And the smell of damp pine.</div>
                         </div>
                         <div class="breath-status" id="breath-status-text">Ready to begin</div>
                         <div class="well-quote" id="well-quote-el">"In the middle of a world that calls for your attention, here is a room that asks for nothing."</div>
-                        <button class="btn-next-prompt-flat" id="btn-next-prompt">Seek Another Prompt</button>
+                        <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn-next-prompt-flat" id="btn-next-prompt">Seek Another Prompt</button>
+                            <button class="btn-next-prompt-flat" id="btn-grounding-prompt" onclick="startGroundingJourney()">Grounding Journey (5-4-3-2-1)</button>
+                        </div>
                     </div>
 
                     <!-- Right: Ambient Sound board -->
                     <div class="glass well-sound-pane">
                         <h3>Soundscapes</h3>
-                        <p>Synthesized elements to drape over the silence.</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink-rule); padding-bottom: 0.8rem; margin-bottom: 1.2rem; gap: 0.5rem; flex-wrap: wrap;">
+                            <p style="margin: 0; font-size: 0.85rem; color: var(--ink-mid);">Synthesized elements to drape over the silence.</p>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <label for="well-sleep-timer" style="font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--ink-faded); letter-spacing: 0.05em;">Timer:</label>
+                                <select id="well-sleep-timer" class="input-flat" onchange="changeWellSleepTimer()" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; height: auto; width: auto; background: var(--bg-surface);">
+                                    <option value="off">Off</option>
+                                    <option value="5">5 Min</option>
+                                    <option value="15">15 Min</option>
+                                    <option value="30">30 Min</option>
+                                </select>
+                                <span id="well-timer-display" style="font-family: monospace; font-size: 0.8rem; color: var(--peach); display: none; font-weight: bold;">00:00</span>
+                            </div>
+                        </div>
                         
                         <div class="sound-controls-list">
                             <!-- Rain sound -->

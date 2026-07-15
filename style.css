@@ -1377,7 +1377,7 @@ body:not(.light-mode) #well {
 .breath-circle-ring {
   position: absolute; inset: 0;
   border: 1.5px solid var(--peach-border); border-radius: 50%;
-  transition: transform 3s ease-in-out, opacity 3s ease-in-out;
+  transition: transform 3.8s ease-in-out, opacity 3.8s ease-in-out, border-color 3.8s ease-in-out;
 }
 .breath-circle-inner {
   width: 90px; height: 90px; border-radius: 50%;
@@ -1385,7 +1385,7 @@ body:not(.light-mode) #well {
   display: flex; align-items: center; justify-content: center;
   font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--peach);
   position: relative; z-index: 2;
-  transition: transform 3s ease-in-out, background 3s ease-in-out;
+  transition: transform 3.8s ease-in-out, background-color 3.8s ease-in-out, border-color 3.8s ease-in-out, box-shadow 3.8s ease-in-out;
 }
 
 .breath-status {

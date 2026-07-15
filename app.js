@@ -2041,18 +2041,60 @@ const comfortPrompts = [
 function initBreathingGuide() {
     let phase = 0; // 0: inhale, 1: hold, 2: exhale, 3: hold
     
+    const ringOut = document.getElementById('breath-ring-out');
+    const ringMid = document.getElementById('breath-ring-mid');
+    
     function runBreathingCycle() {
         if (window.triggerHaptic) window.triggerHaptic('light');
+        
         if (phase === 0) {
             breathStatus.innerText = "Inhale...";
-            breathCircle.className = "breath-circle inhale";
+            if (breathCircle) {
+                breathCircle.style.transform = "scale(1.4)";
+                breathCircle.style.backgroundColor = "rgba(230, 185, 170, 0.25)";
+            }
+            if (ringOut) {
+                ringOut.style.transform = "scale(1.2)";
+                ringOut.style.opacity = "0.75";
+                ringOut.style.borderColor = "var(--peach)";
+            }
+            if (ringMid) {
+                ringMid.style.transform = "scale(1.35)";
+                ringMid.style.opacity = "0.45";
+                ringMid.style.borderColor = "var(--peach)";
+            }
             phase = 1;
         } else if (phase === 1) {
             breathStatus.innerText = "Hold...";
+            if (breathCircle) {
+                breathCircle.style.boxShadow = "0 0 25px var(--peach-border)";
+            }
+            if (ringOut) {
+                ringOut.style.transform = "scale(1.25)";
+                ringOut.style.opacity = "0.9";
+            }
+            if (ringMid) {
+                ringMid.style.transform = "scale(1.3)";
+                ringMid.style.opacity = "0.6";
+            }
             phase = 2;
         } else if (phase === 2) {
             breathStatus.innerText = "Exhale...";
-            breathCircle.className = "breath-circle exhale";
+            if (breathCircle) {
+                breathCircle.style.transform = "scale(1)";
+                breathCircle.style.backgroundColor = "var(--peach-pale)";
+                breathCircle.style.boxShadow = "none";
+            }
+            if (ringOut) {
+                ringOut.style.transform = "scale(1)";
+                ringOut.style.opacity = "0.2";
+                ringOut.style.borderColor = "var(--peach-border)";
+            }
+            if (ringMid) {
+                ringMid.style.transform = "scale(1)";
+                ringMid.style.opacity = "0.3";
+                ringMid.style.borderColor = "var(--peach-border)";
+            }
             phase = 3;
         } else if (phase === 3) {
             breathStatus.innerText = "Hold...";
@@ -2076,12 +2118,179 @@ function nextComfortPrompt() {
             nextPrompt = comfortPrompts[Math.floor(Math.random() * comfortPrompts.length)];
         }
         
-        quoteEl.innerText = nextPrompt;
+        quoteEl.innerHTML = nextPrompt;
         quoteEl.style.opacity = '1';
     }, 800);
 }
 
-nextPromptBtn.addEventListener('click', nextComfortPrompt);
+// 5-4-3-2-1 Grounding Journey State and Logic
+const groundingSteps = [
+    { title: "Look around you...", desc: "Observe your surroundings. Focus on the details of your room. Find and name <strong>5 things you can see</strong>." },
+    { title: "Reach out...", desc: "Feel the weight of your body, the textures around you. Reach out, touch, and name <strong>4 things you can feel</strong>." },
+    { title: "Listen closely...", desc: "Close your eyes for a moment. Listen to the ambient sounds. Name <strong>3 things you can hear</strong>." },
+    { title: "Inhale deeply...", desc: "Draw a slow breath. Notice any scents in the room. Name <strong>2 things you can smell</strong>." },
+    { title: "Taste the air...", desc: "Sip some water, or notice the taste on your tongue. Name <strong>1 thing you can taste</strong>." }
+];
+let groundingIndex = -1;
+
+window.startGroundingJourney = function() {
+    if (window.triggerHaptic) window.triggerHaptic('medium');
+    groundingIndex = 0;
+    
+    const groundingPromptBtn = document.getElementById('btn-grounding-prompt');
+    if (groundingPromptBtn) {
+        groundingPromptBtn.style.display = 'none';
+    }
+    
+    showGroundingStep();
+};
+
+function showGroundingStep() {
+    if (groundingIndex < 0 || groundingIndex >= groundingSteps.length) return;
+    
+    const step = groundingSteps[groundingIndex];
+    quoteEl.style.opacity = '0';
+    
+    setTimeout(() => {
+        quoteEl.innerHTML = `<span style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--peach); display: block; margin-bottom: 0.5rem; font-style: normal; font-weight: bold;">${step.title}</span> ${step.desc}`;
+        quoteEl.style.opacity = '1';
+        
+        if (nextPromptBtn) {
+            nextPromptBtn.innerText = groundingIndex === groundingSteps.length - 1 ? "Complete Journey" : `Next Step (${5 - groundingIndex - 1}/5)`;
+        }
+    }, 400);
+}
+
+function stepGroundingJourney() {
+    if (window.triggerHaptic) window.triggerHaptic('light');
+    groundingIndex++;
+    if (groundingIndex >= groundingSteps.length) {
+        groundingIndex = -1;
+        const groundingPromptBtn = document.getElementById('btn-grounding-prompt');
+        if (groundingPromptBtn) {
+            groundingPromptBtn.style.display = '';
+        }
+        if (nextPromptBtn) {
+            nextPromptBtn.innerText = "Seek Another Prompt";
+        }
+        nextComfortPrompt();
+    } else {
+        showGroundingStep();
+    }
+}
+
+nextPromptBtn.addEventListener('click', () => {
+    if (groundingIndex !== -1) {
+        stepGroundingJourney();
+    } else {
+        nextComfortPrompt();
+    }
+});
+
+// Sleep Timer State and Logic
+let sleepTimerInterval = null;
+let sleepTimeRemaining = 0;
+
+window.changeWellSleepTimer = function() {
+    const selector = document.getElementById('well-sleep-timer');
+    const display = document.getElementById('well-timer-display');
+    if (!selector || !display) return;
+    
+    const val = selector.value;
+    
+    if (sleepTimerInterval) {
+        clearInterval(sleepTimerInterval);
+        sleepTimerInterval = null;
+    }
+    
+    if (val === 'off') {
+        display.style.display = 'none';
+        sleepTimeRemaining = 0;
+        return;
+    }
+    
+    const minutes = parseInt(val, 10);
+    sleepTimeRemaining = minutes * 60;
+    display.style.display = 'inline';
+    updateTimerDisplay();
+    
+    sleepTimerInterval = setInterval(() => {
+        if (sleepTimeRemaining > 0) {
+            sleepTimeRemaining--;
+            updateTimerDisplay();
+            
+            if (sleepTimeRemaining <= 0) {
+                clearInterval(sleepTimerInterval);
+                sleepTimerInterval = null;
+                fadeAndStopAmbientSounds();
+            }
+        }
+    }, 1000);
+};
+
+function updateTimerDisplay() {
+    const display = document.getElementById('well-timer-display');
+    if (!display) return;
+    
+    const m = Math.floor(sleepTimeRemaining / 60);
+    const s = sleepTimeRemaining % 60;
+    display.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
+async function fadeAndStopAmbientSounds() {
+    const activeKeys = Object.keys(audioStates).filter(k => audioStates[k].playing);
+    if (activeKeys.length === 0) {
+        const selector = document.getElementById('well-sleep-timer');
+        if (selector) selector.value = 'off';
+        const display = document.getElementById('well-timer-display');
+        if (display) display.style.display = 'none';
+        return;
+    }
+    
+    const originalVolumes = {};
+    activeKeys.forEach(k => {
+        originalVolumes[k] = audioStates[k].volume;
+    });
+    
+    const steps = 10;
+    const intervalTime = 500;
+    let stepCount = 0;
+    
+    const fadeInterval = setInterval(() => {
+        stepCount++;
+        const factor = 1 - (stepCount / steps);
+        
+        activeKeys.forEach(k => {
+            const tempVol = originalVolumes[k] * factor;
+            if (audioStates[k].gainNode) {
+                let scalar = 1;
+                if (k === 'rain') scalar = 0.15;
+                else if (k === 'wind') scalar = 0.18;
+                else if (k === 'fire') scalar = 0.15;
+                audioStates[k].gainNode.gain.setTargetAtTime(tempVol * scalar, audioCtx.currentTime, 0.05);
+            }
+        });
+        
+        if (stepCount >= steps) {
+            clearInterval(fadeInterval);
+            
+            activeKeys.forEach(k => {
+                window.toggleAmbientSound(k);
+                audioStates[k].volume = originalVolumes[k];
+                
+                const slider = document.getElementById(`volume-${k}`);
+                if (slider) slider.value = originalVolumes[k];
+            });
+            
+            const selector = document.getElementById('well-sleep-timer');
+            if (selector) selector.value = 'off';
+            const display = document.getElementById('well-timer-display');
+            if (display) display.style.display = 'none';
+            
+            alert("The Well has closed. Sweet dreams.");
+        }
+    }, intervalTime);
+}
 
 
 // --- Wanderers Registry & Memory Room Controllers ---
