@@ -421,19 +421,15 @@ section { padding: 6rem 0; }
   position: relative;
   display: flex; align-items: center; justify-content: center;
   text-align: center; overflow: hidden;
-  /* Dark: deep velvet gradient */
-  background: linear-gradient(150deg, #1A0E06 0%, #0E0804 45%, #1C1008 100%);
+  /* Dark: flat, solid velvet night base */
+  background: var(--bg-deep) !important;
+  border-bottom: 1px solid var(--ink-rule);
 }
 
 /* LIGHT: warm parchment gradient only — no image */
 body.light-mode .hero {
-  background: linear-gradient(
-    135deg,
-    #FFF0E0 0%,
-    #FDDEC8 30%,
-    #F8CDAA 65%,
-    #F5C09A 100%
-  );
+  background: var(--bg-base) !important;
+  border-bottom: 1px solid var(--ink-rule);
 }
 
 .hero-content { max-width: 620px; padding: 2rem; position: relative; z-index: 2; }
@@ -445,11 +441,9 @@ body.light-mode .hero {
   font-weight: 300; letter-spacing: .06em;
   margin-bottom: 1.2rem;
   color: #F2E6D8; /* cream — readable on dark */
-  text-shadow: 0 2px 20px rgba(0,0,0,.4);
 }
 body.light-mode .hero-content h1 {
   color: #2B1A0F; /* deep ink — readable on parchment */
-  text-shadow: 0 1px 12px rgba(255,248,240,.6);
 }
 
 .hero-content p {
@@ -2399,8 +2393,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
   border-radius: 2px;
 }
 .odyssey-segment.completed .odyssey-segment-line {
-  background: linear-gradient(90deg, var(--peach), var(--peach-hover));
-  box-shadow: 0 0 8px rgba(224, 120, 72, .4);
+  background: var(--peach) !important;
+  box-shadow: none !important;
 }
 .odyssey-segment.upcoming .odyssey-segment-line {
   background: repeating-linear-gradient(
@@ -2412,8 +2406,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
   );
 }
 .odyssey-segment.active .odyssey-segment-line {
-  background: linear-gradient(90deg, var(--peach), var(--ink-rule));
-  box-shadow: 0 0 6px rgba(224, 120, 72, .25);
+  background: var(--peach) !important;
+  opacity: 0.8;
+  box-shadow: none !important;
 }
 
 /* Medallion circle */
@@ -2431,21 +2426,18 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* States */
 .odyssey-node.completed .odyssey-medallion {
-  background: linear-gradient(135deg, #2A1A0A, #3A2510);
+  background: var(--bg-surface) !important;
   border: 2px solid var(--peach);
-  box-shadow: 0 0 16px rgba(224, 120, 72, .25), inset 0 0 12px rgba(224, 120, 72, .1);
+  box-shadow: none !important;
 }
 .odyssey-node.active .odyssey-medallion {
-  background: linear-gradient(135deg, #3A2010, #4A2A14);
+  background: var(--bg-surface) !important;
   border: 2px solid var(--peach-hover);
-  box-shadow:
-    0 0 20px rgba(224, 120, 72, .45),
-    0 0 40px rgba(224, 120, 72, .15),
-    inset 0 0 16px rgba(224, 120, 72, .2);
+  box-shadow: none !important;
   animation: odysseyPulse 2.5s ease-in-out infinite;
 }
 .odyssey-node.locked .odyssey-medallion {
-  background: linear-gradient(135deg, #1A1208, #1E1508);
+  background: var(--bg-deep) !important;
   border: 2px solid var(--ink-rule);
   opacity: .55;
 }
