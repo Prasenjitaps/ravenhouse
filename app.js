@@ -421,108 +421,125 @@ window.navigateToProfile = function(username) {
 };
 
 window.handleRoute = function() {
-    const hash = location.hash || '#hero';
-    const views = document.querySelectorAll('.app-view');
-    views.forEach(v => v.classList.add('hidden'));
+    try {
+        const hash = location.hash || '#hero';
+        const views = document.querySelectorAll('.app-view');
+        views.forEach(v => v.classList.add('hidden'));
 
-    // Remove active class from all nav links
-    document.querySelectorAll('.nav-link-item').forEach(link => link.classList.remove('active'));
+        // Remove active class from all nav links
+        document.querySelectorAll('.nav-link-item').forEach(link => link.classList.remove('active'));
 
-    if (hash.startsWith('#profile/')) {
-        const username = decodeURIComponent(hash.substring(9).trim());
-        const memoryView = document.getElementById('memory-room-view');
-        if (memoryView) {
-            memoryView.classList.remove('hidden');
-            loadMemoryRoom(username);
-        }
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        return;
-    }
-
-    let activeViewId = '';
-    let activeLinkId = '';
-
-    if (hash === '#sanctuary' || hash === '#hero' || hash === '#threshold' || hash === '') {
-        activeViewId = 'home-view';
-        activeLinkId = '#sanctuary';
-    } else if (hash === '#wanderers') {
-        activeViewId = 'wanderers-view';
-        activeLinkId = '#wanderers';
-        
-        const input = document.getElementById('search-registry-input');
-        if (input) input.value = '';
-        const grid = document.getElementById('registry-grid-el');
-        if (grid) {
-            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic; margin-top: 2rem;">Type a pen name or celestial coordinate to search for a soul.</div>';
-        }
-    } else if (hash === '#yearners') {
-        activeViewId = 'yearners-view';
-        activeLinkId = '#yearners';
-    } else if (hash === '#writer') {
-        activeViewId = 'writer-view';
-        activeLinkId = '#writer';
-    } else if (hash === '#well') {
-        activeViewId = 'well-view';
-        activeLinkId = '#well';
-    } else if (hash === '#circles') {
-        activeViewId = 'circles-view';
-        activeLinkId = '#circles';
-        if (typeof window.closeCircleDetail === 'function') {
-            window.closeCircleDetail();
-        }
-        if (typeof window.fetchCircles === 'function') {
-            window.fetchCircles();
-        } else {
-            // fetchCircles not yet defined (DOMContentLoaded still in progress) — defer
-            setTimeout(() => { 
-                if (typeof window.closeCircleDetail === 'function') window.closeCircleDetail();
-                if (typeof window.fetchCircles === 'function') window.fetchCircles(); 
-            }, 0);
-        }
-    } else if (hash === '#messages') {
-        if (!sessionState.user) {
-            alert("Please enter the house (login) to view messages.");
-            openAuthModal();
-            location.hash = '#sanctuary';
+        if (hash.startsWith('#profile/')) {
+            const username = decodeURIComponent(hash.substring(9).trim());
+            const memoryView = document.getElementById('memory-room-view');
+            if (memoryView) {
+                memoryView.classList.remove('hidden');
+                loadMemoryRoom(username);
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
             return;
         }
-        activeViewId = 'messages-view';
-        activeLinkId = '#messages';
-        window.loadInbox();
-    }
 
-    const activeView = document.getElementById(activeViewId);
-    if (activeView) {
-        activeView.classList.remove('hidden');
-    }
-
-    const activeLink = document.querySelector(`.nav-link-item[href="${activeLinkId}"]`);
-    if (activeLink) {
-        activeLink.classList.add('active');
-    }
-
-    // Update active class on mobile bottom navigation items
-    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-    mobileNavItems.forEach(item => {
-        const itemHref = item.getAttribute('href');
-        if (itemHref === activeLinkId) {
-            item.classList.add('active');
-        } else {
-            item.classList.remove('active');
+        if (hash.startsWith('#post/')) {
+            const postId = hash.substring(6).trim();
+            const postDetailView = document.getElementById('post-detail-view');
+            if (postDetailView) {
+                postDetailView.classList.remove('hidden');
+                window.loadPostDetailView(postId);
+            } else {
+                console.error("Missing #post-detail-view in DOM!");
+                alert("Missing #post-detail-view in your HTML! Please hard refresh the page or make sure you saved index.html.");
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return;
         }
-    });
 
-    if (activeViewId === 'home-view') {
-        const targetId = location.hash ? location.hash.substring(1) : 'hero';
-        const targetSec = document.getElementById(targetId);
-        if (targetSec) {
-            // Use smooth scrolling if navigating from inside the page, otherwise instant
-            targetSec.scrollIntoView({ behavior: 'smooth' });
+        let activeViewId = '';
+        let activeLinkId = '';
+
+        if (hash === '#sanctuary' || hash === '#hero' || hash === '#threshold' || hash === '') {
+            activeViewId = 'home-view';
+            activeLinkId = '#sanctuary';
+        } else if (hash === '#wanderers') {
+            activeViewId = 'wanderers-view';
+            activeLinkId = '#wanderers';
+            
+            const input = document.getElementById('search-registry-input');
+            if (input) input.value = '';
+            const grid = document.getElementById('registry-grid-el');
+            if (grid) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic; margin-top: 2rem;">Type a pen name or celestial coordinate to search for a soul.</div>';
+            }
+        } else if (hash === '#yearners') {
+            activeViewId = 'yearners-view';
+            activeLinkId = '#yearners';
+        } else if (hash === '#writer') {
+            activeViewId = 'writer-view';
+            activeLinkId = '#writer';
+        } else if (hash === '#well') {
+            activeViewId = 'well-view';
+            activeLinkId = '#well';
+        } else if (hash === '#circles') {
+            activeViewId = 'circles-view';
+            activeLinkId = '#circles';
+            if (typeof window.closeCircleDetail === 'function') {
+                window.closeCircleDetail();
+            }
+            if (typeof window.fetchCircles === 'function') {
+                window.fetchCircles();
+            } else {
+                setTimeout(() => { 
+                    if (typeof window.closeCircleDetail === 'function') window.closeCircleDetail();
+                    if (typeof window.fetchCircles === 'function') window.fetchCircles(); 
+                }, 0);
+            }
+        } else if (hash === '#messages') {
+            if (!sessionState.user) {
+                alert("Please enter the house (login) to view messages.");
+                openAuthModal();
+                location.hash = '#sanctuary';
+                return;
+            }
+            activeViewId = 'messages-view';
+            activeLinkId = '#messages';
+            window.loadInbox();
+        }
+
+        const activeView = document.getElementById(activeViewId);
+        if (activeView) {
+            activeView.classList.remove('hidden');
+        }
+
+        const activeLink = document.querySelector(`.nav-link-item[href="${activeLinkId}"]`);
+        if (activeLink) {
+            activeLink.classList.add('active');
+        }
+
+        // Update active class on mobile bottom navigation items
+        const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+        mobileNavItems.forEach(item => {
+            const itemHref = item.getAttribute('href');
+            if (itemHref === activeLinkId) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+
+        if (activeViewId === 'home-view') {
+            const targetId = location.hash ? location.hash.substring(1) : 'hero';
+            const targetSec = document.getElementById(targetId);
+            if (targetSec) {
+                targetSec.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
         } else {
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
-    } else {
-        window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (e) {
+        console.error("handleRoute error:", e);
+        alert("handleRoute error: " + e.message);
     }
 };
 
@@ -1349,65 +1366,408 @@ window.submitEcho = async function() {
     }
 };
 
-window.openPoemModal = async function(cardId) {
-    let card = db.creations.find(c => c.id === cardId);
-    if (!card) {
-        card = memoryRoomPosts.find(c => c.id === cardId);
-    }
-    if (!card && typeof currentCirclePosts !== 'undefined') {
-        card = currentCirclePosts.find(c => c.id === cardId);
-    }
-    if (!card) {
-        try {
-            const headers = {};
-            if (sessionState.user) {
-                headers['X-Auth-Username'] = sessionState.user.username;
-                headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+window.openPoemModal = function(cardId) {
+    // Close modal scroll freeze if active
+    document.body.style.overflow = '';
+    // Redirect to routing hash
+    location.hash = `#post/${cardId}`;
+};
+
+// Dedicated Post Detail View State and Controllers
+let activeDetailPostId = null;
+
+window.loadPostDetailView = async function(postId) {
+    try {
+        activeDetailPostId = postId;
+        
+        let card = db.creations.find(c => c.id === postId);
+        if (!card) {
+            card = memoryRoomPosts.find(c => c.id === postId);
+        }
+        if (!card && typeof currentCirclePosts !== 'undefined') {
+            card = currentCirclePosts.find(c => c.id === postId);
+        }
+        if (!card) {
+            try {
+                const headers = {};
+                if (sessionState.user) {
+                    headers['X-Auth-Username'] = sessionState.user.username;
+                    headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+                }
+                const response = await fetch(`/api/posts?id=${encodeURIComponent(postId)}`, { headers });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.posts && data.posts.length > 0) {
+                        card = mapVictorianImages([data.posts[0]])[0];
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching single post for detail view:", err);
             }
-            const response = await fetch(`/api/posts?id=${encodeURIComponent(cardId)}`, { headers });
-            if (response.ok) {
-                const data = await response.json();
-                if (data.posts && data.posts.length > 0) {
-                    card = mapVictorianImages([data.posts[0]])[0];
+        }
+        
+        const container = document.getElementById('post-detail-layout-container');
+        if (!container) return;
+        
+        if (!card) {
+            container.innerHTML = `<div class="pd-echo-empty" style="padding: 4rem 0;">The creation has vanished into the wind.</div>`;
+            return;
+        }
+
+        // ── Data prep ──
+        const imgSrc = card.img || card.imagePath;
+        const bodyHtml = (card.body || '').replace(/\n/g, '<br>');
+        const authorAvatar = getAvatarHtml(card.authorAvatarId || 'avatar-raven');
+        const postsCount = card.authorPostCount || card.authorPostsCount || 0;
+        const authorLevelTitle = window.getPoeticTitle ? window.getPoeticTitle(postsCount) : 'Silent Observer';
+        const isLiked = card.liked;
+        const resonancesCount = card.likes || 0;
+
+        let dateStr = '';
+        try {
+            const dateVal = card.createdAt || card.timestamp;
+            if (dateVal) {
+                const d = new Date(dateVal);
+                if (!isNaN(d.getTime())) {
+                    dateStr = d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
                 }
             }
-        } catch (err) {
-            console.error("Error fetching single post for modal:", err);
-        }
-    }
-    if (!card) return;
-    
-    activeModalCardId = cardId;
-    
-    // Set content and styles
-    modalCat.innerText = card.category;
-    modalTitle.innerText = card.title;
-    modalBody.innerText = card.body;
-    modalAuthor.innerHTML = `By ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}`;
-    
-    // Apply styling themes matching card
-    const modalContent = modal.querySelector('.modal-content');
-    modalContent.className = `glass modal-content ${card.theme} ${card.font}`;
-    
-    // Clear comment input
-    const inputEl = document.getElementById('modal-echo-input');
-    if (inputEl) inputEl.value = '';
-    
-    // Hide or show comment input based on user login
-    const inputGroup = document.getElementById('modal-echo-input-group');
-    if (inputGroup) {
-        if (sessionState.user) {
-            inputGroup.classList.remove('hidden');
+        } catch (e) {}
+
+        const backdropHtml = card.backdrop && card.backdrop !== 'none'
+            ? `<div class="card-backdrop-overlay ${escapeHTML(card.backdrop)}">${card.backdrop === 'stars' ? '<span class="star-decor-1"></span><span class="star-decor-2"></span>' : ''}</div>`
+            : '';
+
+        let genreClass = 'pd-genre-creation';
+        if (card.category === 'poetry') genreClass = 'pd-genre-poetry';
+        else if (card.category === 'journal') genreClass = 'pd-genre-journal';
+
+        // ── Dynamic Font & Line-Height Scaling based on text length ──
+        const bodyLength = card.body ? card.body.length : 0;
+        let proseStyle = '';
+        
+        if (card.category === 'journal') {
+            let fontSize = '16px';
+            let lineHeight = '1.8';
+            
+            if (bodyLength > 600) {
+                fontSize = '13.5px';
+                lineHeight = '1.6';
+            } else if (bodyLength > 300) {
+                fontSize = '14.8px';
+                lineHeight = '1.7';
+            }
+            
+            proseStyle = `font-family: 'Special Elite', monospace; font-size: ${fontSize} !important; line-height: ${lineHeight} !important; margin-top: 1rem !important; padding: 0.5rem 0 !important;`;
+        } else if (card.category === 'poetry') {
+            let fontSize = '17px';
+            let lineHeight = '1.75';
+            
+            if (bodyLength > 600) {
+                fontSize = '14px';
+                lineHeight = '1.55';
+            } else if (bodyLength > 300) {
+                fontSize = '15.5px';
+                lineHeight = '1.65';
+            }
+            
+            proseStyle = `font-style: italic; text-align: left; display: inline-block; margin: 0 auto; font-size: ${fontSize} !important; line-height: ${lineHeight} !important; color: var(--ink-mid);`;
         } else {
-            inputGroup.classList.add('hidden');
+            // creation / standard
+            let fontSize = '16px';
+            let lineHeight = '1.7';
+            
+            if (bodyLength > 600) {
+                fontSize = '14.2px';
+                lineHeight = '1.55';
+            }
+            proseStyle = `font-size: ${fontSize} !important; line-height: ${lineHeight} !important;`;
         }
+
+        // ── Render ──
+        container.innerHTML = `
+
+            <!-- Back navigation link (Victorian styled) -->
+            <div style="margin-bottom: 1.5rem; text-align: left;">
+                <a href="javascript:history.back()" class="link-invitation" style="padding: 0.4rem 1.2rem; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <span>❦ Return to Sanctuary</span>
+                </a>
+            </div>
+
+            <!-- Integrated work card with theme styles -->
+            <div class="glass gallery-card ${card.theme || ''} ${card.font || ''} ${genreClass}" style="margin-bottom: 1rem; transform: none; pointer-events: auto; cursor: default;">
+                ${backdropHtml}
+                
+                <!-- Integrated Author Header -->
+                <div class="gallery-card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem;">
+                    <div style="display: flex; align-items: center; gap: 0.7rem;">
+                        <div class="gallery-card-avatar" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">
+                            ${authorAvatar}
+                        </div>
+                        <div class="gallery-card-meta">
+                            <div class="gallery-card-author-row">
+                                <span class="gallery-card-author" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">
+                                    ${escapeHTML(card.author)}${getVerifiedBadgeHtml(card.authorUsername)}
+                                </span>
+                            </div>
+                            <div class="gallery-card-date-row">
+                                <span class="gallery-card-level">${escapeHTML(authorLevelTitle)}</span>
+                                <span class="gallery-card-separator">·</span>
+                                <span class="gallery-card-date">${dateStr}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="gallery-card-body" style="padding: 2.2rem 1.8rem !important; cursor: default;">
+                    <span class="card-footer-category" style="font-family: 'Special Elite', monospace; font-size: 0.75rem; text-transform: uppercase; color: var(--peach); letter-spacing: 0.1em; display: block; margin-bottom: 0.8rem;">
+                        ${escapeHTML(card.category || '')}
+                    </span>
+                    <h2 class="card-title" style="font-size: clamp(1.7rem, 4vw, 2.4rem); font-family: inherit; color: var(--ink); border: none; padding: 0; margin-top: 0.2rem; margin-bottom: 1.5rem;">
+                        ${escapeHTML(card.title)}
+                    </h2>
+                    ${imgSrc ? `
+                    <div class="writer-image-preview" style="margin-bottom: 1.5rem; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--peach-border);">
+                        <img src="${imgSrc}" alt="${escapeHTML(card.title)}" style="width: 100%; height: auto; display: block; filter: sepia(0.12) contrast(1.05);">
+                    </div>` : ''}
+                    <div class="modal-body-prose" style="${proseStyle}">
+                        ${bodyHtml}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action bar (Positioned at bottom of card, compact vertical space) -->
+            <div class="pd-action-bar" style="display: flex; align-items: center; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--ink-rule); border-bottom: 1px solid var(--ink-rule); margin-bottom: 2rem; margin-top: 0.5rem;">
+                <button class="btn-card-action btn-like ${isLiked ? 'liked' : ''}" onclick="window.toggleDetailPostLike('${card.id}')" aria-label="Resonate" style="font-size: 0.95rem; padding: 0.4rem 0.7rem; cursor: pointer;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span id="detail-likes-count">${resonancesCount} ${resonancesCount === 1 ? 'resonance' : 'resonances'}</span>
+                </button>
+                <span class="pd-comment-count" style="font-family: 'EB Garamond', serif; font-size: 0.95rem; color: var(--ink-faded); font-style: italic; display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span id="detail-comment-count-el">echoes</span>
+                </span>
+            </div>
+
+            <!-- Comments section -->
+            <div class="pd-comments-section">
+                <p class="pd-comments-heading">Echoes in the Hallway</p>
+
+                <!-- Comment input (shown only when logged in) -->
+                <div id="detail-echo-input-group-el" class="pd-comment-input-row" style="display: none;">
+                    <div class="pd-input-avatar">
+                        ${sessionState.user ? getAvatarHtml(sessionState.user.avatarId || 'avatar-raven') : ''}
+                    </div>
+                    <div class="pd-comment-input-wrap">
+                        <textarea id="detail-echo-input-el" class="pd-comment-textarea" rows="1"
+                            placeholder="Add your echo…"
+                            oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+                        ></textarea>
+                        <button class="pd-submit-echo-btn" onclick="window.submitDetailEcho('${card.id}')">Echo</button>
+                    </div>
+                </div>
+
+                <!-- Comments list -->
+                <div id="detail-echoes-list-el">
+                    <div class="pd-echo-empty">Gleaning echoes…</div>
+                </div>
+            </div>
+        `;
+
+        // Show comment input if logged in
+        const inputGroup = document.getElementById('detail-echo-input-group-el');
+        if (inputGroup && sessionState.user) {
+            inputGroup.style.display = 'flex';
+        }
+
+        // Load echoes
+        fetchAndRenderDetailEchoes(postId);
+
+    } catch (e) {
+        console.error("loadPostDetailView error:", e);
+        alert("loadPostDetailView error: " + e.message + "\nStack: " + e.stack);
+    }
+};
+
+
+async function fetchAndRenderDetailEchoes(postId) {
+    const echoesList = document.getElementById('detail-echoes-list-el');
+    if (!echoesList) return;
+
+    // Helper to build a comment item element
+    function buildCommentEl(avatarId, displayName, username, timeStr, body) {
+        const el = document.createElement('div');
+        el.className = 'pd-comment-item';
+        el.innerHTML = `
+            <div class="pd-comment-avatar">${getAvatarHtml(avatarId)}</div>
+            <div class="pd-comment-body-wrap">
+                <div class="pd-comment-meta-row">
+                    <span class="pd-comment-author" onclick="navigateToProfile('${escapeHTML(username)}')">
+                        ${escapeHTML(displayName)}${getVerifiedBadgeHtml(username)}
+                    </span>
+                    <span class="pd-comment-time">${timeStr}</span>
+                </div>
+                <div class="pd-comment-text">${escapeHTML(body)}</div>
+            </div>
+        `;
+        return el;
+    }
+
+    try {
+        if (location.protocol === 'file:') {
+            echoesList.innerHTML = '';
+            const mockComments = [
+                { authorDisplayName: 'Silent Poet', authorUsername: 'silent_poet', avatarId: 'avatar-moth', createdAt: Date.now() - 3600000 * 2, body: 'This resonates deeply with my soul. The night is quiet here too.' },
+                { authorDisplayName: 'Solitude Seeker', authorUsername: 'seeker', avatarId: 'avatar-pine', createdAt: Date.now() - 60000, body: 'Beautifully written. I found a moment of peace reading this.' }
+            ];
+            mockComments.forEach(c => {
+                echoesList.appendChild(buildCommentEl(c.avatarId, c.authorDisplayName, c.authorUsername, timeAgo(c.createdAt), c.body));
+            });
+            // Update comment count
+            const countEl = document.getElementById('detail-comment-count-el');
+            if (countEl) countEl.textContent = `${mockComments.length} echoes`;
+            return;
+        }
+
+        const response = await fetch(`/api/comments?postId=${encodeURIComponent(postId)}`);
+        if (response.ok) {
+            const data = await response.json();
+            echoesList.innerHTML = '';
+            const comments = data.comments || [];
+            // Update comment count
+            const countEl = document.getElementById('detail-comment-count-el');
+            if (countEl) countEl.textContent = `${comments.length} ${comments.length === 1 ? 'echo' : 'echoes'}`;
+
+            if (comments.length === 0) {
+                echoesList.innerHTML = '<div class="pd-echo-empty">Silence. No echoes whisper here yet.</div>';
+                return;
+            }
+            comments.forEach(c => {
+                echoesList.appendChild(buildCommentEl(c.avatarId, c.authorDisplayName, c.authorUsername, timeAgo(c.createdAt), c.body));
+            });
+        } else {
+            echoesList.innerHTML = '<div class="pd-echo-empty" style="color:var(--error)">Failed to fetch echoes.</div>';
+        }
+    } catch (err) {
+        console.error("Error fetching comments for detail view:", err);
+        echoesList.innerHTML = '<div class="pd-echo-empty" style="color:var(--error)">Error loading echoes.</div>';
+    }
+}
+
+window.submitDetailEcho = async function(postId) {
+    if (!sessionState.user || !postId) return;
+
+    const inputEl = document.getElementById('detail-echo-input-el');
+    if (!inputEl) return;
+
+    const commentText = inputEl.value.trim();
+    if (!commentText) return;
+
+    if (location.protocol === 'file:') {
+        const echoesList = document.getElementById('detail-echoes-list-el');
+        if (echoesList) {
+            // Clear placeholder if present
+            if (echoesList.querySelector('.pd-echo-empty')) echoesList.innerHTML = '';
+            const el = document.createElement('div');
+            el.className = 'pd-comment-item';
+            el.innerHTML = `
+                <div class="pd-comment-avatar">${getAvatarHtml(sessionState.user.avatarId || 'avatar-raven')}</div>
+                <div class="pd-comment-body-wrap">
+                    <div class="pd-comment-meta-row">
+                        <span class="pd-comment-author" onclick="navigateToProfile('${escapeHTML(sessionState.user.username)}')">
+                            ${escapeHTML(sessionState.user.displayName || sessionState.user.username)}${getVerifiedBadgeHtml(sessionState.user.username)}
+                        </span>
+                        <span class="pd-comment-time">just now</span>
+                    </div>
+                    <div class="pd-comment-text">${escapeHTML(commentText)}</div>
+                </div>
+            `;
+            echoesList.appendChild(el);
+        }
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/comments', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ postId, commentText })
+        });
+        if (response.ok) {
+            inputEl.value = '';
+            inputEl.style.height = 'auto';
+            await fetchAndRenderDetailEchoes(postId);
+        } else {
+            alert(await parseErrorResponse(response, "Failed to whisper echo."));
+        }
+    } catch (err) {
+        console.error("Error posting echo:", err);
+    }
+};
+
+window.toggleDetailPostLike = async function(postId) {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) before liking expressions.");
+        openAuthModal();
+        return;
     }
     
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden'; // freeze background scroll
+    if (location.protocol === 'file:') {
+        // Toggle like locally for file://
+        let card = db.creations.find(c => c.id === postId);
+        if (card) {
+            card.liked = !card.liked;
+            card.likes = card.liked ? (card.likes + 1) : Math.max(0, card.likes - 1);
+        }
+        window.loadPostDetailView(postId);
+        renderSanctuaryCards();
+        return;
+    }
     
-    // Load echoes
-    fetchAndRenderEchoes(cardId);
+    try {
+        const response = await fetch('/api/likes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ postId })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Reload local view info
+            window.loadPostDetailView(postId);
+            
+            // Keep creations array in sync
+            let card = db.creations.find(c => c.id === postId);
+            if (card) {
+                card.liked = data.liked;
+                card.likes = data.likes;
+            }
+            renderSanctuaryCards();
+            
+            if (currentMemoryUser) {
+                loadMemoryRoom(currentMemoryUser.username);
+            }
+        } else {
+            alert(await parseErrorResponse(response, "Failed to update like."));
+        }
+    } catch (err) {
+        console.error("Error toggling like in detail view:", err);
+    }
 };
 
 function closeModal() {
@@ -3642,6 +4002,27 @@ function renderCirclePosts(posts) {
 // --- DIRECT MESSAGES CONTROLLER ---
 window.activeChatPartner = null;
 let dmInterval = null;
+window.activeChatReplyTarget = null;
+
+function parseMessageBody(body) {
+    try {
+        if (body.startsWith('{') && body.endsWith('}')) {
+            const data = JSON.parse(body);
+            if (data && (data.text !== undefined || data.body !== undefined)) {
+                return {
+                    text: data.text || data.body || '',
+                    replyTo: data.replyTo || null,
+                    reaction: data.reaction || null
+                };
+            }
+        }
+    } catch (e) {}
+    return {
+        text: body,
+        replyTo: null,
+        reaction: null
+    };
+}
 
 window.loadInbox = async function() {
     if (!sessionState.user) return;
@@ -3657,7 +4038,11 @@ window.loadInbox = async function() {
         const response = await fetch('/api/messages?list=true', { headers });
         if (response.ok) {
             const data = await response.json();
-            renderInboxList(data.inbox);
+            const sanitizedInbox = data.inbox.map(item => {
+                const parsed = parseMessageBody(item.body);
+                return { ...item, body: parsed.text };
+            });
+            renderInboxList(sanitizedInbox);
         }
     } catch (err) {
         console.error("Error loading chat inbox:", err);
@@ -3705,6 +4090,7 @@ window.openChat = async function(targetUsername) {
     if (!sessionState.user) return;
     
     window.activeChatPartner = targetUsername;
+    window.clearReplyTarget();
     
     const emptyState = document.getElementById('chat-empty-state-el');
     const activePane = document.getElementById('chat-active-pane-el');
@@ -3713,13 +4099,11 @@ window.openChat = async function(targetUsername) {
         activePane.classList.remove('hidden');
     }
 
-    // Toggle has-active-chat class for mobile view switching
     const chatLayout = document.querySelector('.chat-layout');
     if (chatLayout) {
         chatLayout.classList.add('has-active-chat');
     }
 
-    // Load and apply the saved chat mood from localStorage
     let savedMood = 'mist';
     try {
         const stored = localStorage.getItem('ravenhouse_chat_moods');
@@ -3733,27 +4117,23 @@ window.openChat = async function(targetUsername) {
     if (typeof applyChatMood === 'function') {
         applyChatMood(savedMood);
     } else {
-        // Fallback if defined later
         const activePane = document.getElementById('chat-active-pane-el');
         if (activePane) {
             activePane.className = `chat-theme-${savedMood}`;
         }
     }
 
-    // Instantly show details of the partner
     document.getElementById('chat-partner-name-el').innerText = "Loading...";
     document.getElementById('chat-partner-username-el').innerText = `@${targetUsername}`;
     document.getElementById('chat-partner-avatar-el').innerText = targetUsername.substring(0, 2).toUpperCase();
 
-    // Fetch conversation messages
     await fetchChatMessages();
-    
-    // Refresh inbox list so that active styling is set and unread markers disappear
     window.loadInbox();
 };
 
 window.closeActiveChat = function() {
     window.activeChatPartner = null;
+    window.clearReplyTarget();
     const emptyState = document.getElementById('chat-empty-state-el');
     const activePane = document.getElementById('chat-active-pane-el');
     if (emptyState && activePane) {
@@ -3761,7 +4141,6 @@ window.closeActiveChat = function() {
         activePane.classList.add('hidden');
     }
 
-    // Toggle has-active-chat class for mobile view switching
     const chatLayout = document.querySelector('.chat-layout');
     if (chatLayout) {
         chatLayout.classList.remove('has-active-chat');
@@ -3801,6 +4180,7 @@ async function fetchChatMessages() {
 
 function renderChatMessages(messages) {
     const feed = document.getElementById('chat-messages-feed-el');
+    if (!feed) return;
     const isAtBottom = feed.scrollHeight - feed.clientHeight <= feed.scrollTop + 60;
     
     feed.innerHTML = '';
@@ -3811,22 +4191,80 @@ function renderChatMessages(messages) {
 
     messages.forEach(msg => {
         const row = document.createElement('div');
+        row.id = `msg-${msg.id}`;
         const isSent = msg.senderUsername === sessionState.user.username;
         row.className = `chat-msg-row ${isSent ? 'sent' : 'received'}`;
 
         const date = new Date(msg.sentAt);
         const timeStr = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
+        const parsed = parseMessageBody(msg.body);
+        let replyHtml = '';
+        if (parsed.replyTo) {
+            replyHtml = `
+                <div class="chat-bubble-reply-quote" onclick="window.scrollToParentMessage('${parsed.replyTo.id}')">
+                    <span class="chat-bubble-reply-sender">@${escapeHTML(parsed.replyTo.sender)}</span>
+                    <span class="chat-bubble-reply-body">${escapeHTML(parsed.replyTo.text)}</span>
+                </div>
+            `;
+        }
+        const reactionHtml = parsed.reaction 
+            ? `<div class="chat-bubble-reaction-badge" onclick="event.stopPropagation(); window.toggleMessageReaction('${msg.id}')">${parsed.reaction}</div>`
+            : '';
+        const escapedTextForParam = parsed.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
         row.innerHTML = `
-            <div class="chat-bubble">
-                <div>${escapeHTML(msg.body)}</div>
-                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem;">
+            <div class="chat-bubble" ondblclick="window.toggleMessageReaction('${msg.id}')">
+                ${replyHtml}
+                <div class="chat-bubble-text" style="word-break: break-word; font-family: inherit;">${escapeHTML(parsed.text)}</div>
+                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem; margin-top: 0.15rem;">
                     <span class="chat-msg-time">${timeStr}</span>
                     ${isSent ? `<span class="chat-msg-status ${msg.isRead ? 'read' : 'unread'}" title="${msg.isRead ? 'Read' : 'Sent'}">${msg.isRead ? '✦' : '✧'}</span>` : ''}
                 </div>
+                ${reactionHtml}
             </div>
+            <button class="chat-msg-reply-trigger" onclick="window.setReplyTarget('${msg.id}', '${escapeHTML(msg.senderUsername)}', '${escapedTextForParam}')" title="Reply">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 17 4 12 9 7"></polyline>
+                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+                </svg>
+            </button>
         `;
         feed.appendChild(row);
+
+        const bubble = row.querySelector('.chat-bubble');
+        if (bubble) {
+            let startX = 0;
+            let currentX = 0;
+            let isSwiping = false;
+
+            bubble.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].clientX;
+                bubble.style.transition = 'none';
+            }, { passive: true });
+
+            bubble.addEventListener('touchmove', (e) => {
+                currentX = e.touches[0].clientX;
+                const diffX = currentX - startX;
+                if (diffX > 0) {
+                    isSwiping = true;
+                    bubble.style.transform = `translateX(${Math.min(diffX, 60)}px)`;
+                }
+            }, { passive: true });
+
+            bubble.addEventListener('touchend', () => {
+                bubble.style.transition = 'transform 0.25s cubic-bezier(0.1, 0.8, 0.2, 1)';
+                const diffX = currentX - startX;
+                if (isSwiping && diffX > 45) {
+                    window.setReplyTarget(msg.id, msg.senderUsername, parsed.text);
+                    if (window.triggerHaptic) window.triggerHaptic('light');
+                }
+                bubble.style.transform = 'translateX(0)';
+                startX = 0;
+                currentX = 0;
+                isSwiping = false;
+            });
+        }
     });
 
     if (isAtBottom || feed.innerHTML.includes('A silence hangs')) {
@@ -3834,17 +4272,82 @@ function renderChatMessages(messages) {
     }
 }
 
+window.clearReplyTarget = function() {
+    window.activeChatReplyTarget = null;
+    const bar = document.getElementById('chat-reply-preview-bar-el');
+    if (bar) bar.classList.add('hidden');
+};
+
+window.setReplyTarget = function(msgId, senderUsername, messageText) {
+    window.activeChatReplyTarget = { id: msgId, sender: senderUsername, text: messageText };
+    const bar = document.getElementById('chat-reply-preview-bar-el');
+    const bodyEl = document.getElementById('chat-reply-body-el');
+    const titleEl = document.getElementById('chat-reply-title-el');
+    if (bar && bodyEl && titleEl) {
+        titleEl.innerText = `Replying to @${senderUsername}`;
+        bodyEl.innerText = messageText;
+        bar.classList.remove('hidden');
+    }
+    const textarea = document.getElementById('chat-input-textarea');
+    if (textarea) textarea.focus();
+};
+
+window.scrollToParentMessage = function(msgId) {
+    const target = document.getElementById(`msg-${msgId}`);
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('chat-msg-flash');
+        setTimeout(() => target.classList.remove('chat-msg-flash'), 1500);
+    }
+};
+
+window.toggleMessageReaction = async function(msgId) {
+    if (!sessionState.user) return;
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const response = await fetch(`/api/messages?username=${encodeURIComponent(window.activeChatPartner)}`, { headers });
+        if (response.ok) {
+            const data = await response.json();
+            const msg = data.messages.find(m => m.id === msgId);
+            if (msg) {
+                let parsedText = '', replyTo = null, reaction = null;
+                try {
+                    const b = JSON.parse(msg.body);
+                    parsedText = b.text || ''; replyTo = b.replyTo || null; reaction = b.reaction || null;
+                } catch(e) { parsedText = msg.body; }
+                const newReaction = (reaction === '❤️') ? null : '❤️';
+                const updatedBody = JSON.stringify({ text: parsedText, replyTo, reaction: newReaction });
+                
+                const patchResp = await fetch('/api/messages', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'X-Auth-Username': sessionState.user.username, 'X-Auth-Password-Hash': sessionState.user.passwordHash },
+                    body: JSON.stringify({ messageId: msgId, newBody: updatedBody })
+                });
+                if (patchResp.ok) {
+                    if (window.triggerHaptic) window.triggerHaptic('selection');
+                    await fetchChatMessages();
+                }
+            }
+        }
+    } catch (err) { console.error("Error toggling reaction:", err); }
+};
+
 window.sendDirectMessage = async function() {
     if (!sessionState.user || !window.activeChatPartner) return;
-
     const textarea = document.getElementById('chat-input-textarea');
     if (!textarea) return;
-
     const text = textarea.value.trim();
     if (!text) return;
-
     const sendBtn = document.querySelector('.btn-chat-send');
     if (sendBtn) sendBtn.disabled = true;
+
+    let finalBody = text;
+    if (window.activeChatReplyTarget) {
+        finalBody = JSON.stringify({ text: text, replyTo: window.activeChatReplyTarget });
+    }
 
     try {
         const response = await fetch('/api/messages', {
@@ -3854,10 +4357,10 @@ window.sendDirectMessage = async function() {
                 'X-Auth-Username': sessionState.user.username,
                 'X-Auth-Password-Hash': sessionState.user.passwordHash
             },
-            body: JSON.stringify({ recipientUsername: window.activeChatPartner, messageText: text })
+            body: JSON.stringify({ recipientUsername: window.activeChatPartner, messageText: finalBody })
         });
-
         if (response.ok) {
+            window.clearReplyTarget();
             textarea.value = '';
             if (window.triggerHaptic) window.triggerHaptic('light');
             await fetchChatMessages();

@@ -277,3 +277,65 @@ export async function onRequestPost(context) {
         });
     }
 }
+
+export async function onRequestPatch(context) {
+    const { env, request } = context;
+    const db = env.DB;
+
+    if (!db) {
+        return new Response(JSON.stringify({ error: "Database binding 'DB' is missing." }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
+    try {
+        const user = await getAuthUser(request, db, env);
+        if (!user) {
+            return new Response(JSON.stringify({ error: "Unauthorized." }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const body = await request.json();
+        const { messageId, newBody } = body;
+
+        if (!messageId || newBody === undefined) {
+            return new Response(JSON.stringify({ error: "Message ID and new body are required." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const selfLower = user.username.trim().toLowerCase();
+
+        // Verify user is either sender or receiver of the message
+        const message = await db.prepare("SELECT * FROM direct_messages WHERE id = ? AND (sender_username = ? OR recipient_username = ?)")
+            .bind(messageId, selfLower, selfLower)
+            .first();
+
+        if (!message) {
+            return new Response(JSON.stringify({ error: "Message not found or access denied." }), {
+                status: 404,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        // Update body (which stores serialized JSON containing text, replyTo, and reaction)
+        await db.prepare("UPDATE direct_messages SET body = ? WHERE id = ?")
+            .bind(newBody.trim(), messageId)
+            .run();
+
+        return new Response(JSON.stringify({ success: true }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+    } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}

@@ -469,16 +469,25 @@ body.light-mode .hero-content p { color: #5C3D28; }
   color: var(--peach);
   border-radius: var(--radius-sm);
   background: rgba(255,248,240,.08);
-  backdrop-filter: blur(4px);
   transition: background var(--t-med), color var(--t-fast), box-shadow var(--t-med);
 }
 body.light-mode .link-invitation {
   background: rgba(255,248,240,.55);
+  box-shadow: 0 4px 12px rgba(92,61,40,.08);
+  color: #5C3D28;
+  border-color: #5C3D28;
+}
+body.light-mode .link-invitation:hover {
+  background: #FFF8F0;
+  color: var(--peach);
+  border-color: var(--peach);
+  box-shadow: 0 6px 16px rgba(230,185,170,.25);
 }
 .link-invitation:hover {
-  background: var(--peach);
-  color: #fff;
-  box-shadow: 0 4px 20px rgba(200,100,60,.3);
+  background: rgba(255,248,240,.15);
+  color: var(--peach-hover);
+  border-color: var(--peach-hover);
+  box-shadow: 0 8px 24px rgba(230, 185, 170, 0.2);
 }
 
 /* ─── Threshold ─────────────────────────────────────────────────────────── */
@@ -2785,3 +2794,560 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .nav-actions { gap: .4rem; }
   .btn-theme-toggle, .btn-search-trigger, .btn-breezes-trigger { width: 30px; height: 30px; }
 }
+
+/* ─── Post Detail Layout ─── */
+
+/* Outer view wrapper */
+#post-detail {
+  padding-top: 80px;
+  padding-bottom: 80px;
+  min-height: 100vh;
+}
+
+/* Centered reading column — like Medium/Substack */
+.post-detail-column {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+
+
+/* ── Comments Section ── */
+.pd-comments-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pd-comments-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+  margin: 0 0 1.2rem 0;
+  letter-spacing: 0.03em;
+}
+
+/* Comment input row (Twitter/Instagram style) */
+.pd-comment-input-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+.pd-input-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--peach-border);
+  background: var(--bg-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.pd-comment-input-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pd-comment-textarea {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--ink-rule);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem;
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95rem;
+  color: var(--ink);
+  resize: none;
+  min-height: 40px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.pd-comment-textarea:focus { border-color: var(--peach-border); }
+.pd-comment-textarea::placeholder { color: var(--ink-faded); }
+
+.pd-submit-echo-btn {
+  align-self: flex-end;
+  padding: 0.35rem 1.1rem;
+  font-size: 0.82rem;
+  font-family: 'Special Elite', monospace;
+  letter-spacing: 0.05em;
+  background: var(--peach);
+  color: var(--bg-base);
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.pd-submit-echo-btn:hover { opacity: 0.85; }
+
+/* Individual comment item (Twitter reply style) */
+.pd-comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ink-rule);
+}
+.pd-comment-item:last-child { border-bottom: none; }
+
+.pd-comment-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--peach-border);
+  background: var(--bg-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pd-comment-body-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.pd-comment-meta-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.pd-comment-author {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pd-comment-author:hover { color: var(--peach); }
+
+.pd-comment-time {
+  font-size: 0.72rem;
+  color: var(--ink-faded);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.pd-comment-text {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95rem;
+  color: var(--ink-mid);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* Empty / loading states */
+.pd-echo-empty {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--ink-faded);
+  font-family: 'EB Garamond', serif;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+/* Mobile */
+@media (max-width: 680px) {
+  .post-detail-column {
+    padding: 0 1rem;
+  }
+  .pd-content-card {
+    padding: 1.4rem 1.2rem;
+    border-radius: var(--radius-sm);
+  }
+  .pd-author-row {
+    flex-wrap: wrap;
+  }
+  .pd-date {
+    width: 100%;
+    margin-left: 0;
+    padding-left: calc(42px + 0.9rem);
+  }
+}
+
+/* ─── Genre-Specific Layouts (Poetry Boxed vs Journal Diary) ─── */
+
+/* 1. Poetry: Closed Box / Framed Format */
+.pd-genre-poetry {
+  text-align: center !important;
+  border: 1px solid var(--ink-rule) !important;
+  /* Closed framed box effect using inset box-shadow */
+  box-shadow: inset 0 0 0 4px var(--bg-surface), inset 0 0 0 5px var(--peach-border), var(--shadow-card) !important;
+  padding: clamp(2rem, 6vw, 4.5rem) !important;
+}
+.pd-genre-poetry .gallery-card-header {
+  border-bottom: 1px dashed var(--ink-rule) !important;
+  justify-content: center;
+}
+.pd-genre-poetry .gallery-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 2rem !important;
+}
+.pd-genre-poetry .modal-body-prose {
+  font-style: italic;
+  text-align: left;
+  display: inline-block;
+  margin: 0 auto;
+  line-height: 2 !important;
+  color: var(--ink-mid);
+}
+
+/* 2. Journal: Clean Book Diary Page Format (Handcrafted & High Contrast) */
+.pd-genre-journal {
+  background-color: #FAF6F0 !important; /* Warm cotton rag paper background */
+  border: 1px solid var(--ink-rule) !important;
+  border-left: 4px solid var(--peach-border) !important; /* Elegant spine accent border */
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: 3rem 2.2rem !important;
+}
+
+body:not(.light-mode) .pd-genre-journal {
+  background-color: #161311 !important; /* Moody dark warm paper */
+  border-color: var(--ink-rule) !important;
+  border-left-color: var(--peach-border) !important;
+}
+
+/* Header inside notebook */
+.pd-genre-journal .gallery-card-header {
+  border-bottom: 1px solid var(--ink-rule) !important;
+  padding: 0 0 1rem 0 !important;
+  background: transparent !important;
+}
+
+/* Body content inside notebook */
+.pd-genre-journal .gallery-card-body {
+  padding: 1.5rem 0 0 0 !important;
+  background: transparent !important;
+}
+
+/* Diary Typewriter Text styles */
+.pd-genre-journal .modal-body-prose {
+  font-family: 'Special Elite', monospace;
+  font-size: 0.95rem !important;
+  line-height: 1.8 !important;
+  color: var(--ink-mid) !important; /* High contrast, comfortable to read */
+  letter-spacing: -0.01em;
+  padding: 0.5rem 0 !important;
+  margin-top: 1rem !important;
+}
+
+/* Polaroid image styling for diary pictures */
+.pd-genre-journal .writer-image-preview {
+  background: #FFF8F2 !important; /* Polaroid white margin */
+  padding: 12px 12px 28px 12px !important;
+  border: 1px solid var(--ink-rule) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1) !important;
+  transform: rotate(-1.5deg); /* Slightly tilted picture card */
+  max-width: 90%;
+  margin: 2rem auto !important;
+  transition: transform var(--t-med);
+}
+
+body:not(.light-mode) .pd-genre-journal .writer-image-preview {
+  background: #1F1B18 !important; /* Dark warm polaroid margin */
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3) !important;
+}
+
+.pd-genre-journal .writer-image-preview img {
+  border: 1px solid rgba(0,0,0,0.05) !important;
+  border-radius: 1px !important;
+}
+
+
+/* 3. Creation: Framed Gallery Artwork format */
+.pd-genre-creation {
+  border: 1px solid var(--ink-rule) !important;
+  padding: 2.5rem 2.2rem !important;
+}
+.pd-genre-creation .writer-image-preview {
+  border: 8px solid var(--bg-deep) !important;
+  outline: 1px solid var(--ink-rule);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  margin-bottom: 2rem;
+}
+
+/* ─── Genre-Specific Mobile Optimizations ─── */
+@media (max-width: 680px) {
+  /* Journal mobile diary layout */
+  .pd-genre-journal {
+    padding: 1.8rem 1.2rem !important;
+    box-shadow: var(--shadow-card) !important;
+  }
+  
+  .pd-genre-journal .gallery-card-header {
+    padding: 0 0 0.8rem 0 !important;
+  }
+  
+  .pd-genre-journal .gallery-card-body {
+    padding: 1rem 0 0 0 !important;
+  }
+  
+  .pd-genre-journal .modal-body-prose {
+    font-size: 0.88rem !important; /* Slightly smaller text for better wrapping flow */
+    line-height: 1.6 !important;
+    margin-top: 0.8rem !important;
+  }
+
+  /* Poetry mobile layout */
+  .pd-genre-poetry {
+    padding: 2rem 1.2rem !important;
+  }
+}
+
+/* ─── Direct Messages Custom Features (Reply & Double-Click Reaction) ─── */
+
+/* Chat message row position relative to support reply buttons and touch swiping */
+.chat-msg-row {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  margin-bottom: 0.75rem !important;
+  width: 100% !important;
+  transition: transform 0.2s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+/* Reply trigger button positioned next to bubble */
+.chat-msg-reply-trigger {
+  background: none;
+  border: none;
+  color: var(--ink-faded);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s, background-color 0.2s;
+  padding: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chat-msg-reply-trigger:hover {
+  color: var(--peach);
+  background-color: rgba(230, 185, 170, 0.12);
+}
+
+.chat-msg-row:hover .chat-msg-reply-trigger {
+  opacity: 0.75;
+}
+
+.chat-msg-reply-trigger:active {
+  transform: scale(0.92);
+}
+
+/* Swipe indication layout rules */
+.chat-msg-row.sent {
+  justify-content: flex-end !important;
+}
+
+.chat-msg-row.received {
+  justify-content: flex-start !important;
+}
+
+/* Ensure reply trigger order aligns nicely with bubble orientation */
+.chat-msg-row.sent .chat-msg-reply-trigger {
+  order: -1; /* Place reply arrow on the left of sent bubbles */
+  margin-right: 0.4rem;
+}
+
+.chat-msg-row.received .chat-msg-reply-trigger {
+  order: 1; /* Place reply arrow on the right of received bubbles */
+  margin-left: 0.4rem;
+}
+
+/* Always show subtle reply triggers on touchscreen/no-hover devices */
+@media (hover: none) {
+  .chat-msg-reply-trigger {
+    opacity: 0.35;
+  }
+}
+
+/* Reply preview bar positioned above input field */
+.chat-reply-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1.5rem;
+  background-color: var(--bg-deep);
+  border-top: 1px solid var(--ink-rule);
+  font-family: 'EB Garamond', serif;
+  font-size: 0.92rem;
+  color: var(--ink-mid);
+  transition: max-height 0.2s ease-out, padding 0.2s ease-out;
+  max-height: 80px;
+  overflow: hidden;
+}
+
+.chat-reply-preview-bar.hidden {
+  display: none !important;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.chat-reply-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-reply-title {
+  font-weight: 600;
+  color: var(--peach);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chat-reply-body {
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-faded);
+  margin-top: 0.1rem;
+}
+
+.chat-reply-cancel {
+  background: none;
+  border: none;
+  color: var(--ink-faded);
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+}
+
+.chat-reply-cancel:hover {
+  color: var(--error);
+}
+
+/* Reply quote styled box nested inside chat bubbles */
+.chat-bubble-reply-quote {
+  background-color: rgba(0, 0, 0, 0.07);
+  border-left: 2px solid var(--peach-border);
+  padding: 0.35rem 0.6rem;
+  margin-bottom: 0.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: opacity 0.15s, background-color 0.15s;
+  text-align: left;
+}
+
+body:not(.light-mode) .chat-bubble-reply-quote {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.chat-bubble-reply-quote:hover {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+body:not(.light-mode) .chat-bubble-reply-quote:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.chat-bubble-reply-sender {
+  font-weight: 600;
+  color: var(--peach);
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.1rem;
+}
+
+.chat-bubble-reply-body {
+  color: var(--ink-mid);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Double-click reaction badge floating at bottom edge of bubbles */
+.chat-bubble {
+  position: relative !important;
+}
+
+.chat-bubble-reaction-badge {
+  position: absolute;
+  bottom: -8px;
+  right: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--ink-rule);
+  border-radius: var(--radius-pill);
+  padding: 1px 5px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+  z-index: 5;
+  animation: popIn 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+body:not(.light-mode) .chat-bubble-reaction-badge {
+  background-color: #1a1715;
+}
+
+.chat-bubble-reaction-badge:hover {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-md);
+}
+
+.chat-bubble-reaction-badge:active {
+  transform: scale(0.95);
+}
+
+/* Temporal flash animation when clicking on a reply quote to find parent message */
+.chat-msg-flash {
+  animation: flashHighlight 1.5s ease-out;
+}
+
+@keyframes flashHighlight {
+  0% {
+    background-color: rgba(230, 185, 170, 0.35);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+
+

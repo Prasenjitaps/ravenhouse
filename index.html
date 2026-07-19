@@ -700,6 +700,17 @@ And the smell of damp pine.</div>
         </section>
     </div>
 
+    <!-- ─── Post Detail View ─── -->
+    <div id="post-detail-view" class="app-view hidden">
+        <section id="post-detail">
+            <div class="post-detail-column">
+                <div id="post-detail-layout-container">
+                    <!-- Filled dynamically via loadPostDetailView() -->
+                </div>
+            </div>
+        </section>
+    </div>
+
     <!-- ─── Whispers View (Direct Messages) ─── -->
     <div id="messages-view" class="app-view hidden">
         <section id="messages">
@@ -752,6 +763,15 @@ And the smell of damp pine.</div>
 
                             <div class="chat-messages-feed" id="chat-messages-feed-el">
                                 <!-- Filled dynamically via JS -->
+                            </div>
+
+                            <!-- Chat Reply Preview Bar -->
+                            <div class="chat-reply-preview-bar hidden" id="chat-reply-preview-bar-el">
+                                <div class="chat-reply-info">
+                                    <span class="chat-reply-title" id="chat-reply-title-el">Replying to</span>
+                                    <span class="chat-reply-body" id="chat-reply-body-el"></span>
+                                </div>
+                                <button class="chat-reply-cancel" onclick="window.clearReplyTarget()" aria-label="Cancel reply">×</button>
                             </div>
 
                             <div class="chat-input-bar">
