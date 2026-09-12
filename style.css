@@ -35,7 +35,7 @@
   --radius-sm:      8px;
   --radius-md:      14px;
   --radius-lg:      20px;
-  --radius-pill:    999px;
+  --radius-pill:    6px;
   --ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast:    0.15s var(--ease-out);
   --t-med:     0.28s var(--ease-out);
@@ -149,7 +149,7 @@ h1, h2, h3, h4 {
    NAVIGATION
    ═══════════════════════════════════════════════════════════════════════════ */
 .glass-nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  position: sticky; top: 0; left: 0; right: 0; z-index: 900;
   background: var(--bg-nav);
   backdrop-filter: blur(16px) saturate(1.1);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
@@ -401,50 +401,67 @@ section { padding: 6rem 0; }
    HERO
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* DARK (default — no light-mode class) */
 .hero {
-  min-height: 85vh;
+  padding: 3.5rem 1.5rem 1.8rem;
   position: relative;
   display: flex; align-items: center; justify-content: center;
   text-align: center; overflow: hidden;
   background: var(--bg-base);
-  border-bottom: 1px solid var(--ink-rule);
 }
 
-.hero-content { max-width: 580px; padding: 2rem; position: relative; z-index: 2; }
+.hero-content { max-width: 600px; padding: 0.5rem 1rem; position: relative; z-index: 2; margin: 0 auto; }
 
-/* Hero text — always explicit so it's readable on any background */
+.hero-house-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 6px;
+  background: var(--peach-pale);
+  border: 1px solid var(--peach-border);
+  color: var(--peach);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  letter-spacing: 0.03em;
+}
+
 .hero-content h1 {
   font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(3rem, 7vw, 5rem);
-  font-weight: 300; letter-spacing: .08em;
-  margin-bottom: 1.5rem;
+  font-size: clamp(2.8rem, 6vw, 4.2rem);
+  font-weight: 400; letter-spacing: .05em;
+  margin-bottom: 0.75rem;
   color: var(--ink);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .hero-content p {
   font-family: 'EB Garamond', serif;
-  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-  font-style: italic; line-height: 1.6; margin-bottom: 2.5rem;
+  font-size: clamp(1.1rem, 2.2vw, 1.25rem);
+  font-style: italic; line-height: 1.55; margin-bottom: 1.5rem;
   color: var(--ink-mid);
 }
 
 .link-invitation {
-  display: inline-block;
-  font-family: 'EB Garamond', serif;
-  font-size: 1.15rem; letter-spacing: .04em;
-  font-style: italic;
-  padding: .5rem 0;
-  border: none;
-  border-bottom: 1px solid var(--ink-faded);
-  color: var(--ink-mid);
-  background: none;
-  transition: color var(--t-fast), border-color var(--t-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  padding: 0.55rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid var(--peach-border);
+  color: var(--peach);
+  background: var(--peach-pale);
+  transition: all var(--t-fast);
 }
 .link-invitation:hover {
-  color: var(--peach);
-  border-bottom-color: var(--peach);
+  background: var(--peach);
+  color: #FFFDFD;
+  transform: translateY(-1px);
 }
 
 /* ─── Threshold ─────────────────────────────────────────────────────────── */
@@ -3380,7 +3397,7 @@ body.hello-kitty-theme::-webkit-scrollbar-track {
 }
 body.hello-kitty-theme::-webkit-scrollbar-thumb {
   background: var(--peach-muted);
-  border-radius: 999px;
+  border-radius: 6px;
   border: 2px solid var(--bg-deep);
 }
 body.hello-kitty-theme::-webkit-scrollbar-thumb:hover {
@@ -3452,7 +3469,7 @@ body.hello-kitty-theme .card-category {
   background: var(--peach-pale);
   color: var(--peach);
   font-weight: 600;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 0.2rem 0.75rem;
   border: 1px solid var(--peach-border);
 }
@@ -3481,14 +3498,14 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: #F3E4E1;
   border-bottom: 1px solid #E2CCC7;
   color: #55343E;
-  padding: 0.45rem 1rem;
+  padding: 0.32rem 1rem;
   font-family: 'Quicksand', sans-serif;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   position: relative;
   z-index: 910;
   box-shadow: 0 1px 4px rgba(160, 90, 105, 0.05);
@@ -3497,7 +3514,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 .hk-ticker-content {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -3506,13 +3523,13 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: #FFFDFD;
   border: 1px solid #E2CCC7;
   color: #C25B74;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -3520,26 +3537,27 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 .hk-ticker-timer {
   background: #E8D4D0;
   color: #352128;
-  padding: 0.15rem 0.55rem;
+  padding: 0.12rem 0.5rem;
   border-radius: 6px;
   font-weight: 700;
   letter-spacing: 0.04em;
   font-family: 'Fredoka', 'Quicksand', monospace;
+  font-size: 0.8rem;
 }
 
 .hk-ticker-btn {
   background: #FFFDFD;
   color: #C25B74;
   border: 1px solid #E2CCC7;
-  border-radius: 999px;
-  padding: 0.2rem 0.75rem;
+  border-radius: 6px;
+  padding: 0.18rem 0.65rem;
   font-family: 'Quicksand', sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: background var(--t-fast), border-color var(--t-fast);
 }
@@ -3564,240 +3582,370 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   color: #352128;
 }
 
-/* ─── Fateha Fazal Birthday Countdown Hero Section ──────────────────────── */
+/* ─── Fateha Fazal Birthday — Greeting Card Design ──────────────────────── */
 .fateha-countdown-section {
-  padding: 2.2rem 0 3.5rem;
+  padding: 1.5rem 0 3rem;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
-.fateha-countdown-card {
-  background: #FFFDFD;
-  border: 1.5px solid #EAD6D2;
-  border-radius: 24px;
-  padding: 2.4rem 2rem;
-  box-shadow: 0 8px 30px rgba(160, 90, 105, 0.06);
-  position: relative;
-  text-align: center;
-  max-width: 940px;
+/* ─── Greeting Card Envelope Wrapper ────────────────────────────────────── */
+.greeting-card-envelope {
+  max-width: 720px;
   margin: 0 auto;
-  transition: border-color var(--t-med), box-shadow var(--t-med);
+  position: relative;
+  padding-top: 1.8rem;
 }
 
-.fateha-countdown-card:hover {
-  border-color: #DFC0B9;
-  box-shadow: 0 10px 36px rgba(160, 90, 105, 0.09);
-}
-
-/* Card Decorative Ribbon Badge */
-.fateha-card-ribbon {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #C25B74;
-  color: #FFFDFD;
-  padding: 0.35rem 1.4rem;
-  border-radius: 999px;
-  font-family: 'Fredoka', 'Quicksand', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(194, 91, 116, 0.25);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  z-index: 3;
-}
-
-/* Mascot & Greeting Row */
-.fateha-mascot-header {
+/* ─── Ribbon Banner (across the top, outside the card) ──────────────────── */
+.greeting-ribbon-banner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  margin-top: 0.4rem;
-  margin-bottom: 1.4rem;
-  flex-wrap: wrap;
+  position: relative;
+  z-index: 4;
+  margin-bottom: -14px;
 }
 
-.fateha-mascot-avatar {
-  width: 95px;
-  height: 95px;
-  border-radius: 50%;
-  background: #FFFDFD;
-  border: 2px solid #E4C7C2;
-  box-shadow: 0 4px 14px rgba(160, 90, 105, 0.1);
-  overflow: hidden;
-  flex-shrink: 0;
+.ribbon-center {
+  background: #C25B74;
+  color: #FFFDFD;
+  padding: 0.45rem 1.6rem;
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 3px 10px rgba(194, 91, 116, 0.2);
+}
+
+.ribbon-center .svg-icon {
+  color: #FFFDFD;
+}
+
+.ribbon-tail-left,
+.ribbon-tail-right {
+  width: 28px;
+  height: 100%;
+  min-height: 32px;
   position: relative;
 }
 
-.fateha-mascot-avatar img {
+.ribbon-tail-left::before,
+.ribbon-tail-right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 100%;
+  min-height: 32px;
+  background: #AD4961;
+}
+
+.ribbon-tail-left::before {
+  right: 0;
+  clip-path: polygon(0 50%, 40% 0, 100% 0, 100% 100%, 40% 100%);
+}
+
+.ribbon-tail-right::before {
+  left: 0;
+  clip-path: polygon(0 0, 60% 0, 100% 50%, 60% 100%, 0 100%);
+}
+
+/* ─── The Greeting Card ─────────────────────────────────────────────────── */
+.greeting-card {
+  background: #FFFCFB;
+  border: 2px solid #E8CFC9;
+  padding: 3rem 2.5rem 2.5rem;
+  position: relative;
+  text-align: center;
+  box-shadow:
+    0 2px 0 #F0DDD8,
+    0 4px 0 #E8CFC9,
+    0 12px 40px rgba(160, 90, 105, 0.08);
+  transition: box-shadow 0.3s ease;
+}
+
+.greeting-card:hover {
+  box-shadow:
+    0 2px 0 #F0DDD8,
+    0 4px 0 #E8CFC9,
+    0 16px 50px rgba(160, 90, 105, 0.12);
+}
+
+/* ─── Lace Trim Borders ─────────────────────────────────────────────────── */
+.card-lace-trim {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 10px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.card-lace-top {
+  top: -1px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 6px,
+    #E8CFC9 6px,
+    #E8CFC9 7px
+  );
+  border-bottom: 1px solid #E8CFC9;
+  mask-image: radial-gradient(circle 5px at 5px 0, transparent 4.5px, black 5px);
+  mask-size: 10px 10px;
+  mask-position: 0 0;
+  -webkit-mask-image: radial-gradient(circle 5px at 5px 0, transparent 4.5px, black 5px);
+  -webkit-mask-size: 10px 10px;
+}
+
+.card-lace-bottom {
+  bottom: -1px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 6px,
+    #E8CFC9 6px,
+    #E8CFC9 7px
+  );
+  border-top: 1px solid #E8CFC9;
+  mask-image: radial-gradient(circle 5px at 5px 10px, transparent 4.5px, black 5px);
+  mask-size: 10px 10px;
+  -webkit-mask-image: radial-gradient(circle 5px at 5px 10px, transparent 4.5px, black 5px);
+  -webkit-mask-size: 10px 10px;
+}
+
+/* ─── Corner Ribbon Bows ────────────────────────────────────────────────── */
+.card-corner-bow {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.card-bow-tl {
+  top: -6px;
+  left: -6px;
+}
+
+.card-bow-tr {
+  top: -6px;
+  right: -6px;
+  transform: scaleX(-1);
+}
+
+/* ─── Card Interior Header (Mascot + Title) ─────────────────────────────── */
+.card-interior-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.card-mascot {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #E4C7C2;
+  box-shadow: 0 4px 12px rgba(160, 90, 105, 0.1);
+  flex-shrink: 0;
+}
+
+.card-mascot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.fateha-title-wrap {
+.card-greeting-text {
   text-align: left;
 }
 
-.fateha-tagline {
+.card-whisper {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  color: #C25B74;
+  gap: 0.35rem;
+  color: #B4848E;
   font-family: 'Quicksand', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 0.25rem;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.2rem;
 }
 
-.fateha-title {
+.card-main-title {
   font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2rem, 4.5vw, 2.85rem);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
   font-weight: 600;
   color: #2E1E24;
   line-height: 1.15;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.3rem;
 }
 
-.fateha-title .highlight-name {
+.card-highlight {
   color: #C25B74;
   font-weight: 700;
-}
-
-.fateha-date-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: #F7EBE8;
-  color: #8C3E52;
-  padding: 0.25rem 0.85rem;
-  border-radius: 999px;
-  font-family: 'Quicksand', sans-serif;
-  font-weight: 700;
-  font-size: 0.88rem;
-  border: 1px solid #E4C7C2;
-}
-
-.fateha-subtitle {
-  font-family: 'EB Garamond', 'Quicksand', serif;
-  font-size: 1.12rem;
   font-style: italic;
-  color: #684F57;
-  max-width: 620px;
-  margin: 0.8rem auto 1.8rem;
-  line-height: 1.55;
 }
 
-/* ─── Countdown Tiles Grid ──────────────────────────────────────────────── */
-.fateha-tiles-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.1rem;
-  max-width: 760px;
-  margin: 0 auto 2rem;
-}
-
-.fateha-tile {
-  background: #FAF4F2;
-  border-radius: 18px;
-  padding: 1.3rem 0.8rem 1.1rem;
-  border: 1px solid #EAD8D4;
-  box-shadow: 0 2px 8px rgba(160, 90, 105, 0.04);
-  position: relative;
-  overflow: hidden;
-  transition: transform var(--t-fast), border-color var(--t-fast);
-}
-
-.fateha-tile:hover {
-  transform: translateY(-2px);
-  border-color: #DFC0B9;
-  background: #FFFDFD;
-}
-
-.fateha-tile-icon {
+.card-date-line {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  color: #C25B74;
-  margin-bottom: 0.4rem;
-}
-
-.fateha-time-num {
-  font-family: 'Fredoka', 'Quicksand', monospace;
-  font-size: clamp(2.3rem, 5vw, 3.2rem);
-  font-weight: 600;
-  color: #C25B74;
-  line-height: 1;
-  margin-bottom: 0.35rem;
-  letter-spacing: -0.01em;
-  display: block;
-}
-
-.fateha-time-num.tick {
-  animation: numberTick 0.25s ease-out;
-}
-
-.fateha-time-label {
+  gap: 0.4rem;
+  color: #8C6A75;
   font-family: 'Quicksand', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #4A3038;
-  display: block;
-  margin-bottom: 0.15rem;
-}
-
-.fateha-time-sub {
-  font-family: 'Quicksand', sans-serif;
-  font-size: 0.72rem;
-  color: #9B818A;
+  font-size: 0.88rem;
   font-weight: 600;
-  display: block;
 }
 
-/* ─── Interactive Actions Row ───────────────────────────────────────────── */
-.fateha-actions-row {
+/* ─── Decorative Divider Ribbon ─────────────────────────────────────────── */
+.card-divider-ribbon {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 1.2rem;
+  gap: 0.8rem;
+  margin: 1.2rem 0;
 }
 
-.btn-fateha-action {
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: #E4C7C2;
+  max-width: 120px;
+}
+
+/* ─── Card Verse ────────────────────────────────────────────────────────── */
+.card-verse {
+  font-family: 'EB Garamond', 'Quicksand', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: #684F57;
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 0 auto 1.8rem;
+}
+
+/* ─── Countdown Row — Handwritten Card Style ────────────────────────────── */
+.card-countdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.card-countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: 0.8rem 0.6rem;
+  background: #FAF4F1;
+  border: 1px solid #EAD8D3;
+  position: relative;
+}
+
+.card-countdown-item::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  background: #C25B74;
+  opacity: 0.4;
+}
+
+.card-count-num {
+  font-family: 'Fredoka', 'Quicksand', monospace;
+  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  font-weight: 600;
+  color: #C25B74;
+  line-height: 1;
+  margin-bottom: 0.2rem;
+  display: block;
+}
+
+.card-count-num.tick {
+  animation: numberTick 0.25s ease-out;
+}
+
+.card-count-label {
   font-family: 'Quicksand', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.6rem 1.3rem;
-  border-radius: 999px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7A5A63;
+  display: block;
+}
+
+.card-count-dot {
+  display: flex;
+  align-items: center;
+  padding: 0 0.15rem;
+  opacity: 0.5;
+}
+
+/* ─── Card Footer Actions — Stamp / Embellishment Style ─────────────────── */
+.card-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px dashed #E4C7C2;
+}
+
+.card-action-btn {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.5rem 1.1rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  border: 1px solid transparent;
-  transition: all var(--t-fast);
+  gap: 0.4rem;
+  border: 1.5px solid #E4C7C2;
+  background: #FFFCFB;
+  color: #684F57;
+  transition: all 0.2s ease;
 }
 
-.btn-fateha-love {
+.card-action-btn:hover {
+  border-color: #C25B74;
+  color: #C25B74;
+  background: #FAF4F1;
+  transform: translateY(-1px);
+}
+
+.card-btn-love {
   background: #C25B74;
   color: #FFFDFD;
   border-color: #B44E67;
-  box-shadow: 0 2px 10px rgba(194, 91, 116, 0.22);
+  box-shadow: 0 2px 8px rgba(194, 91, 116, 0.2);
 }
-.btn-fateha-love:hover {
+
+.card-btn-love:hover {
   background: #AD4961;
-  transform: translateY(-1px);
+  color: #FFFDFD;
 }
-.btn-fateha-love:active {
+
+.card-btn-love:active {
   transform: scale(0.97);
 }
 
@@ -3805,52 +3953,36 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: #FAF4F2;
   color: #C25B74;
   border: 1px solid #E4C7C2;
-  padding: 0.12rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
-.btn-fateha-confetti {
-  background: #FFFDFD;
-  color: #C25B74;
-  border-color: #E4C7C2;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
-}
-.btn-fateha-confetti:hover {
-  background: #F7EBE8;
-  border-color: #C25B74;
+.card-btn-confetti {
+  border-style: dashed;
 }
 
-.btn-fateha-wish {
-  background: #F7EBE8;
-  color: #684F57;
-  border-color: #E4C7C2;
-}
-.btn-fateha-wish:hover {
-  background: #FFFDFD;
-  color: #C25B74;
-  border-color: #C25B74;
+.card-btn-preview {
+  font-size: 0.76rem;
+  color: #9B818A;
+  border-style: dotted;
 }
 
-.btn-fateha-preview {
-  background: #FFFDFD;
-  color: #8C6A75;
-  border: 1px dashed #D6B9B3;
-  font-size: 0.8rem;
-  padding: 0.55rem 1rem;
-}
-.btn-fateha-preview:hover {
-  background: #FAF4F2;
-  color: #C25B74;
-  border-color: #C25B74;
+/* ─── Kitty Watermark ───────────────────────────────────────────────────── */
+.card-kitty-watermark {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  pointer-events: none;
 }
 
 /* ─── Birthday Celebration Mode (Active on 21 Sept or Preview) ──────────── */
-.fateha-countdown-card.celebration-mode {
-  background: #FFFDFD;
-  border: 2px solid #C25B74;
-  box-shadow: 0 10px 40px rgba(194, 91, 116, 0.15);
+.greeting-card.celebration-mode {
+  border-color: #C25B74;
+  box-shadow:
+    0 2px 0 #D4738A,
+    0 4px 0 #C25B74,
+    0 16px 50px rgba(194, 91, 116, 0.15);
 }
 
 .celebration-banner {
@@ -3859,7 +3991,6 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   border: 1.5px solid #DFC4C0;
   color: #4A2832;
   padding: 1.2rem 1.5rem;
-  border-radius: 18px;
   margin-bottom: 1.6rem;
 }
 
@@ -3903,6 +4034,43 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 @keyframes floatPetal {
   0% { transform: translateY(0) scale(0.6); opacity: 1; }
   100% { transform: translateY(-100px) scale(1.1); opacity: 0; }
+}
+
+/* ─── Ribbon Dividers — Scatter between sections ────────────────────────── */
+.hk-ribbon-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1.2rem 0;
+  position: relative;
+}
+
+.hk-ribbon-divider .ribbon-line {
+  flex: 1;
+  max-width: 80px;
+  height: 1px;
+  background: #E4C7C2;
+}
+
+.hk-ribbon-divider .ribbon-bow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.5;
+  color: #C25B74;
+}
+
+/* Section header bow accents */
+.section-header .cottage-room-tag::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #C25B74;
+  opacity: 0.3;
+  margin-right: 0.2rem;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
 
 /* ─── Birthday Wishes Modal — Sweet Paper Letterpress ───────────────────── */
@@ -4021,7 +4189,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: #C25B74;
   color: #FFFDFD;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 0.65rem 1.5rem;
   font-family: 'Quicksand', sans-serif;
   font-size: 0.9rem;
@@ -4094,7 +4262,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 6px;
   font-family: 'Quicksand', 'Inter', sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
@@ -4111,21 +4279,31 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 
 /* ─── Responsive Adjustments for Mobile ─────────────────────────────────── */
 @media (max-width: 680px) {
-  .fateha-tiles-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.85rem;
+  .card-countdown-row {
+    gap: 0.4rem;
   }
-  .fateha-countdown-card {
-    padding: 1.8rem 1.1rem;
-    border-radius: 18px;
+  .card-countdown-item {
+    min-width: 60px;
+    padding: 0.6rem 0.4rem;
   }
-  .fateha-mascot-header {
+  .greeting-card {
+    padding: 2.2rem 1.2rem 2rem;
+  }
+  .card-interior-header {
     flex-direction: column;
     text-align: center;
   }
-  .fateha-title-wrap {
+  .card-greeting-text {
     text-align: center;
   }
+  .card-footer-actions {
+    gap: 0.5rem;
+  }
+  .card-action-btn {
+    font-size: 0.76rem;
+    padding: 0.4rem 0.85rem;
+  }
+}
 /* ─── Hello Kitty House Aesthetic Touches ─────────────────────────────── */
 .logo-title {
   font-family: 'Fredoka', 'Quicksand', sans-serif;
@@ -4143,7 +4321,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: #F7EBE8;
   color: #C25B74;
   border: 1px solid #E4C7C2;
-  border-radius: 999px;
+  border-radius: 6px;
   letter-spacing: 0.02em;
 }
 
@@ -4158,7 +4336,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: #FFFDFD;
   border: 1px solid #E4C7C2;
   padding: 0.28rem 0.85rem;
-  border-radius: 999px;
+  border-radius: 6px;
   margin-bottom: 0.75rem;
   box-shadow: 0 1px 4px rgba(194, 91, 116, 0.06);
   letter-spacing: 0.03em;
@@ -4178,7 +4356,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   align-items: center;
   gap: 0.45rem;
   padding: 0.75rem 1.45rem;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #FFFDFD;
   color: #2E1E24;
   border: 1px solid #E4C7C2;
@@ -4332,7 +4510,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   padding: 0.45rem 1.1rem;
   background: #FAF3F0;
   border: 1px dashed #E4C7C2;
-  border-radius: 999px;
+  border-radius: 6px;
   font-family: 'Quicksand', sans-serif;
   font-size: 0.82rem;
   color: #684F57;
