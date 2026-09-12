@@ -4940,8 +4940,9 @@ window.initFatehaBirthdayCelebration = function() {
     if (fatehaCountdownInterval) clearInterval(fatehaCountdownInterval);
     fatehaCountdownInterval = setInterval(updateFatehaCountdown, 1000);
 
-    // 3. Render Initial Birthday Wishes Board
+    // 3. Render Initial Birthday Wishes Board & Floating Stream
     renderFatehaWishes();
+    renderFloatingWishes();
 
     // 4. Initialize Background Girlypop Canvas
     initGirlypopCanvas();
@@ -5182,22 +5183,37 @@ function playCuteChime(freqs) {
     }
 }
 
-// ─── Wishes Pinboard Logic ─────────────────────────────────────────────────
+// ─── Wishes Pinboard & Floating Stream Logic ─────────────────────────────────
 const DEFAULT_FATEHA_WISHES = [
     {
         name: "Sanctuary Keepers",
         text: "Happy Birthday in advance, dearest Fateha! May your days always be lined with gentle warmth, love, and serene skies.",
-        time: "12 September"
+        time: "12 Sept"
     },
     {
         name: "A Wandering Soul",
-        text: "Wishing Fateha Fazal a year as vibrant, sweet, and graceful as a hand-tied ribbon.",
-        time: "12 September"
+        text: "Wishing Fateha Fazal a year as vibrant, sweet, and graceful as a hand-tied pink ribbon.",
+        time: "12 Sept"
     },
     {
         name: "Nocturne & The Well",
         text: "To Fateha: May all your unspoken wishes and dreams find their way to peaceful fulfillment this 21st of September.",
-        time: "12 September"
+        time: "12 Sept"
+    },
+    {
+        name: "Kindred Reader",
+        text: "Happy Birthday Fateha! May your heart find infinite comfort, poetic wonder, and joy in every small moment.",
+        time: "12 Sept"
+    },
+    {
+        name: "Attic of Longing",
+        text: "Warmest birthday blessings to Fateha Fazal. May laughter follow your steps and peace dwell in your soul.",
+        time: "12 Sept"
+    },
+    {
+        name: "Quiet Solitary Crow",
+        text: "Counting down each sweet second to the 21st. The sweetest birthday wishes for a truly special soul.",
+        time: "12 Sept"
     }
 ];
 
@@ -5205,7 +5221,8 @@ function getFatehaWishes() {
     const raw = localStorage.getItem('fateha_birthday_wishes');
     if (!raw) return DEFAULT_FATEHA_WISHES;
     try {
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        return (Array.isArray(parsed) && parsed.length > 0) ? parsed : DEFAULT_FATEHA_WISHES;
     } catch (e) {
         return DEFAULT_FATEHA_WISHES;
     }
@@ -5228,6 +5245,50 @@ function renderFatehaWishes() {
             <div class="wish-note-text">${escapeHtml(w.text)}</div>
         </div>
     `).join('');
+}
+
+function renderFloatingWishes() {
+    const row1 = document.getElementById('floating-wishes-row-1');
+    const row2 = document.getElementById('floating-wishes-row-2');
+    if (!row1 || !row2) return;
+
+    const wishes = getFatehaWishes();
+    if (!wishes || wishes.length === 0) return;
+
+    // Distribute wishes across row 1 and row 2
+    const set1 = wishes.filter((_, idx) => idx % 2 === 0);
+    const set2 = wishes.filter((_, idx) => idx % 2 !== 0);
+
+    const list1 = set1.length ? set1 : wishes;
+    const list2 = set2.length ? set2 : wishes;
+
+    const createCardHtml = (w, index) => `
+        <div class="floating-wish-card" style="animation-delay: ${(index * 0.4).toFixed(1)}s;">
+            <div class="wish-card-tape"></div>
+            <div class="floating-wish-top">
+                <span class="floating-wish-author">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#C25B74" stroke-width="1.6"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                    ${escapeHtml(w.name)}
+                </span>
+                <span class="floating-wish-time">${escapeHtml(w.time || '12 Sept')}</span>
+            </div>
+            <p class="floating-wish-text">“${escapeHtml(w.text)}”</p>
+        </div>
+    `;
+
+    // Repeat items so the horizontal marquee loops smoothly
+    const buildRowHtml = (items) => {
+        let repeated = [...items];
+        while (repeated.length < 6) {
+            repeated = repeated.concat(items);
+        }
+        // Duplicate once more for seamless looping track
+        repeated = repeated.concat(repeated);
+        return repeated.map((w, i) => createCardHtml(w, i)).join('');
+    };
+
+    row1.innerHTML = buildRowHtml(list1);
+    row2.innerHTML = buildRowHtml(list2);
 }
 
 window.openWishModal = function() {
@@ -5264,7 +5325,9 @@ window.submitFatehaWish = function(e) {
     nameInput.value = '';
     msgInput.value = '';
     renderFatehaWishes();
+    renderFloatingWishes();
 
+    window.closeWishModal();
     window.popBirthdayConfetti();
     playCuteChime([523.25, 659.25, 783.99, 1046.50]);
 };

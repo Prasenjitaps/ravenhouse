@@ -4252,6 +4252,181 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   color: #9B818A;
 }
 
+/* ─── Floating Wishes Showcase ─────────────────────────────────────────── */
+.floating-wishes-showcase {
+  margin-top: 3.2rem;
+  width: 100%;
+  max-width: 1060px;
+  margin-left: auto;
+  margin-right: auto;
+  position: relative;
+  z-index: 3;
+}
+
+.floating-wishes-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.wishes-banner-title {
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #C25B74;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.floating-wishes-subtitle {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink-mid);
+  text-align: center;
+  margin-bottom: 1.4rem;
+}
+
+.floating-track-wrapper {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+  padding: 0.6rem 0;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.floating-track {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+}
+
+.floating-track:hover {
+  animation-play-state: paused !important;
+}
+
+.track-row-1 {
+  animation: driftWishesLeft 48s linear infinite;
+}
+
+.track-row-2 {
+  animation: driftWishesRight 54s linear infinite;
+}
+
+@keyframes driftWishesLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes driftWishesRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.floating-wish-card {
+  background: #FFFDFB;
+  border: 1px solid rgba(194, 91, 116, 0.22);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(194, 91, 116, 0.08);
+  padding: 1.1rem 1.25rem 0.9rem;
+  width: 290px;
+  flex-shrink: 0;
+  text-align: left;
+  position: relative;
+  animation: gentleWishBob 4s ease-in-out infinite alternate;
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s ease;
+  cursor: default;
+}
+
+.floating-wish-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 10px 24px rgba(194, 91, 116, 0.16);
+  border-color: #C25B74;
+}
+
+.wish-card-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 12px;
+  background: rgba(243, 203, 213, 0.7);
+  border: 1px dashed rgba(194, 91, 116, 0.45);
+  border-radius: 2px;
+}
+
+.floating-wish-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.floating-wish-author {
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #C25B74;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.floating-wish-time {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.7rem;
+  color: #9B818A;
+  background: #FAF0F2;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.floating-wish-text {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--ink);
+  margin: 0;
+}
+
+.floating-wishes-cta {
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+.btn-float-leave-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.35rem;
+  background: var(--peach-pale);
+  border: 1px solid var(--peach-border);
+  border-radius: 6px;
+  color: var(--peach);
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.btn-float-leave-wish:hover {
+  background: var(--peach);
+  color: #FFFDFD;
+  transform: translateY(-1px);
+}
+
+@keyframes gentleWishBob {
+  0%   { transform: translateY(0px) rotate(0deg); }
+  50%  { transform: translateY(-5px) rotate(0.5deg); }
+  100% { transform: translateY(3px) rotate(-0.5deg); }
+}
+
 /* ─── Theme Switcher Nav Button ─────────────────────────────────────────── */
 .btn-theme-selector {
   display: inline-flex;
