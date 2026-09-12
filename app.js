@@ -459,7 +459,7 @@ window.handleRoute = function() {
 
         if (hash === '#sanctuary' || hash === '#hero' || hash === '#threshold' || hash === '') {
             activeViewId = 'home-view';
-            activeLinkId = '#sanctuary';
+            activeLinkId = '#hero';
         } else if (hash === '#wanderers') {
             activeViewId = 'wanderers-view';
             activeLinkId = '#wanderers';
@@ -496,7 +496,7 @@ window.handleRoute = function() {
         } else if (hash === '#messages') {
             if (!sessionState.user) {
                 openAuthModal();
-                location.hash = '#sanctuary';
+                location.hash = '#hero';
                 return;
             }
             activeViewId = 'messages-view';
@@ -527,9 +527,13 @@ window.handleRoute = function() {
 
         if (activeViewId === 'home-view') {
             const targetId = location.hash ? location.hash.substring(1) : 'hero';
-            const targetSec = document.getElementById(targetId);
-            if (targetSec) {
-                targetSec.scrollIntoView({ behavior: 'smooth' });
+            if (targetId && targetId !== 'hero' && targetId !== 'sanctuary' && targetId !== 'home-view') {
+                const targetSec = document.getElementById(targetId);
+                if (targetSec) {
+                    targetSec.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }
             } else {
                 window.scrollTo({ top: 0, behavior: 'instant' });
             }
@@ -872,7 +876,7 @@ async function parseErrorResponse(response, defaultMsg, skipSessionClear = false
         if (typeof saveSession === 'function') saveSession();
         if (typeof updateNavProfileUI === 'function') updateNavProfileUI();
         alert("Your session is invalid or has expired. Please enter the house again.");
-        location.hash = '#sanctuary';
+        location.hash = '#hero';
         if (typeof fetchPosts === 'function') fetchPosts();
         return "Unauthorized. Stale session cleared.";
     }
@@ -2345,7 +2349,7 @@ window.performLogout = function() {
         saveSession();
         updateNavProfileUI();
         closeProfileModal();
-        location.hash = '#sanctuary';
+        location.hash = '#hero';
         fetchPosts();
     }
 };
