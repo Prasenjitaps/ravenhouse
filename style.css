@@ -1422,12 +1422,11 @@ body:not(.light-mode) #well {
    MESSAGES (Whispers)
    ═══════════════════════════════════════════════════════════════════════════ */
 #messages-view {
-  height: 100vh;
-  min-height: 100vh;
+  height: calc(100vh - 110px);
+  min-height: 520px;
   box-sizing: border-box;
   overflow: hidden;
-  padding-top: 90px;
-  padding-bottom: 0;
+  padding: 0.75rem max(1.5rem, calc((100% - 1160px) / 2));
 }
 
 #messages-view section#messages,
@@ -2614,8 +2613,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
   /* Optimized Mobile Chatbox */
   #messages-view {
-    padding-top: 52px;
-    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    height: calc(100vh - 62px);
+    padding-top: 0;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
   }
   #messages-view .container {
     padding: 0 !important;
