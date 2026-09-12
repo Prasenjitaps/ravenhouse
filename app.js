@@ -1461,7 +1461,7 @@ window.loadPostDetailView = async function(postId) {
                 lineHeight = '1.7';
             }
             
-            proseStyle = `font-family: 'Special Elite', monospace; font-size: ${fontSize} !important; line-height: ${lineHeight} !important; margin-top: 1rem !important; padding: 0.5rem 0 !important;`;
+            proseStyle = `font-family: 'Special Elite', monospace; font-size: ${fontSize} !important; line-height: ${lineHeight} !important; margin-top: 1rem !important; padding: 0.5rem 0 !important; color: var(--ink) !important;`;
         } else if (card.category === 'poetry') {
             let fontSize = '17px';
             let lineHeight = '1.75';
@@ -1474,7 +1474,7 @@ window.loadPostDetailView = async function(postId) {
                 lineHeight = '1.65';
             }
             
-            proseStyle = `font-style: italic; text-align: left; display: inline-block; margin: 0 auto; font-size: ${fontSize} !important; line-height: ${lineHeight} !important; color: var(--ink-mid);`;
+            proseStyle = `font-style: italic; text-align: left; display: inline-block; margin: 0 auto; font-size: ${fontSize} !important; line-height: ${lineHeight} !important; color: var(--ink) !important;`;
         } else {
             // creation / standard
             let fontSize = '16px';
@@ -1484,7 +1484,7 @@ window.loadPostDetailView = async function(postId) {
                 fontSize = '14.2px';
                 lineHeight = '1.55';
             }
-            proseStyle = `font-size: ${fontSize} !important; line-height: ${lineHeight} !important;`;
+            proseStyle = `font-size: ${fontSize} !important; line-height: ${lineHeight} !important; color: var(--ink) !important;`;
         }
 
         // ── Render ──
@@ -3437,8 +3437,7 @@ window.toggleAppReminders = async function() {
 // --- Hello Kitty House Permanent Theme ---
 // The Hello Kitty sweet paper theme is permanent, default, and non-switchable.
 window.setAppTheme = function(theme) {
-    document.body.classList.remove('light-mode');
-    document.body.classList.add('hello-kitty-theme');
+    document.body.classList.add('hello-kitty-theme', 'light-mode');
     localStorage.setItem('theme', 'hello-kitty');
     localStorage.setItem('raven_theme_v2', 'true');
     if (typeof window.triggerHaptic === 'function') {
