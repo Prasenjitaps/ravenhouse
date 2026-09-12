@@ -48,7 +48,7 @@
                     <span>Hello Kitty House</span>
                 </div>
 
-                <button class="btn-search-trigger hidden" id="btn-messages-trigger" onclick="navigateToView('messages')" aria-label="Direct messages" style="position:relative;">
+                <button class="btn-search-trigger btn-messages-trigger" id="btn-messages-trigger" onclick="openMessagesOrLogin()" aria-label="Direct messages" title="Whispers & DMs" style="position:relative;">
                     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     <span class="messages-unread-badge-el" id="messages-unread-badge-el" style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;font-size:8px;line-height:14px;border-radius:50%;background:var(--peach);color:white;text-align:center;font-weight:bold;">0</span>
                 </button>
@@ -90,6 +90,8 @@
             <a href="#writer" class="nav-link-item">Writing Desk</a>
             <span class="nav-sep" aria-hidden="true">·</span>
             <a href="#well" class="nav-link-item">Garden Well</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="#messages" class="nav-link-item">Whispers</a>
         </nav>
 
     </header>
@@ -98,24 +100,18 @@
 
     <div id="home-view" class="app-view">
         <!-- Hero / Landing Section -->
-        <section id="hero" class="hero">
-            <div class="hero-content">
+        <!-- Hero / Birthday Greeting Card Main Landing -->
+        <section id="hero" class="hero fateha-countdown-section">
+            <div class="hero-header-badge">
                 <div class="hero-house-pill">
                     <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
                     <span>Hello Kitty's House & Sanctuary</span>
                 </div>
-                <h1>Raven House</h1>
-                <p>A quiet, tender cottage for souls who write, read, and look for gentle warmth.</p>
-                <a href="#fateha-birthday-celebration" class="link-invitation">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
-                    <span>Fateha's Birthday Season · 21 Sept</span>
-                </a>
+                <h1 class="hero-site-title">Raven House</h1>
+                <p class="hero-site-sub">A quiet, tender cottage for souls who write, read, and look for gentle warmth.</p>
             </div>
-        </section>
 
-        <!-- ═══ FATEHA FAZAL'S BIRTHDAY — GREETING CARD ═══ -->
-        <section id="fateha-birthday-celebration" class="fateha-countdown-section reveal">
-            <div class="container">
+            <div class="container" id="fateha-birthday-celebration">
 
                 <!-- Greeting Card Envelope Wrapper -->
                 <div class="greeting-card-envelope">
@@ -1361,6 +1357,13 @@ And the smell of damp pine.</div>
                 <line x1="15" y1="9" x2="15.01" y2="9"/>
             </svg>
             <span>The Well</span>
+        </a>
+
+        <a href="#messages" class="mobile-nav-item" aria-label="Whispers & DMs">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>Whispers</span>
         </a>
 
     </nav>

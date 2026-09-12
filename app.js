@@ -495,7 +495,6 @@ window.handleRoute = function() {
             }
         } else if (hash === '#messages') {
             if (!sessionState.user) {
-                alert("Please enter the house (login) to view messages.");
                 openAuthModal();
                 location.hash = '#sanctuary';
                 return;
@@ -1882,7 +1881,7 @@ function updateNavProfileUI() {
         if (breezesTrigger) breezesTrigger.classList.add('hidden');
         if (breezesDropdown) breezesDropdown.classList.add('hidden');
         if (savedFilter) savedFilter.classList.add('hidden');
-        if (messagesTrigger) messagesTrigger.classList.add('hidden');
+        if (messagesTrigger) messagesTrigger.classList.remove('hidden'); // Keep visible so guests can access Whispers login prompt
         
         // Reset Pen Name input
         const authorInput = document.getElementById('editor-author-input');
@@ -1906,6 +1905,14 @@ function updateNavProfileUI() {
         stopDMPolling();
     }
 }
+
+window.openMessagesOrLogin = function() {
+    if (!sessionState.user) {
+        openAuthModal();
+        return;
+    }
+    navigateToView('messages');
+};
 
 window.submitLogin = async function() {
     const username = document.getElementById('login-username').value.trim();
