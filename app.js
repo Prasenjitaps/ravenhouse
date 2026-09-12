@@ -3223,10 +3223,12 @@ function renderBreezes(notifications) {
                 navigateToProfile(notif.senderUsername);
             } else if ((notif.type === 'like' || notif.type === 'comment') && notif.postId) {
                 openPoemModal(notif.postId);
+            } else if (notif.type === 'wish') {
+                window.openWishModal();
             }
         });
 
-        const avatarSvg = getAvatarHtml(notif.senderAvatarId);
+        let avatarSvg = getAvatarHtml(notif.senderAvatarId);
         let notifText = '';
         if (notif.type === 'follow') {
             notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> joined your wind.`;
@@ -3234,6 +3236,10 @@ function renderBreezes(notifications) {
             notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> found resonance in your creation <em>${escapeHTML(notif.postTitle || 'Untitled')}</em>.`;
         } else if (notif.type === 'comment') {
             notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> left an echo on your creation <em>${escapeHTML(notif.postTitle || 'Untitled')}</em>.`;
+        } else if (notif.type === 'wish') {
+            avatarSvg = `<svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);margin:auto;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>`;
+            const quote = notif.wishText ? `: “${escapeHTML(notif.wishText)}”` : '';
+            notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> sent you a birthday wish${quote}`;
         }
 
         const timeStr = timeAgo(notif.createdAt);

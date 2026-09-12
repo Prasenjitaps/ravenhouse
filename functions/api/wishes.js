@@ -1,5 +1,6 @@
 // API Endpoint: /api/wishes
 // Global Cloudflare D1 SQL storage for Fateha Fazal's Birthday Wishes
+import { sendWebPushNotification } from './web-push-helper.js';
 
 async function ensureWishesTable(db) {
     try {
@@ -17,6 +18,81 @@ async function ensureWishesTable(db) {
     }
 }
 
+async function ensureFatehaAndNotification(db, env, wish) {
+    try {
+        // Ensure recipient fateha_fate exists in users table
+        await db.prepare(`
+            INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
+            VALUES ('fateha_fate', 'placeholder_hash', 'Fateha Fazal', 'avatar-moon', 1718812800000)
+        `).run();
+
+        // Ensure guest sender exists in users table if not logged in
+        const sender = wish.authorUsername || 'guest_soul';
+        if (!wish.authorUsername) {
+            await db.prepare(`
+                INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
+                VALUES ('guest_soul', 'placeholder_hash', 'A Kind Soul', 'avatar-raven', 1718812800000)
+            `).run();
+        }
+
+        // Insert notification into Rustlings of the Wind for fateha_fate
+        const notifId = crypto.randomUUID();
+        await db.prepare(`
+            INSERT INTO notifications (id, recipient_username, sender_username, type, post_id, is_read, created_at)
+            VALUES (?, 'fateha_fate', ?, 'wish', ?, 0, ?)
+        `).bind(notifId, sender, wish.id, wish.timestamp).run();
+
+        // Dispatch Web Push notification to Fateha if subscribed
+        try {
+            await sendWebPushNotification(
+                db,
+                env,
+                'fateha_fate',
+                'New Birthday Wish in the Wind',
+                `${wish.name}: "${wish.text}"`,
+                { url: '#hero' }
+            );
+        } catch (pushErr) {
+            console.warn("Web Push dispatch skipped:", pushErr);
+        }
+    } catch (e) {
+        console.error("Error dispatching notification to fateha_fate:", e);
+    }
+}
+
+async function backfillUnnotifiedWishes(db) {
+    try {
+        await db.prepare(`
+            INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
+            VALUES ('fateha_fate', 'placeholder_hash', 'Fateha Fazal', 'avatar-moon', 1718812800000)
+        `).run();
+        await db.prepare(`
+            INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
+            VALUES ('guest_soul', 'placeholder_hash', 'A Kind Soul', 'avatar-raven', 1718812800000)
+        `).run();
+
+        const unnotified = await db.prepare(`
+            SELECT w.id, w.author_name, w.author_username, w.message, w.created_at
+            FROM birthday_wishes w
+            LEFT JOIN notifications n ON (n.type = 'wish' AND n.post_id = w.id)
+            WHERE n.id IS NULL
+        `).all();
+
+        if (unnotified && unnotified.results && unnotified.results.length > 0) {
+            for (const row of unnotified.results) {
+                const notifId = crypto.randomUUID();
+                const sender = row.author_username || 'guest_soul';
+                await db.prepare(`
+                    INSERT INTO notifications (id, recipient_username, sender_username, type, post_id, is_read, created_at)
+                    VALUES (?, 'fateha_fate', ?, 'wish', ?, 0, ?)
+                `).bind(notifId, sender, row.id, row.created_at).run();
+            }
+        }
+    } catch (err) {
+        console.warn("Backfill notification error:", err);
+    }
+}
+
 export async function onRequestGet(context) {
     const { env } = context;
     const db = env.DB;
@@ -30,6 +106,7 @@ export async function onRequestGet(context) {
 
     try {
         await ensureWishesTable(db);
+        await backfillUnnotifiedWishes(db);
 
         const { results } = await db.prepare(`
             SELECT id, author_name, author_username, message, created_at
@@ -109,6 +186,9 @@ export async function onRequestPost(context) {
             text,
             timestamp: now
         };
+
+        // Send directly to @fateha_fate notifications (Rustlings of the Wind)
+        await ensureFatehaAndNotification(db, env, newWish);
 
         return new Response(JSON.stringify({ success: true, wish: newWish }), {
             status: 201,

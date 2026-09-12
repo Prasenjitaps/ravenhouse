@@ -73,22 +73,26 @@ export async function onRequestGet(context) {
 
         const usernameLower = user.username.trim().toLowerCase();
 
-        // Get notifications for recipient, joined with sender's details and post title
+        // Get notifications for recipient, joined with sender's details, post title, or birthday wish message
         const query = `
             SELECT n.id, n.type, n.post_id, n.is_read, n.created_at, n.sender_username,
-                   u.display_name as sender_display_name, u.avatar_id as sender_avatar_id,
-                   p.title as post_title
+                   COALESCE(w.author_name, u.display_name, n.sender_username) as sender_display_name,
+                   COALESCE(u.avatar_id, 'avatar-raven') as sender_avatar_id,
+                   p.title as post_title,
+                   w.message as wish_text
             FROM notifications n
-            JOIN users u ON n.sender_username = u.username
+            LEFT JOIN users u ON n.sender_username = u.username
             LEFT JOIN posts p ON n.post_id = p.id
+            LEFT JOIN birthday_wishes w ON (n.type = 'wish' AND n.post_id = w.id)
             WHERE n.recipient_username = ?
+               OR (n.recipient_username IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
             ORDER BY n.created_at DESC
             LIMIT 50
         `;
 
-        const { results } = await db.prepare(query).bind(usernameLower).all();
+        const { results } = await db.prepare(query).bind(usernameLower, usernameLower).all();
 
-        const notifications = results.map(row => ({
+        const notifications = (results || []).map(row => ({
             id: row.id,
             type: row.type,
             postId: row.post_id,
@@ -97,7 +101,8 @@ export async function onRequestGet(context) {
             senderUsername: row.sender_username,
             senderDisplayName: row.sender_display_name,
             senderAvatarId: row.sender_avatar_id,
-            postTitle: row.post_title
+            postTitle: row.post_title,
+            wishText: row.wish_text
         }));
 
         return new Response(JSON.stringify({ notifications }), {
