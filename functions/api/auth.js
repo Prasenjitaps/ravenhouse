@@ -196,11 +196,16 @@ export async function onRequestPost(context) {
             }
 
             // Check if user already exists
-            const existingUser = await db.prepare("SELECT username FROM users WHERE username = ?")
+            const existingUser = await db.prepare("SELECT username, password_hash FROM users WHERE username = ?")
                 .bind(cleanUsername)
                 .first();
 
-            if (existingUser) {
+            const isReservedPlaceholder = existingUser && (
+                existingUser.password_hash === 'placeholder_hash' ||
+                (typeof existingUser.password_hash === 'string' && existingUser.password_hash.startsWith('UNCLAIMED_RESERVED_'))
+            );
+
+            if (existingUser && !isReservedPlaceholder) {
                 return new Response(JSON.stringify({ error: "Username is already taken." }), {
                     status: 400,
                     headers: { 'Content-Type': 'application/json' }
@@ -211,10 +216,17 @@ export async function onRequestPost(context) {
             const recoveryKey = generateRecoveryKey();
             const recoveryKeyHash = await hashRecoveryKey(recoveryKey);
 
-            // Insert new user
-            await db.prepare("INSERT INTO users (username, password_hash, display_name, avatar_id, recovery_key_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-                .bind(cleanUsername, hashedPassword, displayName.trim(), avatarId, recoveryKeyHash, Date.now())
-                .run();
+            if (isReservedPlaceholder) {
+                // Legitimate claim of pre-reserved username
+                await db.prepare("UPDATE users SET password_hash = ?, display_name = ?, avatar_id = ?, recovery_key_hash = ?, created_at = ? WHERE username = ?")
+                    .bind(hashedPassword, displayName.trim(), avatarId, recoveryKeyHash, Date.now(), cleanUsername)
+                    .run();
+            } else {
+                // Insert new user
+                await db.prepare("INSERT INTO users (username, password_hash, display_name, avatar_id, recovery_key_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+                    .bind(cleanUsername, hashedPassword, displayName.trim(), avatarId, recoveryKeyHash, Date.now())
+                    .run();
+            }
 
             // Generate signed stateless session token
             const secret = env.SESSION_SECRET || "the_quiet_raven_secret_key_2026";

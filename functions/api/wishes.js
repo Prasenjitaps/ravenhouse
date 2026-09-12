@@ -20,19 +20,21 @@ async function ensureWishesTable(db) {
 
 async function ensureFatehaAndNotification(db, env, wish) {
     try {
-        // Ensure recipient fateha_fate exists in users table
+        // Ensure recipient fateha_fate exists in users table with a locked reserved hash
+        // to prevent account collisions while allowing legitimate claiming during registration
+        const randomLock = crypto.randomUUID();
         await db.prepare(`
             INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
-            VALUES ('fateha_fate', 'placeholder_hash', 'Fateha Fazal', 'avatar-moon', 1718812800000)
-        `).run();
+            VALUES ('fateha_fate', ?, 'Fateha Fazal', 'avatar-moon', 1718812800000)
+        `).bind('UNCLAIMED_RESERVED_' + randomLock).run();
 
-        // Ensure guest sender exists in users table if not logged in
+        // Ensure system guest sender exists with an unguessable locked hash
         const sender = wish.authorUsername || 'guest_soul';
         if (!wish.authorUsername) {
             await db.prepare(`
                 INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
-                VALUES ('guest_soul', 'placeholder_hash', 'A Kind Soul', 'avatar-raven', 1718812800000)
-            `).run();
+                VALUES ('guest_soul', ?, 'A Kind Soul', 'avatar-raven', 1718812800000)
+            `).bind('SYSTEM_LOCKED_' + crypto.randomUUID()).run();
         }
 
         // Insert notification into Rustlings of the Wind for fateha_fate
@@ -64,12 +66,12 @@ async function backfillUnnotifiedWishes(db) {
     try {
         await db.prepare(`
             INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
-            VALUES ('fateha_fate', 'placeholder_hash', 'Fateha Fazal', 'avatar-moon', 1718812800000)
-        `).run();
+            VALUES ('fateha_fate', ?, 'Fateha Fazal', 'avatar-moon', 1718812800000)
+        `).bind('UNCLAIMED_RESERVED_' + crypto.randomUUID()).run();
         await db.prepare(`
             INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
-            VALUES ('guest_soul', 'placeholder_hash', 'A Kind Soul', 'avatar-raven', 1718812800000)
-        `).run();
+            VALUES ('guest_soul', ?, 'A Kind Soul', 'avatar-raven', 1718812800000)
+        `).bind('SYSTEM_LOCKED_' + crypto.randomUUID()).run();
 
         const unnotified = await db.prepare(`
             SELECT w.id, w.author_name, w.author_username, w.message, w.created_at
@@ -153,8 +155,12 @@ export async function onRequestPost(context) {
         await ensureWishesTable(db);
 
         const body = await request.json();
-        let name = (body.name || '').trim();
-        let text = (body.text || body.message || '').trim();
+        let rawName = (body.name || '').trim();
+        let rawText = (body.text || body.message || '').trim();
+
+        // Sanitize: strip tag brackets and non-printable control characters
+        let name = rawName.replace(/[<>]/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim().slice(0, 60);
+        let text = rawText.replace(/[<>]/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim().slice(0, 500);
 
         if (!name) name = "A Kind Soul";
         if (!text) {
@@ -164,9 +170,19 @@ export async function onRequestPost(context) {
             });
         }
 
-        // Limit maximum character lengths
-        name = name.slice(0, 60);
-        text = text.slice(0, 500);
+        // Anti-spam protection: prevent rapid identical duplicate submissions within 20s
+        const duplicate = await db.prepare(`
+            SELECT id FROM birthday_wishes 
+            WHERE message = ? AND created_at > ?
+            LIMIT 1
+        `).bind(text, Date.now() - 20000).first();
+
+        if (duplicate) {
+            return new Response(JSON.stringify({ error: "A similar wish was recently received. Please wait a moment." }), {
+                status: 429,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
 
         // Optional logged-in user identification
         const authorUsername = (request.headers.get('X-Auth-Username') || body.authorUsername || '').trim().toLowerCase() || null;
