@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS bookmarks (
     FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 );
+
+-- Create birthday_wishes table
+CREATE TABLE IF NOT EXISTS birthday_wishes (
+    id TEXT PRIMARY KEY,
+    author_name TEXT NOT NULL,
+    author_username TEXT,
+    message TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);

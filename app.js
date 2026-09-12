@@ -4942,6 +4942,8 @@ window.initFatehaBirthdayCelebration = function() {
     // 3. Render Initial Birthday Wishes Board & Floating Stream
     renderFatehaWishes();
     renderFloatingWishes();
+    fetchFatehaWishes();
+    setInterval(fetchFatehaWishes, 45000);
 
     // 4. Initialize Background Girlypop Canvas
     initGirlypopCanvas();
@@ -5216,7 +5218,25 @@ const DEFAULT_FATEHA_WISHES = [
     }
 ];
 
+let globalFatehaWishes = null;
+
+function formatWishTime(ts) {
+    if (!ts) return 'Recently';
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return 'Recently';
+    const now = Date.now();
+    const diffMin = Math.floor((now - d.getTime()) / 60000);
+    if (diffMin < 1) return 'Just now';
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 function getFatehaWishes() {
+    if (Array.isArray(globalFatehaWishes) && globalFatehaWishes.length > 0) {
+        return globalFatehaWishes;
+    }
     const raw = localStorage.getItem('fateha_birthday_wishes');
     if (!raw) return DEFAULT_FATEHA_WISHES;
     try {
@@ -5224,6 +5244,39 @@ function getFatehaWishes() {
         return (Array.isArray(parsed) && parsed.length > 0) ? parsed : DEFAULT_FATEHA_WISHES;
     } catch (e) {
         return DEFAULT_FATEHA_WISHES;
+    }
+}
+
+async function fetchFatehaWishes() {
+    try {
+        const res = await fetch('/api/wishes');
+        if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.wishes) && data.wishes.length > 0) {
+                const serverWishes = data.wishes.map(w => ({
+                    id: w.id,
+                    name: w.name,
+                    authorUsername: w.authorUsername,
+                    text: w.text,
+                    timestamp: w.timestamp,
+                    time: formatWishTime(w.timestamp)
+                }));
+                // Combine with default wishes if total count is small
+                const combined = [...serverWishes];
+                DEFAULT_FATEHA_WISHES.forEach(def => {
+                    if (!combined.some(c => c.text === def.text)) {
+                        combined.push(def);
+                    }
+                });
+                globalFatehaWishes = combined;
+                localStorage.setItem('fateha_birthday_wishes', JSON.stringify(combined));
+                renderFatehaWishes();
+                renderFloatingWishes();
+                return;
+            }
+        }
+    } catch (e) {
+        // Fall back gracefully to cache or defaults if server unreachable
     }
 }
 
@@ -5294,6 +5347,11 @@ window.openWishModal = function() {
     const modal = document.getElementById('fateha-wish-modal');
     if (modal) {
         modal.classList.remove('hidden');
+        const nameInput = document.getElementById('wish-sender-name');
+        if (nameInput && sessionState.user && !nameInput.value) {
+            nameInput.value = sessionState.user.displayName || sessionState.user.username;
+        }
+        fetchFatehaWishes();
         renderFatehaWishes();
     }
 };
@@ -5303,22 +5361,28 @@ window.closeWishModal = function() {
     if (modal) modal.classList.add('hidden');
 };
 
-window.submitFatehaWish = function(e) {
+window.submitFatehaWish = async function(e) {
     e.preventDefault();
     const nameInput = document.getElementById('wish-sender-name');
     const msgInput = document.getElementById('wish-message');
 
     if (!nameInput || !msgInput) return;
-    const name = nameInput.value.trim();
+    const name = nameInput.value.trim() || 'A Kind Soul';
     const text = msgInput.value.trim();
-    if (!name || !text) return;
+    if (!text) return;
 
-    const wishes = getFatehaWishes();
-    wishes.unshift({
+    const newWish = {
+        id: 'wish-' + Date.now(),
         name,
         text,
-        time: 'Just now'
-    });
+        time: 'Just now',
+        timestamp: Date.now()
+    };
+
+    // Optimistically update local stream and cache immediately
+    const wishes = getFatehaWishes();
+    wishes.unshift(newWish);
+    globalFatehaWishes = wishes;
     localStorage.setItem('fateha_birthday_wishes', JSON.stringify(wishes));
 
     nameInput.value = '';
@@ -5329,6 +5393,29 @@ window.submitFatehaWish = function(e) {
     window.closeWishModal();
     window.popBirthdayConfetti();
     playCuteChime([523.25, 659.25, 783.99, 1046.50]);
+
+    // Send to Cloudflare D1 SQL backend for global storage
+    try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+        const res = await fetch('/api/wishes', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ name, text })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.wish) {
+                newWish.id = data.wish.id;
+                newWish.timestamp = data.wish.timestamp;
+            }
+        }
+    } catch (err) {
+        console.warn("Could not sync wish to D1 SQL backend:", err);
+    }
 };
 
 // ─── Ticker & Navigation Helpers ───────────────────────────────────────────
