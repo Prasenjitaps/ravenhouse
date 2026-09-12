@@ -153,7 +153,7 @@ export async function onRequestPost(context) {
                 if (pushUserRow?.push_token) {
                     await sendExpoPush(
                         pushUserRow.push_token,
-                        'A new soul has aligned with yours ✨',
+                        'A new soul has aligned with yours',
                         `${user.display_name} is now following you on Raven House.`
                     );
                 }
@@ -165,7 +165,7 @@ export async function onRequestPost(context) {
                     db,
                     env,
                     targetLower,
-                    'A new soul has aligned with yours ✨',
+                    'A new soul has aligned with yours',
                     `${user.display_name} is now following you on Raven House.`
                 );
             } catch (e) { /* Non-blocking */ }

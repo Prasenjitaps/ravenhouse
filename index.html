@@ -8,13 +8,34 @@
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
-<body>
+<body class="hello-kitty-theme">
 
     <!-- Ambient Canvas background -->
     <canvas id="canvas-mist"></canvas>
+
+    <!-- Sticky Top Announcement Bar for Fateha Fazal's Birthday -->
+    <aside class="hk-birthday-ticker" id="hk-birthday-ticker">
+        <div class="hk-ticker-content">
+            <span class="hk-ticker-badge">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                Special Season
+            </span>
+            <span>Counting down to <strong>Fateha Fazal's Birthday</strong> (21 September)</span>
+            <span class="hk-ticker-timer" id="ticker-time-remaining">Calculating...</span>
+            <button class="hk-ticker-btn" onclick="scrollToCountdown()">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
+                Celebration
+            </button>
+            <button class="hk-ticker-btn" onclick="sendFatehaLove(event)">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Send Love
+            </button>
+        </div>
+        <button class="hk-ticker-close" onclick="dismissTicker()" aria-label="Close ticker">×</button>
+    </aside>
 
     <!-- Navigation Header — editorial two-tier layout -->
     <header class="glass-nav">
@@ -23,14 +44,16 @@
         <div class="nav-tier-top">
             <a href="#hero" class="logo">
                 <img src="assets/logo.png" alt="Raven House Logo">
-                <span>Raven House</span>
+                <span class="logo-title">Raven House</span>
+                <span class="logo-subbadge">Hello Kitty's House</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);margin-left:4px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
             </a>
 
             <div class="nav-actions">
-                <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
-                    <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    <svg class="icon-sun hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                </button>
+                <div class="hk-house-badge" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.3rem 0.75rem;border-radius:999px;background:var(--peach-pale);border:1px solid var(--peach-border);color:var(--peach);font-size:0.78rem;font-weight:700;">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Hello Kitty House</span>
+                </div>
 
                 <button class="btn-search-trigger hidden" id="btn-messages-trigger" onclick="navigateToView('messages')" aria-label="Direct messages" style="position:relative;">
                     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -62,18 +85,18 @@
         </div>
 
         <!-- Tier 2: Section strip — centered, dot-separated -->
-        <nav class="nav-tier-links" id="nav-links-menu" aria-label="Site sections">
-            <a href="#sanctuary" class="nav-link-item active">Sanctuary</a>
+        <nav class="nav-tier-links" id="nav-links-menu" aria-label="House rooms">
+            <a href="#sanctuary" class="nav-link-item active">The Parlour</a>
             <span class="nav-sep" aria-hidden="true">·</span>
-            <a href="#circles" class="nav-link-item">Reading Room</a>
+            <a href="#circles" class="nav-link-item">The Sunroom</a>
             <span class="nav-sep" aria-hidden="true">·</span>
-            <a href="#wanderers" class="nav-link-item">Wanderers</a>
+            <a href="#wanderers" class="nav-link-item">Garden Walk</a>
             <span class="nav-sep" aria-hidden="true">·</span>
-            <a href="#yearners" class="nav-link-item">Yearner's Corner</a>
+            <a href="#yearners" class="nav-link-item">Attic of Longing</a>
             <span class="nav-sep" aria-hidden="true">·</span>
             <a href="#writer" class="nav-link-item">Writing Desk</a>
             <span class="nav-sep" aria-hidden="true">·</span>
-            <a href="#well" class="nav-link-item">The Well</a>
+            <a href="#well" class="nav-link-item">Garden Well</a>
         </nav>
 
     </header>
@@ -84,19 +107,220 @@
         <!-- Hero / Landing Section -->
         <section id="hero" class="hero">
             <div class="hero-content">
-                <h1>Raven House</h1>
-                <p>For the days when the world feels loud, and home is a feeling you're still searching for.</p>
-                <a href="#threshold" class="link-invitation">Begin Quietly</a>
+                <div class="hero-house-pill" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.9rem;border-radius:999px;background:var(--peach-pale);border:1px solid var(--peach-border);color:var(--peach);font-size:0.85rem;font-weight:700;margin-bottom:1.2rem;letter-spacing:0.04em;">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Welcome to Hello Kitty's House
+                </div>
+                <h1>A Quiet Paper Cottage for Gentle Souls</h1>
+                <p>Where every room is filled with soft paper stationery, cozy tea, and poetry written for kindred spirits.</p>
+                <div class="hero-house-actions">
+                    <a href="#fateha-birthday-celebration" class="link-invitation">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                        Fateha Fazal's 21 Sept Countdown
+                    </a>
+                    <a href="#house-rooms-directory" class="link-house-tour">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Explore House Rooms
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ FATEHA FAZAL'S BIRTHDAY COUNTDOWN SHOWCASE ═══ -->
+        <section id="fateha-birthday-celebration" class="fateha-countdown-section reveal">
+            <div class="container">
+                <div class="fateha-countdown-card" id="fateha-countdown-card">
+                    <div class="fateha-card-ribbon">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                        <span>Fateha's Sweet Season · 21 Sept</span>
+                    </div>
+
+                    <!-- Birthday Celebration Banner (Active on Sept 21 or Preview) -->
+                    <div class="celebration-banner" id="celebration-banner">
+                        <h2>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
+                            Happy Birthday Fateha Fazal
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
+                        </h2>
+                        <p>Wishing Fateha a lifetime of gentle joy, deep peace, blooming creativity, and dreams fulfilled.</p>
+                    </div>
+
+                    <div class="fateha-mascot-header">
+                        <div class="fateha-mascot-avatar">
+                            <img src="assets/hello_kitty_birthday.jpg" alt="Hello Kitty Birthday Mascot">
+                        </div>
+                        <div class="fateha-title-wrap">
+                            <div class="fateha-tagline">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
+                                <span>A Gentle Celebration</span>
+                            </div>
+                            <h2 class="fateha-title">Fateha Fazal's <span class="highlight-name">Birthday Countdown</span></h2>
+                            <div class="fateha-date-badge">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>21 September · A Special Day</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="fateha-subtitle">
+                        Counting down every quiet, sweet second until Fateha Fazal's birthday. Sending gentle warmth, poetic blessings, and tender wishes her way.
+                    </p>
+
+                    <!-- 4 Soft Paper Countdown Tiles -->
+                    <div class="fateha-tiles-grid">
+                        <div class="fateha-tile">
+                            <span class="fateha-tile-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                            </span>
+                            <span class="fateha-time-num" id="fateha-days">00</span>
+                            <span class="fateha-time-label">Days</span>
+                            <span class="fateha-time-sub">Until celebration</span>
+                        </div>
+                        <div class="fateha-tile">
+                            <span class="fateha-tile-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                            </span>
+                            <span class="fateha-time-num" id="fateha-hours">00</span>
+                            <span class="fateha-time-label">Hours</span>
+                            <span class="fateha-time-sub">Of anticipation</span>
+                        </div>
+                        <div class="fateha-tile">
+                            <span class="fateha-tile-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            </span>
+                            <span class="fateha-time-num" id="fateha-mins">00</span>
+                            <span class="fateha-time-label">Minutes</span>
+                            <span class="fateha-time-sub">Sweet heartbeats</span>
+                        </div>
+                        <div class="fateha-tile">
+                            <span class="fateha-tile-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
+                            </span>
+                            <span class="fateha-time-num" id="fateha-secs">00</span>
+                            <span class="fateha-time-label">Seconds</span>
+                            <span class="fateha-time-sub">Softly passing</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Actions -->
+                    <div class="fateha-actions-row">
+                        <button class="btn-fateha-action btn-fateha-love" onclick="sendFatehaLove(event)" aria-label="Send Love to Fateha">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <span>Send Love</span>
+                            <span class="love-count-badge" id="fateha-love-count">128</span>
+                        </button>
+                        <button class="btn-fateha-action btn-fateha-confetti" onclick="popBirthdayConfetti(event)">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
+                            <span>Soft Confetti</span>
+                        </button>
+                        <button class="btn-fateha-action btn-fateha-wish" onclick="openWishModal()">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
+                            <span>Leave a Wish</span>
+                        </button>
+                        <button class="btn-fateha-action btn-fateha-preview" id="btn-toggle-celebrate-preview" onclick="toggleCelebrationPreview()">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span>Preview 21 Sept</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- Threshold — The Hallway Pause -->
         <section id="threshold" class="threshold">
             <div class="threshold-inner">
-                <p class="threshold-prose reveal delay-1">There is no rush here.</p>
-                <p class="threshold-prose reveal delay-2">Every room has been left open for you.</p>
-                <p class="threshold-prose reveal delay-3">Come in when you're ready.</p>
-                <div class="threshold-rule reveal delay-4">❦</div>
+                <p class="threshold-prose reveal delay-1">There is no rush inside this house.</p>
+                <p class="threshold-prose reveal delay-2">Every room has been left open and warm for you.</p>
+                <p class="threshold-prose reveal delay-3">Come in whenever your heart is ready.</p>
+                <div class="threshold-rule reveal delay-4">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- House Rooms Directory -->
+        <section id="house-rooms-directory" class="house-rooms-section reveal">
+            <div class="container">
+                <div class="house-rooms-header">
+                    <h2>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                        Rooms of the House
+                    </h2>
+                    <p>Every corner is prepared with warmth. Choose a room to enter, read, write, or sit in quiet contemplation.</p>
+                </div>
+                <div class="house-rooms-grid">
+                    <a href="#sanctuary" class="house-room-card" onclick="navigateToView('home')">
+                        <div class="house-room-card-top">
+                            <span class="house-room-num">Room No. 1</span>
+                            <div class="house-room-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="house-room-title">The Parlour & Sanctuary</h3>
+                        <p class="house-room-desc">Curated poems, journals, and art created by residents by the fireplace.</p>
+                        <span class="house-room-link">Enter Parlour <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                    </a>
+
+                    <a href="#circles" class="house-room-card" onclick="navigateToView('circles')">
+                        <div class="house-room-card-top">
+                            <span class="house-room-num">Room No. 2</span>
+                            <div class="house-room-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="house-room-title">The Sunroom Reading Nook</h3>
+                        <p class="house-room-desc">Join reading circles with hot tea, shared books, and quiet discussions.</p>
+                        <span class="house-room-link">Enter Sunroom <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                    </a>
+
+                    <a href="#wanderers" class="house-room-card" onclick="navigateToView('wanderers')">
+                        <div class="house-room-card-top">
+                            <span class="house-room-num">Room No. 3</span>
+                            <div class="house-room-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="house-room-title">Garden Walkway</h3>
+                        <p class="house-room-desc">Stepping stones through the cottage garden with whispers from visiting souls.</p>
+                        <span class="house-room-link">Walk Garden <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                    </a>
+
+                    <a href="#yearners" class="house-room-card" onclick="navigateToView('yearners')">
+                        <div class="house-room-card-top">
+                            <span class="house-room-num">Room No. 4</span>
+                            <div class="house-room-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="house-room-title">The Rosewood Attic</h3>
+                        <p class="house-room-desc">Classical Urdu ghazals, mystical Sufi couplets, and tender longing.</p>
+                        <span class="house-room-link">Climb to Attic <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                    </a>
+
+                    <a href="#writer" class="house-room-card" onclick="openWriter()">
+                        <div class="house-room-card-top">
+                            <span class="house-room-num">Room No. 5</span>
+                            <div class="house-room-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="house-room-title">Kitty's Writing Desk</h3>
+                        <p class="house-room-desc">Smooth paper, ink bottles, and vintage typography for drafting your thoughts.</p>
+                        <span class="house-room-link">Sit at Desk <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                    </a>
+
+                    <a href="#well" class="house-room-card" onclick="navigateToView('well')">
+                        <div class="house-room-card-top">
+                            <span class="house-room-num">Room No. 6</span>
+                            <div class="house-room-icon">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="house-room-title">The Garden Well</h3>
+                        <p class="house-room-desc">Mindful rhythmic breathing, calming acoustic rain, and quiet solace.</p>
+                        <span class="house-room-link">Rest by the Well <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -104,14 +328,19 @@
         <section id="sanctuary">
             <div class="container">
                 <div class="section-header">
+                    <div class="cottage-room-tag">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <span>Room No. 1 · The Parlour</span>
+                    </div>
                     <h2>The Sanctuary</h2>
-                    <p>Words left by others who understood the silence.</p>
+                    <p>Words and art left by kindred spirits in the quiet rooms of the house.</p>
                 </div>
 
                 <!-- Yearner's Corner Banner Invitation -->
                 <div class="glass yearners-invitation-banner reveal" style="margin-bottom: 2.2rem; padding: 1.8rem; border-left: 3px solid var(--peach); display: flex; flex-direction: column; gap: 0.6rem;">
-                    <div style="display: flex; align-items: center; gap: 0.5rem; font-family: 'EB Garamond', serif; font-size: 1.35rem; font-style: italic; color: var(--peach);">
-                        <span>❦ Yearner's Corner</span>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; font-family: 'Fredoka', 'Quicksand', sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--peach);">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                        <span>Yearner's Corner · Rosewood Attic</span>
                     </div>
                     <p style="font-family: 'EB Garamond', serif; font-size: 1.15rem; line-height: 1.6; color: var(--ink-mid); margin: 0;">
                         <em>"Umr guzri hai isi kashmakash mein..."</em> Delve into classical Urdu Ghazals and Sufi couplets reflecting the deep longing of the soul.
@@ -230,6 +459,10 @@ And the smell of damp pine.</div>
         <section id="circles">
             <div class="container">
                 <div class="section-header">
+                    <div class="cottage-room-tag">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                        <span>Room No. 2 · The Sunroom</span>
+                    </div>
                     <h2>The Reading Room</h2>
                     <p>Gatherings of kindred minds around themes of literature, philosophy, and quietude.</p>
                 </div>
@@ -270,7 +503,7 @@ And the smell of damp pine.</div>
 
                         <!-- Write trigger inside active circle -->
                         <div class="circle-write-trigger" id="circle-write-trigger-el" onclick="openWriterForCircle()">
-                            ❦ Jot down an expression inside this circle...
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Jot down an expression inside this circle...
                         </div>
 
                         <!-- Circle expressions feed -->
@@ -288,6 +521,10 @@ And the smell of damp pine.</div>
         <section id="wanderers">
             <div class="container">
                 <div class="section-header">
+                    <div class="cottage-room-tag">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        <span>Room No. 3 · Garden Walk</span>
+                    </div>
                     <h2>The Wanderers</h2>
                     <p>A directory of souls who reside in the house. Search by pen name or coordinate.</p>
                 </div>
@@ -395,6 +632,10 @@ And the smell of damp pine.</div>
         <section id="yearners">
             <div class="container">
                 <div class="section-header">
+                    <div class="cottage-room-tag">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>Room No. 4 · Rosewood Attic</span>
+                    </div>
                     <h2>Yearner's Corner</h2>
                     <p>A repository of classic ghazals representing longing, exhaustion, and quiet devotional sorrow.</p>
                 </div>
@@ -518,7 +759,11 @@ And the smell of damp pine.</div>
                 <div class="writer-container">
                     <div class="glass writer-paper theme-raven font-serif" id="live-editor-box">
                         <div class="writer-header">
-                            <h2>The Writing Desk</h2>
+                            <div class="cottage-room-tag">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                <span>Room No. 5 · Writing Desk</span>
+                            </div>
+                            <h2>Kitty's Writing Desk</h2>
                             <p>Pour your thoughts into the parchment, then adjust its appearance and atmosphere if you wish.</p>
                         </div>
 
@@ -534,7 +779,10 @@ And the smell of damp pine.</div>
                         <!-- Collapsible canvas & atmospheric options -->
                         <details class="editor-settings-accordion">
                             <summary class="editor-settings-summary">
-                                <span>❦ Customize Canvas & Atmosphere</span>
+                                <span>
+                                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                    Customize Canvas & Atmosphere
+                                </span>
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="accordion-arrow">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
@@ -620,6 +868,10 @@ And the smell of damp pine.</div>
         <section id="well">
             <div class="container">
                 <div class="section-header">
+                    <div class="cottage-room-tag">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+                        <span>Room No. 6 · The Garden Well</span>
+                    </div>
                     <h2>The Well of Solace</h2>
                     <p>A quiet room. Breathe deeply. Rest your ears.</p>
                 </div>
@@ -753,10 +1005,22 @@ And the smell of damp pine.</div>
                                         </svg>
                                     </button>
                                     <div class="chat-mood-dropdown hidden" id="chat-mood-dropdown">
-                                        <div class="chat-mood-option" data-mood="mist" onclick="changeChatMood('mist')">❦ Mist</div>
-                                        <div class="chat-mood-option" data-mood="raven" onclick="changeChatMood('raven')">❦ Raven</div>
-                                        <div class="chat-mood-option" data-mood="twilight" onclick="changeChatMood('twilight')">❦ Twilight</div>
-                                        <div class="chat-mood-option" data-mood="crimson" onclick="changeChatMood('crimson')">❦ Crimson</div>
+                                        <div class="chat-mood-option" data-mood="mist" onclick="changeChatMood('mist')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Mist</span>
+                                        </div>
+                                        <div class="chat-mood-option" data-mood="raven" onclick="changeChatMood('raven')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Raven</span>
+                                        </div>
+                                        <div class="chat-mood-option" data-mood="twilight" onclick="changeChatMood('twilight')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Twilight</span>
+                                        </div>
+                                        <div class="chat-mood-option" data-mood="crimson" onclick="changeChatMood('crimson')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Crimson</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -871,7 +1135,9 @@ And the smell of damp pine.</div>
             <!-- Register Success / Key Display Form -->
             <div class="auth-form" id="auth-form-register-success">
                 <div style="text-align: center; margin-bottom: 1.2rem;">
-                    <div style="font-size: 2.2rem; color: var(--peach); margin-bottom: 0.4rem;">❦</div>
+                    <div style="margin-bottom: 0.6rem;">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="32" height="32" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                    </div>
                     <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
                     <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your password, this is the only way to recover your presence. It will not be shown again.</p>
                 </div>
@@ -1154,10 +1420,64 @@ And the smell of damp pine.</div>
             <div class="odyssey-legend">
                 <span class="odyssey-legend-item"><span class="legend-dot completed"></span> Attained</span>
                 <span class="odyssey-legend-item"><span class="legend-dot active"></span> Current</span>
-                <span class="odyssey-legend-item"><span class="legend-dot locked"></span> Awaiting</span>
             </div>
         </div>
     </div>
+
+    <!-- ═══ FATEHA FAZAL'S BIRTHDAY WISHES MODAL ═══ -->
+    <div id="fateha-wish-modal" class="fateha-modal-backdrop hidden" onclick="if(event.target===this) closeWishModal()">
+        <div class="fateha-modal-content">
+            <button class="fateha-modal-close" onclick="closeWishModal()" aria-label="Close modal">×</button>
+            <div class="fateha-modal-header">
+                <h3>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
+                    Wishes for Fateha Fazal
+                </h3>
+                <p>Leave a gentle birthday message, warm blessing, or poetry note for Fateha.</p>
+            </div>
+            
+            <form class="fateha-wish-form" onsubmit="submitFatehaWish(event)">
+                <div class="fateha-input-group">
+                    <label for="wish-sender-name">Your Name</label>
+                    <input type="text" id="wish-sender-name" placeholder="e.g. Soul Sister, Kind Friend, Admirer" required maxlength="40">
+                </div>
+                <div class="fateha-input-group">
+                    <label for="wish-message">Your Birthday Wish</label>
+                    <textarea id="wish-message" rows="3" placeholder="Dear Fateha, wishing you the happiest birthday filled with..." required maxlength="280"></textarea>
+                </div>
+                <button type="submit" class="btn-submit-wish">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                    Pin Wish to Board
+                </button>
+            </form>
+
+            <div class="wishes-pinboard-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
+                <span>Pinned Wishes & Notes</span>
+            </div>
+            <div class="wishes-list" id="fateha-wishes-board">
+                <!-- Dynamically populated from JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ HELLO KITTY HOUSE COTTAGE FOOTER ═══ -->
+    <footer class="cottage-house-footer" style="background:var(--bg-deep);border-top:1px dashed var(--peach-border);padding:3rem 1.5rem;text-align:center;position:relative;z-index:1;margin-top:4rem;">
+        <div class="container">
+            <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.75rem;">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" style="color:var(--peach);"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span style="font-family:'Fredoka','Quicksand',sans-serif;font-size:1.15rem;font-weight:600;color:var(--ink);">Raven House · Hello Kitty House</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+            </div>
+            <p style="font-family:'Quicksand',sans-serif;font-size:0.9rem;color:var(--ink-mid);max-width:520px;margin:0 auto 1.2rem;line-height:1.6;">
+                A tender haven for kindred souls to rest, read, and write. Celebrating Fateha Fazal's special birthday season on 21 September.
+            </p>
+            <div class="cottage-footer-plaque">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" style="color:var(--peach);"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span>Sweet Paper Cottage & Permanent Hello Kitty House · No Rush, Always Welcome</span>
+            </div>
+        </div>
+    </footer>
 
     <script src="app.js"></script>
 </body>

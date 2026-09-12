@@ -17,3 +17,4 @@ ios/
 
 # Local secrets and environment vars
 .dev.vars
+.agents/

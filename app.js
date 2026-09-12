@@ -1487,10 +1487,10 @@ window.loadPostDetailView = async function(postId) {
         // ── Render ──
         container.innerHTML = `
 
-            <!-- Back navigation link (Victorian styled) -->
+            <!-- Back navigation link (Cottage styled) -->
             <div style="margin-bottom: 1.5rem; text-align: left;">
                 <a href="javascript:history.back()" class="link-invitation" style="padding: 0.4rem 1.2rem; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
-                    <span>❦ Return to Sanctuary</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12" style="display:inline-block;vertical-align:middle;margin-right:4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> Return to Parlour</span>
                 </a>
             </div>
 
@@ -3423,48 +3423,45 @@ window.toggleAppReminders = async function() {
     }
 };
 
-// --- Theme Toggle Logic ---
-window.toggleTheme = function() {
-    const isCurrentlyLight = document.body.classList.contains('light-mode');
-    const targetLight = !isCurrentlyLight;
-    
-    if (targetLight) {
-        document.body.classList.add('light-mode');
-        localStorage.setItem('theme', 'light');
-    } else {
-        document.body.classList.remove('light-mode');
-        localStorage.setItem('theme', 'dark');
+// --- Hello Kitty House Permanent Theme ---
+// The Hello Kitty sweet paper theme is permanent, default, and non-switchable.
+window.setAppTheme = function(theme) {
+    document.body.classList.remove('light-mode');
+    document.body.classList.add('hello-kitty-theme');
+    localStorage.setItem('theme', 'hello-kitty');
+    localStorage.setItem('raven_theme_v2', 'true');
+    if (typeof window.triggerHaptic === 'function') {
+        window.triggerHaptic('light');
     }
-    
-    updateThemeToggleIcons(targetLight);
-    window.triggerHaptic('light');
 };
 
-function updateThemeToggleIcons(isLight) {
-    const moonIcon = document.querySelector('#btn-theme-toggle .icon-moon');
-    const sunIcon = document.querySelector('#btn-theme-toggle .icon-sun');
-    if (isLight) {
-        if (moonIcon) moonIcon.classList.remove('hidden');
-        if (sunIcon) sunIcon.classList.add('hidden');
-    } else {
-        if (moonIcon) moonIcon.classList.add('hidden');
-        if (sunIcon) sunIcon.classList.remove('hidden');
+window.toggleTheme = function() {
+    // Permanent default: keeps Hello Kitty House active
+    window.setAppTheme('hello-kitty');
+};
+
+function updateThemeSelectorUI() {
+    // Fixed Hello Kitty House indicator
+    const iconEl = document.getElementById('theme-toggle-icon');
+    const labelEl = document.getElementById('theme-toggle-label');
+    if (iconEl && labelEl) {
+        iconEl.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>';
+        labelEl.textContent = 'Hello Kitty House';
     }
 }
 
 // --- App Initialization Hook ---
 document.addEventListener('DOMContentLoaded', async () => {
-    // Initialize Theme
-    const savedTheme = localStorage.getItem('theme');
-    const systemPrefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    const shouldBeLight = savedTheme === 'light' || (!savedTheme && systemPrefersLight);
-    
-    if (shouldBeLight) {
-        document.body.classList.add('light-mode');
-        updateThemeToggleIcons(true);
-    } else {
-        document.body.classList.remove('light-mode');
-        updateThemeToggleIcons(false);
+    // Enforce Permanent Hello Kitty House Theme
+    localStorage.setItem('theme', 'hello-kitty');
+    localStorage.setItem('raven_theme_v2', 'true');
+    window.setAppTheme('hello-kitty');
+
+    if (typeof initFatehaBirthdayCelebration === 'function') {
+        initFatehaBirthdayCelebration();
+    }
+    if (typeof initHelloKittyAmbientPetals === 'function') {
+        initHelloKittyAmbientPetals();
     }
 
     loadSession();
@@ -4912,3 +4909,465 @@ document.addEventListener('click', (e) => {
         dropdown.classList.add('hidden');
     }
 });
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FATEHA FAZAL'S 21 SEPTEMBER BIRTHDAY COUNTDOWN & HELLO KITTY SPECIAL
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+let fatehaCountdownInterval = null;
+let isCelebrationPreviewActive = false;
+
+window.initFatehaBirthdayCelebration = function() {
+    // 1. Initialize Love Counter
+    const storedLove = localStorage.getItem('fateha_love_count');
+    const loveCount = storedLove ? parseInt(storedLove, 10) : 128;
+    const countEl = document.getElementById('fateha-love-count');
+    if (countEl) countEl.textContent = loveCount;
+
+    // 2. Start Countdown Timer
+    updateFatehaCountdown();
+    if (fatehaCountdownInterval) clearInterval(fatehaCountdownInterval);
+    fatehaCountdownInterval = setInterval(updateFatehaCountdown, 1000);
+
+    // 3. Render Initial Birthday Wishes Board
+    renderFatehaWishes();
+
+    // 4. Initialize Background Girlypop Canvas
+    initGirlypopCanvas();
+};
+
+function getFatehaTargetDate() {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    // September is month index 8 (0 = January ... 8 = September)
+    let target = new Date(currentYear, 8, 21, 0, 0, 0);
+
+    // If today is past September 21 23:59:59 this year, point to next year
+    const endOfCurrentYearBday = new Date(currentYear, 8, 21, 23, 59, 59);
+    if (now.getTime() > endOfCurrentYearBday.getTime()) {
+        target = new Date(currentYear + 1, 8, 21, 0, 0, 0);
+    }
+    return target;
+}
+
+function updateFatehaCountdown() {
+    const cardEl = document.getElementById('fateha-countdown-card');
+    const tickerTimerEl = document.getElementById('ticker-time-remaining');
+    const daysEl = document.getElementById('fateha-days');
+    const hoursEl = document.getElementById('fateha-hours');
+    const minsEl = document.getElementById('fateha-mins');
+    const secsEl = document.getElementById('fateha-secs');
+
+    if (!cardEl) return;
+
+    const now = new Date();
+    const isTodayBirthday = now.getMonth() === 8 && now.getDate() === 21;
+
+    if (isTodayBirthday || isCelebrationPreviewActive) {
+        cardEl.classList.add('celebration-mode');
+        if (tickerTimerEl) {
+            tickerTimerEl.textContent = "Today is Fateha Fazal's Birthday!";
+        }
+        if (daysEl) daysEl.textContent = "00";
+        if (hoursEl) hoursEl.textContent = "00";
+        if (minsEl) minsEl.textContent = "00";
+        if (secsEl) secsEl.textContent = "00";
+        return;
+    }
+
+    cardEl.classList.remove('celebration-mode');
+
+    const target = getFatehaTargetDate();
+    const diff = target.getTime() - now.getTime();
+
+    if (diff <= 0) {
+        cardEl.classList.add('celebration-mode');
+        return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / (3600 * 24));
+    const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const dStr = pad(days);
+    const hStr = pad(hours);
+    const mStr = pad(minutes);
+    const sStr = pad(seconds);
+
+    // Update numbers with tick animation if changed
+    updateTileNumber(daysEl, dStr);
+    updateTileNumber(hoursEl, hStr);
+    updateTileNumber(minsEl, mStr);
+    updateTileNumber(secsEl, sStr);
+
+    if (tickerTimerEl) {
+        tickerTimerEl.textContent = `${days}d ${hStr}h ${mStr}m ${sStr}s`;
+    }
+}
+
+function updateTileNumber(el, newVal) {
+    if (!el) return;
+    if (el.textContent !== newVal) {
+        el.textContent = newVal;
+        el.classList.remove('tick');
+        // Force reflow
+        void el.offsetWidth;
+        el.classList.add('tick');
+    }
+}
+
+// ─── Interactive Love Burst ────────────────────────────────────────────────
+window.sendFatehaLove = function(e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    // 1. Increment Count
+    const countEl = document.getElementById('fateha-love-count');
+    let current = parseInt(localStorage.getItem('fateha_love_count') || '128', 10);
+    current += 1;
+    localStorage.setItem('fateha_love_count', current);
+    if (countEl) {
+        countEl.textContent = current;
+        countEl.style.transform = 'scale(1.2)';
+        setTimeout(() => { countEl.style.transform = 'scale(1)'; }, 200);
+    }
+
+    // 2. Play Melodic Audio Chime
+    playCuteChime([523.25, 659.25, 783.99, 1046.50]); // C5 - E5 - G5 - C6
+
+    // 3. Spawn Floating Paper Petals
+    const originX = e && e.clientX ? e.clientX : window.innerWidth / 2;
+    const originY = e && e.clientY ? e.clientY : window.innerHeight / 2;
+    spawnFlyingParticles(originX, originY);
+};
+
+// ─── Confetti Shower — Soft Sweet Paper Confetti ───────────────────────────
+window.popBirthdayConfetti = function(e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    playCuteChime([440, 554.37, 659.25, 880]); // A4 - C#5 - E5 - A5
+
+    // Soft paper pastel tones: blush, rosewood, milk paper, petal pink, dusty rose
+    const colors = ['#E4B1BD', '#DDA2B0', '#F2DDD9', '#E8C5BE', '#C25B74', '#F7EBE8', '#D996A5'];
+    const originX = e && e.clientX ? e.clientX : window.innerWidth / 2;
+    const originY = e && e.clientY ? e.clientY : window.innerHeight / 2;
+
+    for (let i = 0; i < 40; i++) {
+        createConfettiPiece(originX, originY, colors[Math.floor(Math.random() * colors.length)]);
+    }
+};
+
+function createConfettiPiece(x, y, color) {
+    const el = document.createElement('div');
+    el.style.position = 'fixed';
+    el.style.zIndex = '99999';
+    el.style.pointerEvents = 'none';
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.width = `${Math.random() * 7 + 5}px`;
+    el.style.height = `${Math.random() * 10 + 6}px`;
+    el.style.backgroundColor = color;
+    el.style.borderRadius = Math.random() > 0.5 ? '1px' : '50%';
+    el.style.boxShadow = '0 1px 3px rgba(0,0,0,0.06)';
+
+    const angle = Math.random() * Math.PI * 2;
+    const velocity = Math.random() * 12 + 5;
+    const vx = Math.cos(angle) * velocity;
+    let vy = Math.sin(angle) * velocity - 6;
+    let rot = Math.random() * 360;
+    const rotSpeed = (Math.random() - 0.5) * 16;
+
+    document.body.appendChild(el);
+
+    let posX = x;
+    let posY = y;
+    let opacity = 1;
+
+    function animate() {
+        posX += vx;
+        posY += vy;
+        vy += 0.4; // gravity
+        rot += rotSpeed;
+        opacity -= 0.016;
+
+        el.style.transform = `translate3d(${posX - x}px, ${posY - y}px, 0) rotate(${rot}deg)`;
+        el.style.opacity = opacity;
+
+        if (opacity > 0) {
+            requestAnimationFrame(animate);
+        } else {
+            el.remove();
+        }
+    }
+    requestAnimationFrame(animate);
+}
+
+function spawnFlyingParticles(x, y) {
+    for (let i = 0; i < 7; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'flying-particle';
+        particle.innerHTML = '<svg class="svg-icon svg-icon-fill" viewBox="0 0 24 24" width="16" height="16"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+        particle.style.left = `${x + (Math.random() - 0.5) * 45}px`;
+        particle.style.top = `${y + (Math.random() - 0.5) * 20}px`;
+        particle.style.color = Math.random() > 0.5 ? '#C25B74' : '#D996A5';
+        document.body.appendChild(particle);
+
+        setTimeout(() => { particle.remove(); }, 1500);
+    }
+}
+
+// ─── Preview Birthday Mode Toggle ──────────────────────────────────────────
+window.toggleCelebrationPreview = function() {
+    isCelebrationPreviewActive = !isCelebrationPreviewActive;
+    const btn = document.getElementById('btn-toggle-celebrate-preview');
+    if (btn) {
+        btn.innerHTML = isCelebrationPreviewActive 
+            ? '<svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span>Exit Birthday Mode</span>' 
+            : '<svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span>Preview 21 Sept</span>';
+    }
+
+    if (isCelebrationPreviewActive) {
+        window.popBirthdayConfetti();
+        playCuteChime([523.25, 659.25, 783.99, 1046.50]);
+    }
+    updateFatehaCountdown();
+};
+
+// ─── Soft Melodic Web Audio Chime ──────────────────────────────────────────
+function playCuteChime(freqs) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        freqs.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+
+            gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.08);
+            gain.gain.linearRampToValueAtTime(0.09, ctx.currentTime + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.55);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ctx.currentTime + idx * 0.08);
+            osc.stop(ctx.currentTime + idx * 0.08 + 0.6);
+        });
+    } catch (e) {
+        // Audio playback gracefully optional
+    }
+}
+
+// ─── Wishes Pinboard Logic ─────────────────────────────────────────────────
+const DEFAULT_FATEHA_WISHES = [
+    {
+        name: "Sanctuary Keepers",
+        text: "Happy Birthday in advance, dearest Fateha! May your days always be lined with gentle warmth, love, and serene skies.",
+        time: "12 September"
+    },
+    {
+        name: "A Wandering Soul",
+        text: "Wishing Fateha Fazal a year as vibrant, sweet, and graceful as a hand-tied ribbon.",
+        time: "12 September"
+    },
+    {
+        name: "Nocturne & The Well",
+        text: "To Fateha: May all your unspoken wishes and dreams find their way to peaceful fulfillment this 21st of September.",
+        time: "12 September"
+    }
+];
+
+function getFatehaWishes() {
+    const raw = localStorage.getItem('fateha_birthday_wishes');
+    if (!raw) return DEFAULT_FATEHA_WISHES;
+    try {
+        return JSON.parse(raw);
+    } catch (e) {
+        return DEFAULT_FATEHA_WISHES;
+    }
+}
+
+function renderFatehaWishes() {
+    const listEl = document.getElementById('fateha-wishes-board');
+    if (!listEl) return;
+    const wishes = getFatehaWishes();
+
+    listEl.innerHTML = wishes.map(w => `
+        <div class="wish-note">
+            <div class="wish-note-author">
+                <span>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="margin-right:4px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                    ${escapeHtml(w.name)}
+                </span>
+                <span class="wish-note-time">${escapeHtml(w.time || 'Recently')}</span>
+            </div>
+            <div class="wish-note-text">${escapeHtml(w.text)}</div>
+        </div>
+    `).join('');
+}
+
+window.openWishModal = function() {
+    const modal = document.getElementById('fateha-wish-modal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        renderFatehaWishes();
+    }
+};
+
+window.closeWishModal = function() {
+    const modal = document.getElementById('fateha-wish-modal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.submitFatehaWish = function(e) {
+    e.preventDefault();
+    const nameInput = document.getElementById('wish-sender-name');
+    const msgInput = document.getElementById('wish-message');
+
+    if (!nameInput || !msgInput) return;
+    const name = nameInput.value.trim();
+    const text = msgInput.value.trim();
+    if (!name || !text) return;
+
+    const wishes = getFatehaWishes();
+    wishes.unshift({
+        name,
+        text,
+        time: 'Just now'
+    });
+    localStorage.setItem('fateha_birthday_wishes', JSON.stringify(wishes));
+
+    nameInput.value = '';
+    msgInput.value = '';
+    renderFatehaWishes();
+
+    window.popBirthdayConfetti();
+    playCuteChime([523.25, 659.25, 783.99, 1046.50]);
+};
+
+// ─── Ticker & Navigation Helpers ───────────────────────────────────────────
+window.scrollToCountdown = function() {
+    const el = document.getElementById('fateha-birthday-celebration');
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+    }
+};
+
+window.dismissTicker = function() {
+    const ticker = document.getElementById('hk-birthday-ticker');
+    if (ticker) ticker.style.display = 'none';
+};
+
+// ─── Ambient Canvas Particle Engine ────────────────────────────────────────
+function initGirlypopCanvas() {
+    const canvas = document.getElementById('canvas-mist');
+    if (!canvas) return;
+
+    if (document.body.classList.contains('hello-kitty-theme')) {
+        canvas.style.display = 'block';
+        canvas.style.opacity = '0.4';
+    }
+
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+    const count = 26;
+
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: Math.random() * 4 + 2,
+            speedY: Math.random() * 0.3 + 0.1,
+            speedX: (Math.random() - 0.5) * 0.2,
+            opacity: Math.random() * 0.35 + 0.15,
+            type: Math.random() > 0.5 ? 'heart' : 'sparkle'
+        });
+    }
+
+    function render() {
+        if (!document.body.classList.contains('hello-kitty-theme')) {
+            canvas.style.display = 'none';
+            requestAnimationFrame(render);
+            return;
+        } else {
+            canvas.style.display = 'block';
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        particles.forEach(p => {
+            p.y -= p.speedY;
+            p.x += p.speedX;
+
+            if (p.y < -20) {
+                p.y = height + 20;
+                p.x = Math.random() * width;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = p.opacity;
+            ctx.fillStyle = '#D996A5';
+
+            if (p.type === 'heart') {
+                const d = p.size;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y + d / 4);
+                ctx.quadraticCurveTo(p.x, p.y, p.x + d / 4, p.y);
+                ctx.quadraticCurveTo(p.x + d / 2, p.y, p.x + d / 2, p.y + d / 4);
+                ctx.quadraticCurveTo(p.x + d / 2, p.y, p.x + (d * 3) / 4, p.y);
+                ctx.quadraticCurveTo(p.x + d, p.y, p.x + d, p.y + d / 4);
+                ctx.quadraticCurveTo(p.x + d, p.y + d / 2, p.x + (d * 3) / 4, p.y + (d * 3) / 4);
+                ctx.lineTo(p.x + d / 2, p.y + d);
+                ctx.lineTo(p.x + d / 4, p.y + (d * 3) / 4);
+                ctx.quadraticCurveTo(p.x, p.y + d / 2, p.x, p.y + d / 4);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                const s = p.size * 1.3;
+                ctx.moveTo(p.x, p.y - s);
+                ctx.quadraticCurveTo(p.x, p.y, p.x + s, p.y);
+                ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + s);
+                ctx.quadraticCurveTo(p.x, p.y, p.x - s, p.y);
+                ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - s);
+                ctx.fill();
+            }
+            ctx.restore();
+        });
+
+        requestAnimationFrame(render);
+    }
+    render();
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[m]));
+}
+
