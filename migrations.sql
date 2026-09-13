@@ -34,3 +34,10 @@ CREATE TABLE IF NOT EXISTS birthday_wishes (
     message TEXT NOT NULL,
     created_at INTEGER NOT NULL
 );
+
+-- Create site_counters table for global Send Love counter
+CREATE TABLE IF NOT EXISTS site_counters (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO site_counters (key, count) VALUES ('fateha_love', 136);

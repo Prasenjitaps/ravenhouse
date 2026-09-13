@@ -140,3 +140,9 @@ CREATE TABLE IF NOT EXISTS birthday_wishes (
     created_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS site_counters (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO site_counters (key, count) VALUES ('fateha_love', 136);
+

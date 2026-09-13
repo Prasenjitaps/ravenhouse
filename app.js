@@ -4934,11 +4934,13 @@ let fatehaCountdownInterval = null;
 let isCelebrationPreviewActive = false;
 
 window.initFatehaBirthdayCelebration = function() {
-    // 1. Initialize Love Counter
+    // 1. Initialize Love Counter from storage and fetch latest global count
     const storedLove = localStorage.getItem('fateha_love_count');
-    const loveCount = storedLove ? parseInt(storedLove, 10) : 128;
+    const loveCount = storedLove ? parseInt(storedLove, 10) : 136;
     const countEl = document.getElementById('fateha-love-count');
     if (countEl) countEl.textContent = loveCount;
+    fetchGlobalLoveCount();
+    setInterval(fetchGlobalLoveCount, 30000);
 
     // 2. Start Countdown Timer
     updateFatehaCountdown();
@@ -4954,6 +4956,23 @@ window.initFatehaBirthdayCelebration = function() {
     // 4. Initialize Background Girlypop Canvas
     initGirlypopCanvas();
 };
+
+async function fetchGlobalLoveCount() {
+    try {
+        const res = await fetch('/api/love');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.count === 'number') {
+            const currentLocal = parseInt(localStorage.getItem('fateha_love_count') || '136', 10);
+            const best = Math.max(data.count, currentLocal);
+            localStorage.setItem('fateha_love_count', best);
+            const countEl = document.getElementById('fateha-love-count');
+            if (countEl) countEl.textContent = best;
+        }
+    } catch (e) {
+        // Quiet fallback if offline or local server without backend
+    }
+}
 
 function getFatehaTargetDate() {
     const now = new Date();
@@ -5039,6 +5058,39 @@ function updateTileNumber(el, newVal) {
     }
 }
 
+let pendingLoveBatch = 0;
+let loveSyncTimeout = null;
+
+function syncLoveCountToServer(amount) {
+    pendingLoveBatch += amount;
+    if (loveSyncTimeout) clearTimeout(loveSyncTimeout);
+
+    loveSyncTimeout = setTimeout(async () => {
+        const toSend = pendingLoveBatch;
+        pendingLoveBatch = 0;
+        try {
+            const res = await fetch('/api/love', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: toSend })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data.count === 'number') {
+                    const currentLocal = parseInt(localStorage.getItem('fateha_love_count') || '136', 10);
+                    const best = Math.max(data.count, currentLocal);
+                    localStorage.setItem('fateha_love_count', best);
+                    const countEl = document.getElementById('fateha-love-count');
+                    if (countEl) countEl.textContent = best;
+                }
+            }
+        } catch (err) {
+            // Restore batch to retry next time
+            pendingLoveBatch += toSend;
+        }
+    }, 300);
+}
+
 // ─── Interactive Love Burst ────────────────────────────────────────────────
 window.sendFatehaLove = function(e) {
     if (e) {
@@ -5046,9 +5098,9 @@ window.sendFatehaLove = function(e) {
         e.stopPropagation();
     }
 
-    // 1. Increment Count
+    // 1. Optimistic Local Increment
     const countEl = document.getElementById('fateha-love-count');
-    let current = parseInt(localStorage.getItem('fateha_love_count') || '128', 10);
+    let current = parseInt(localStorage.getItem('fateha_love_count') || '136', 10);
     current += 1;
     localStorage.setItem('fateha_love_count', current);
     if (countEl) {
@@ -5064,6 +5116,9 @@ window.sendFatehaLove = function(e) {
     const originX = e && e.clientX ? e.clientX : window.innerWidth / 2;
     const originY = e && e.clientY ? e.clientY : window.innerHeight / 2;
     spawnFlyingParticles(originX, originY);
+
+    // 4. Batch & Sync Globally to Cloudflare D1 SQL
+    syncLoveCountToServer(1);
 };
 
 // ─── Confetti Shower — Soft Sweet Paper Confetti ───────────────────────────
