@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raven House · Whispers & Direct Messages</title>
+    <meta name="description" content="Exchange quiet whispers and private correspondence in Raven House.">
+    <link rel="stylesheet" href="style.css?v=20260913_m3">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body class="hello-kitty-theme light-mode">
+
+    <!-- Ambient Canvas background -->
+    <canvas id="canvas-mist"></canvas>
+
+    <!-- Navigation Header — editorial two-tier layout -->
+    <header class="glass-nav">
+
+        <!-- Tier 1: Brand row -->
+        <div class="nav-tier-top">
+            <a href="index.html#hero" class="logo">
+                <img src="assets/logo.png" alt="Raven House Logo">
+                <span>Raven House</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15" style="color:var(--peach);margin-left:2px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+            </a>
+
+            <div class="nav-actions">
+                <div class="hk-house-badge">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Hello Kitty House</span>
+                </div>
+
+                <a href="messages.html" class="btn-search-trigger btn-messages-trigger" id="btn-messages-trigger" aria-label="Direct messages" title="Whispers & DMs" style="position:relative; display:inline-flex;">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span class="messages-unread-badge-el" id="messages-unread-badge-el" style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;font-size:8px;line-height:14px;border-radius:50%;background:var(--peach);color:white;text-align:center;font-weight:bold;">0</span>
+                </a>
+
+                <div class="nav-profile" id="nav-profile-el">
+                    <button class="btn-nav-auth" id="btn-nav-login" onclick="openAuthModal()">Enter House</button>
+
+                    <div class="profile-badge hidden" id="profile-badge-el">
+                        <div class="profile-avatar-icon" id="nav-avatar-icon-el"></div>
+                        <span class="profile-name" id="nav-profile-name">Soul</span>
+                    </div>
+
+                    <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/></svg>
+                        <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
+                    </button>
+
+                    <div class="breezes-dropdown glass hidden" id="breezes-dropdown-el">
+                        <div class="breezes-dropdown-header">
+                            <h4>Rustlings of the Wind</h4>
+                            <button class="btn-breezes-clear" onclick="clearAllBreezes(event)">Silence All</button>
+                        </div>
+                        <div class="breezes-list" id="breezes-list-el"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tier 2: Section strip — centered, dot-separated -->
+        <nav class="nav-tier-links" id="nav-links-menu" aria-label="House rooms">
+            <a href="index.html#hero" class="nav-link-item">The Parlour</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="index.html#circles" class="nav-link-item">The Sunroom</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="index.html#wanderers" class="nav-link-item">Garden Walk</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="index.html#yearners" class="nav-link-item">Attic of Longing</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="index.html#writer" class="nav-link-item">Writing Desk</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="index.html#well" class="nav-link-item">Garden Well</a>
+            <span class="nav-sep" aria-hidden="true">·</span>
+            <a href="messages.html" class="nav-link-item active">Whispers</a>
+        </nav>
+
+    </header>
+
+    <!-- ─── Whispers View (Direct Messages) ─── -->
+    <main id="messages-view" class="app-view">
+        <section id="messages">
+            <div class="container">
+                <div class="glass chat-layout">
+                    <!-- Left sidebar: active inbox logs -->
+                    <div class="chat-inbox">
+                        <div class="chat-inbox-header">Whispers</div>
+                        <div class="chat-inbox-list" id="chat-inbox-list-el">
+                            <!-- Filled dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right chat feed -->
+                    <div class="chat-pane">
+                        <div class="chat-empty-state" id="chat-empty-state-el">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <p>Select a soul to exchange whispers.</p>
+                        </div>
+
+                        <div class="hidden" id="chat-active-pane-el" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+                            <div class="chat-active-header">
+                                <button class="btn-chat-back" onclick="closeActiveChat()" aria-label="Back to whispers">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                                        <polyline points="12 19 5 12 12 5"></polyline>
+                                    </svg>
+                                </button>
+                                <div class="chat-partner-avatar" id="chat-partner-avatar-el">SO</div>
+                                <div class="chat-partner-info" style="flex: 1;">
+                                    <h4 id="chat-partner-name-el">Soul</h4>
+                                    <p id="chat-partner-username-el">@username</p>
+                                </div>
+                                <div class="chat-mood-selector-container">
+                                    <button class="btn-chat-mood" id="btn-chat-mood-el" onclick="toggleChatMoodDropdown(event)" aria-label="Choose atmosphere">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                        </svg>
+                                    </button>
+                                    <div class="chat-mood-dropdown hidden" id="chat-mood-dropdown">
+                                        <div class="chat-mood-option" data-mood="mist" onclick="changeChatMood('mist')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Mist</span>
+                                        </div>
+                                        <div class="chat-mood-option" data-mood="raven" onclick="changeChatMood('raven')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Raven</span>
+                                        </div>
+                                        <div class="chat-mood-option" data-mood="twilight" onclick="changeChatMood('twilight')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Twilight</span>
+                                        </div>
+                                        <div class="chat-mood-option" data-mood="crimson" onclick="changeChatMood('crimson')">
+                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <span>Crimson</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="chat-messages-feed" id="chat-messages-feed-el">
+                                <!-- Filled dynamically via JS -->
+                            </div>
+
+                            <!-- Chat Reply Preview Bar -->
+                            <div class="chat-reply-preview-bar hidden" id="chat-reply-preview-bar-el">
+                                <div class="chat-reply-info">
+                                    <span class="chat-reply-title" id="chat-reply-title-el">Replying to</span>
+                                    <span class="chat-reply-body" id="chat-reply-body-el"></span>
+                                </div>
+                                <button class="chat-reply-cancel" onclick="window.clearReplyTarget()" aria-label="Cancel reply">×</button>
+                            </div>
+
+                            <div class="chat-input-bar">
+                                <textarea id="chat-input-textarea" class="chat-input-textarea" placeholder="Type a whisper..."></textarea>
+                                <button class="btn-chat-send" onclick="sendDirectMessage()" aria-label="Send message">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Fixed Navigation Strip -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <a href="index.html#hero" class="mobile-nav-item" aria-label="Sanctuary">
+            <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Sanctuary</span>
+        </a>
+        <a href="index.html#wanderers" class="mobile-nav-item" aria-label="Search Souls">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search</span>
+        </a>
+        <a href="index.html#writer" class="mobile-nav-item mobile-nav-write" aria-label="Write Expression">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            <span>Write</span>
+        </a>
+        <a href="index.html#circles" class="mobile-nav-item" aria-label="Reading Circles">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Circles</span>
+        </a>
+        <a href="index.html#well" class="mobile-nav-item" aria-label="The Well">
+            <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <span>The Well</span>
+        </a>
+        <a href="messages.html" class="mobile-nav-item active" aria-label="Whispers & DMs">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Whispers</span>
+        </a>
+    </nav>
+
+    <!-- ─── MODAL LIGHTBOXES ─── -->
+
+    <!-- Modal: Auth Modal -->
+    <div class="modal" id="auth-modal">
+        <div class="glass modal-content font-serif" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 id="auth-modal-title">Enter House</h3>
+                <button class="btn-close-modal" onclick="closeAuthModal()" aria-label="Close modal">✕</button>
+            </div>
+
+            <!-- Login form -->
+            <div class="auth-form active" id="auth-form-login">
+                <div class="input-group">
+                    <label for="login-username" class="setting-label">Pen Name Username</label>
+                    <input type="text" id="login-username" class="input-flat" placeholder="e.g. lost_sailor">
+                </div>
+                <div class="input-group">
+                    <label for="login-password" class="setting-label">Password</label>
+                    <input type="password" id="login-password" class="input-flat" placeholder="Enter password">
+                </div>
+                <div class="auth-error-msg" id="login-error-el"></div>
+                <button class="btn-publish btn-auth-submit" onclick="submitLogin()">Step Inside</button>
+                <div class="auth-toggle-link">
+                    First time at the house? <span onclick="toggleAuthForm('register')">Register your soul</span>
+                </div>
+                <div class="auth-toggle-link" style="margin-top: 0.5rem; font-size: 0.82rem;">
+                    Forgot password? <span onclick="toggleAuthForm('recover')">Recover your soul</span>
+                </div>
+            </div>
+
+            <!-- Recovery / Reset Form -->
+            <div class="auth-form" id="auth-form-recover">
+                <div class="input-group">
+                    <label for="recover-username" class="setting-label">Pen Name Username</label>
+                    <input type="text" id="recover-username" class="input-flat" placeholder="e.g. lost_sailor">
+                </div>
+                <div class="input-group">
+                    <label for="recover-key" class="setting-label">Soul Recovery Key</label>
+                    <input type="text" id="recover-key" class="input-flat" placeholder="Enter 16-character recovery key">
+                </div>
+                <div class="input-group">
+                    <label for="recover-new-password" class="setting-label">New Password</label>
+                    <input type="password" id="recover-new-password" class="input-flat" placeholder="Choose a new password">
+                </div>
+                <div class="auth-error-msg" id="recover-error-el"></div>
+                <button class="btn-publish btn-auth-submit" onclick="submitPasswordReset()">Restore Presence</button>
+                <div class="auth-toggle-link">
+                    Remembered it? <span onclick="toggleAuthForm('login')">Step inside here</span>
+                </div>
+            </div>
+
+            <!-- Register Success / Key Display Form -->
+            <div class="auth-form" id="auth-form-register-success">
+                <div style="text-align: center; margin-bottom: 1.2rem;">
+                    <div style="margin-bottom: 0.6rem;">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="32" height="32" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                    </div>
+                    <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
+                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your password, this is the only way to recover your presence. It will not be shown again.</p>
+                </div>
+                <div class="input-group" style="margin-bottom: 1.2rem;">
+                    <div id="register-success-key" style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
+                </div>
+                <button class="btn-publish btn-auth-submit" onclick="closeAuthModal(); if (typeof fetchPosts === 'function') fetchPosts();">Enter the House</button>
+            </div>
+
+            <!-- Registration form -->
+            <div class="auth-form" id="auth-form-register">
+                <div class="input-group">
+                    <label for="register-display-name" class="setting-label">Display Name</label>
+                    <input type="text" id="register-display-name" class="input-flat" placeholder="e.g. Lost Sailor">
+                </div>
+                <div class="input-group">
+                    <label for="register-username" class="setting-label">Unique Username</label>
+                    <input type="text" id="register-username" class="input-flat" placeholder="e.g. lost_sailor">
+                </div>
+                <div class="input-group">
+                    <label for="register-password" class="setting-label">Password</label>
+                    <input type="password" id="register-password" class="input-flat" placeholder="Choose a password">
+                </div>
+                
+                <div class="input-group">
+                    <span class="setting-label">Choose your Representation</span>
+                    <div class="avatar-selection-grid" id="avatar-selection-grid-el">
+                        <!-- Avatar 1: Raven -->
+                        <div class="avatar-option active" data-avatar-id="avatar-raven" onclick="selectAvatar('avatar-raven')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 2: Moon -->
+                        <div class="avatar-option" data-avatar-id="avatar-moon" onclick="selectAvatar('avatar-moon')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 3: Lantern -->
+                        <div class="avatar-option" data-avatar-id="avatar-lantern" onclick="selectAvatar('avatar-lantern')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 4: Pine -->
+                        <div class="avatar-option" data-avatar-id="avatar-pine" onclick="selectAvatar('avatar-pine')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 5: Quill -->
+                        <div class="avatar-option" data-avatar-id="avatar-quill" onclick="selectAvatar('avatar-quill')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                        <!-- Avatar 6: Moth -->
+                        <div class="avatar-option" data-avatar-id="avatar-moth" onclick="selectAvatar('avatar-moth')">
+                            <div class="avatar-svg-wrapper">
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invisible sitekey for Turnstile wrapper -->
+                <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible" id="registration-turnstile"></div>
+                <div class="auth-error-msg" id="register-error-el"></div>
+                <button class="btn-publish btn-auth-submit" onclick="submitRegister()">Begin the Journey</button>
+                <div class="auth-toggle-link">
+                    Already registered? <span onclick="toggleAuthForm('login')">Step inside here</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Profile Modal -->
+    <div class="modal" id="profile-modal">
+        <div class="glass modal-content font-serif" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Your Soul Dossier</h3>
+                <button class="btn-close-modal" onclick="closeProfileModal()" aria-label="Close modal">✕</button>
+            </div>
+            <div class="profile-modal-body">
+                <div class="profile-hero-card">
+                    <div class="profile-hero-avatar-wrapper">
+                        <div class="profile-avatar-icon-large" id="profile-modal-avatar-el"></div>
+                        <button class="btn-change-avatar" onclick="toggleAvatarEditor()" title="Change Representation">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        </button>
+                    </div>
+                    <div class="profile-hero-details">
+                        <h4 id="profile-modal-display-name">Soul</h4>
+                        <p id="profile-modal-username">@username</p>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; text-align: center;">
+                    <button class="btn-nav-auth" onclick="logout()" style="color: var(--error); border-color: var(--error);">Leave the House (Sign Out)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js?v=20260913_m4"></script>
+</body>
+</html>

@@ -499,9 +499,8 @@ window.handleRoute = function() {
                 location.hash = '#hero';
                 return;
             }
-            activeViewId = 'messages-view';
-            activeLinkId = '#messages';
-            window.loadInbox();
+            window.location.href = 'messages.html';
+            return;
         }
 
         const activeView = document.getElementById(activeViewId);
@@ -1915,7 +1914,7 @@ window.openMessagesOrLogin = function() {
         openAuthModal();
         return;
     }
-    navigateToView('messages');
+    window.location.href = 'messages.html';
 };
 
 window.submitLogin = async function() {
@@ -3555,6 +3554,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     checkSessionOnLoad();
     window.handleRoute();
 
+    // If on messages.html, initialize Whispers inbox & partner chat
+    if (window.location.pathname.includes('messages.html')) {
+        const msgView = document.getElementById('messages-view');
+        if (msgView) msgView.classList.remove('hidden');
+        if (sessionState.user) {
+            window.loadInbox();
+            window.startDMPolling();
+            const urlParams = new URLSearchParams(window.location.search);
+            const withUser = urlParams.get('with');
+            if (withUser) {
+                setTimeout(() => {
+                    window.openChat(withUser);
+                }, 200);
+            }
+        } else {
+            const inboxList = document.getElementById('chat-inbox-list-el');
+            if (inboxList) {
+                inboxList.innerHTML = `
+                    <div style="text-align:center; padding: 2.5rem 1rem;">
+                        <p style="font-family:'Fredoka','Quicksand',sans-serif; color:var(--ink); font-size:1rem; margin-bottom:0.8rem;">A quiet sanctuary for your private letters.</p>
+                        <p style="font-size:0.85rem; color:var(--ink-mid); line-height:1.5; margin-bottom:1.2rem;">Please enter the house to read and send whispers.</p>
+                        <button class="btn-nav-auth" onclick="openAuthModal()" style="font-size:0.85rem; padding:0.45rem 1.1rem;">Enter House</button>
+                    </div>
+                `;
+            }
+        }
+    }
+
     // Profile Modal Open capability
     const badge = document.getElementById('profile-badge-el');
     if (badge) {
@@ -4391,10 +4418,11 @@ window.sendDirectMessage = async function() {
 window.startChatFromProfile = function() {
     if (!currentMemoryUser || !sessionState.user) return;
     const target = currentMemoryUser.username;
-    navigateToView('messages');
-    setTimeout(() => {
+    if (window.location.pathname.includes('messages.html')) {
         window.openChat(target);
-    }, 150);
+    } else {
+        window.location.href = `messages.html?with=${encodeURIComponent(target)}`;
+    }
 };
 
 window.initiatePrivateChat = function() {
@@ -4453,7 +4481,7 @@ async function pollDMUpdates() {
             }
 
             // If we are currently inside the Direct Messages view, update active feeds
-            if (location.hash === '#messages') {
+            if (window.location.pathname.includes('messages.html') || location.hash === '#messages') {
                 renderInboxList(data.inbox);
                 
                 // If active chat partner is loaded, fetch messages stream as well
