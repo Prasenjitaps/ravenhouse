@@ -18,7 +18,7 @@ function escapeHTML(str) {
     });
 }
 
-window.getAvatarHtml = function(avatarId) {
+function getAvatarHtml(avatarId) {
     if (avatarId && avatarId.startsWith('avatar-') && avatarId.includes('.')) {
         return `<img src="/api/avatar?key=${escapeHTML(avatarId)}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;">`;
     }
@@ -28,20 +28,22 @@ window.getAvatarHtml = function(avatarId) {
     const avatarIcons = {
         'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
         'avatar-moon': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>`,
-        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accent-gold)"/></svg>`,
+        'avatar-lantern': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor" opacity="0.85"/><circle cx="12" cy="11" r="2.5" fill="var(--color-accentgold)"/></svg>`,
         'avatar-pine': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>`,
         'avatar-quill': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>`,
         'avatar-moth': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>`
     };
     return avatarIcons[avatarId] || avatarIcons['avatar-raven'];
-};
+}
+window.getAvatarHtml = getAvatarHtml;
 
-window.getVerifiedBadgeHtml = function(username) {
+function getVerifiedBadgeHtml(username) {
     if (username && username.trim().toLowerCase() === 'prasenjit') {
         return `<span class="verified-badge" title="Verified Presence" style="display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-left: 4px; color: #1d9bf0; flex-shrink: 0;"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="display: inline-block; vertical-align: middle;"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span>`;
     }
     return '';
-};
+}
+window.getVerifiedBadgeHtml = getVerifiedBadgeHtml;
 
 let db = {
     creations: [
@@ -118,7 +120,7 @@ let db = {
 
 // --- Ambient Particles Canvas ---
 const canvas = document.getElementById('canvas-mist');
-const ctx = canvas.getContext('2d');
+const ctx = canvas ? canvas.getContext('2d') : null;
 let particles = [];
 let leaves = [];
 let windLines = [];
@@ -160,6 +162,7 @@ function initCanvas() {
 }
 
 function resizeCanvas() {
+    if (!canvas) return;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 }
@@ -422,6 +425,11 @@ window.navigateToProfile = function(username) {
 
 window.handleRoute = function() {
     try {
+        if (document.getElementById('messages-view') && !document.getElementById('home-view')) {
+            // Dedicated Whispers page: Keep whispers active and skip main view toggling
+            return;
+        }
+
         const hash = location.hash || '#hero';
         const views = document.querySelectorAll('.app-view');
         views.forEach(v => v.classList.add('hidden'));
@@ -790,18 +798,20 @@ window.toggleAmbientSound = function(soundKey) {
 // Volume Slider Adjustments
 ['rain', 'wind', 'fire', 'piano'].forEach(key => {
     const slider = document.getElementById(`volume-${key}`);
-    slider.addEventListener('input', (e) => {
-        const vol = parseFloat(e.target.value);
-        audioStates[key].volume = vol;
-        if (audioStates[key].gainNode) {
-            // Keep rain, wind, and fire softer relative scaling
-            let scalar = 1;
-            if (key === 'rain') scalar = 0.15;
-            else if (key === 'wind') scalar = 0.18;
-            else if (key === 'fire') scalar = 0.15;
-            audioStates[key].gainNode.gain.setTargetAtTime(vol * scalar, audioCtx.currentTime, 0.05);
-        }
-    });
+    if (slider) {
+        slider.addEventListener('input', (e) => {
+            const vol = parseFloat(e.target.value);
+            audioStates[key].volume = vol;
+            if (audioStates[key].gainNode) {
+                // Keep rain, wind, and fire softer relative scaling
+                let scalar = 1;
+                if (key === 'rain') scalar = 0.15;
+                else if (key === 'wind') scalar = 0.18;
+                else if (key === 'fire') scalar = 0.15;
+                audioStates[key].gainNode.gain.setTargetAtTime(vol * scalar, audioCtx.currentTime, 0.05);
+            }
+        });
+    }
 });
 
 
@@ -822,6 +832,7 @@ let editorState = {
 };
 
 function setupEditorHooks() {
+    if (!liveEditor) return;
     // Setup selectors for Categories, Fonts, Themes
     setupSelector('category-selector', 'category', (val) => {
         // optionally adjust placeholder sizes
@@ -849,11 +860,14 @@ function setupEditorHooks() {
         // no callback action needed
     });
     
-    publishBtn.addEventListener('click', releaseWriting);
+    if (publishBtn) {
+        publishBtn.addEventListener('click', releaseWriting);
+    }
 }
 
 function setupSelector(containerId, stateKey, callback) {
     const container = document.getElementById(containerId);
+    if (!container) return;
     const buttons = container.querySelectorAll('.btn-option');
     
     buttons.forEach(btn => {
@@ -1034,6 +1048,7 @@ const sanctuaryGrid = document.getElementById('sanctuary-grid');
 let activeFilter = 'all';
 
 function renderSanctuaryCards() {
+    if (!sanctuaryGrid) return;
     sanctuaryGrid.innerHTML = '';
     
     db.creations.forEach(card => {
@@ -1778,10 +1793,12 @@ function closeModal() {
     activeModalCardId = null;
 }
 
-closeModalBtn.addEventListener('click', closeModal);
-modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-});
+if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+if (modal) {
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+}
 
 // --- Authentication Modals (Step 1) ---
 const authModal = document.getElementById('auth-modal');
@@ -1804,6 +1821,11 @@ window.closeAuthModal = function() {
     document.getElementById('register-display-name').value = '';
     document.getElementById('login-error-el').innerText = '';
     document.getElementById('register-error-el').innerText = '';
+
+    if (sessionState.user && typeof window.loadInbox === 'function' && document.getElementById('chat-inbox-list-el')) {
+        window.loadInbox();
+        window.startDMPolling();
+    }
 };
 
 window.toggleAuthForm = function(formType) {
@@ -1854,12 +1876,12 @@ function updateNavProfileUI() {
     const messagesTrigger = document.getElementById('btn-messages-trigger');
     
     if (sessionState.user) {
-        loginBtn.classList.add('hidden');
-        badge.classList.remove('hidden');
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (badge) badge.classList.remove('hidden');
         if (breezesTrigger) breezesTrigger.classList.remove('hidden');
         if (savedFilter) savedFilter.classList.remove('hidden');
         if (messagesTrigger) messagesTrigger.classList.remove('hidden');
-        nameEl.innerHTML = `${escapeHTML(sessionState.user.displayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
+        if (nameEl) nameEl.innerHTML = `${escapeHTML(sessionState.user.displayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
         
         // Pre-populate Writing Desk pen name with user's display name
         const authorInput = document.getElementById('editor-author-input');
@@ -1867,20 +1889,20 @@ function updateNavProfileUI() {
             authorInput.value = sessionState.user.displayName;
         }
         
-        avatarIconEl.innerHTML = getAvatarHtml(sessionState.user.avatarId);
+        if (avatarIconEl) avatarIconEl.innerHTML = getAvatarHtml(sessionState.user.avatarId);
 
         // Start polling notifications
-        startBreezesPolling();
+        if (typeof startBreezesPolling === 'function') startBreezesPolling();
         // Start DM notifications polling
-        startDMPolling();
+        if (typeof startDMPolling === 'function') startDMPolling();
         
         // Trigger browser push subscription flow
         if (typeof subscribeUserToPush === 'function') {
             subscribeUserToPush();
         }
     } else {
-        loginBtn.classList.remove('hidden');
-        badge.classList.add('hidden');
+        if (loginBtn) loginBtn.classList.remove('hidden');
+        if (badge) badge.classList.add('hidden');
         if (breezesTrigger) breezesTrigger.classList.add('hidden');
         if (breezesDropdown) breezesDropdown.classList.add('hidden');
         if (savedFilter) savedFilter.classList.add('hidden');
@@ -1899,13 +1921,13 @@ function updateNavProfileUI() {
                 if (f.dataset.filter === 'all') f.classList.add('active');
                 else f.classList.remove('active');
             });
-            renderSanctuaryCards();
+            if (typeof renderSanctuaryCards === 'function') renderSanctuaryCards();
         }
 
         // Stop polling notifications
-        stopBreezesPolling();
+        if (typeof stopBreezesPolling === 'function') stopBreezesPolling();
         // Stop DM notifications polling
-        stopDMPolling();
+        if (typeof stopDMPolling === 'function') stopDMPolling();
     }
 }
 
@@ -1942,8 +1964,14 @@ window.submitLogin = async function() {
             saveSession();
             updateNavProfileUI();
             closeAuthModal();
-            // Re-fetch posts to reflect user's liked status
-            await fetchPosts();
+            // Re-fetch posts to reflect user's liked status if on main page
+            if (sanctuaryGrid && typeof fetchPosts === 'function') {
+                await fetchPosts();
+            }
+            if (typeof window.loadInbox === 'function' && document.getElementById('chat-inbox-list-el')) {
+                window.loadInbox();
+                window.startDMPolling();
+            }
         } else {
             errorEl.innerText = await parseErrorResponse(response, "Authentication failed.", true);
         }
@@ -2010,6 +2038,10 @@ window.submitRegister = async function() {
             sessionState.user = data.user;
             saveSession();
             updateNavProfileUI();
+            if (typeof window.loadInbox === 'function' && document.getElementById('chat-inbox-list-el')) {
+                window.loadInbox();
+                window.startDMPolling();
+            }
             
             toggleAuthForm('register-success');
         } else {
@@ -2355,9 +2387,11 @@ window.performLogout = function() {
 
 // Close modal by clicking outside
 const profileModal = document.getElementById('profile-modal');
-profileModal.addEventListener('click', (e) => {
-    if (e.target === profileModal) closeProfileModal();
-});
+if (profileModal) {
+    profileModal.addEventListener('click', (e) => {
+        if (e.target === profileModal) closeProfileModal();
+    });
+}
 
 // Check if user is logged in on startup
 function checkSessionOnLoad() {
@@ -2365,9 +2399,11 @@ function checkSessionOnLoad() {
 }
 
 // Click outside auth modal to close
-authModal.addEventListener('click', (e) => {
-    if (e.target === authModal) closeAuthModal();
-});
+if (authModal) {
+    authModal.addEventListener('click', (e) => {
+        if (e.target === authModal) closeAuthModal();
+    });
+}
 
 // --- The Yearner's Corner Accordion ---
 window.toggleYearnerDepth = function(lyricId) {
@@ -2409,6 +2445,7 @@ const comfortPrompts = [
 ];
 
 function initBreathingGuide() {
+    if (!breathStatus || !breathCircle) return;
     let phase = 0; // 0: inhale, 1: hold, 2: exhale, 3: hold
     
     const ringOut = document.getElementById('breath-ring-out');
@@ -2549,13 +2586,15 @@ function stepGroundingJourney() {
     }
 }
 
-nextPromptBtn.addEventListener('click', () => {
-    if (groundingIndex !== -1) {
-        stepGroundingJourney();
-    } else {
-        nextComfortPrompt();
-    }
-});
+if (nextPromptBtn) {
+    nextPromptBtn.addEventListener('click', () => {
+        if (groundingIndex !== -1) {
+            stepGroundingJourney();
+        } else {
+            nextComfortPrompt();
+        }
+    });
+}
 
 // Sleep Timer State and Logic
 let sleepTimerInterval = null;
@@ -3547,15 +3586,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     
     initCanvas();
-    await fetchPosts();
-    setupFilterHooks();
+    if (sanctuaryGrid) {
+        await fetchPosts();
+        setupFilterHooks();
+    }
     setupEditorHooks();
     initBreathingGuide();
     checkSessionOnLoad();
     window.handleRoute();
 
-    // If on messages.html, initialize Whispers inbox & partner chat
-    if (window.location.pathname.includes('messages.html')) {
+    // If on messages page, initialize Whispers inbox & partner chat
+    const isMessagesPage = !!document.getElementById('messages-view') && !document.getElementById('home-view');
+    if (isMessagesPage) {
         const msgView = document.getElementById('messages-view');
         if (msgView) msgView.classList.remove('hidden');
         if (sessionState.user) {
@@ -3586,8 +3628,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const badge = document.getElementById('profile-badge-el');
     if (badge) {
         badge.style.cursor = 'pointer';
-        badge.title = "View Profile Room";
-        badge.addEventListener('click', openProfileModal);
+        badge.addEventListener('click', () => {
+            if (typeof window.openProfileModal === 'function') window.openProfileModal();
+        });
     }
 
     // Username edit input listener to dynamically show confirm password field
@@ -3638,16 +3681,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // --- Scroll Reveal ---
-    const revealEls = document.querySelectorAll('.reveal');
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.12, rootMargin: '-40px 0px' });
-    revealEls.forEach(el => revealObserver.observe(el));
+    if (typeof IntersectionObserver !== 'undefined') {
+        const revealEls = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '-40px 0px' });
+        revealEls.forEach(el => revealObserver.observe(el));
+    }
 
 });
 
