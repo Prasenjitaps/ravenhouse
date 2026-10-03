@@ -55,15 +55,7 @@ body {
   transition: background var(--t-med), color var(--t-med);
 }
 
-/* Subtle grain texture */
-body::after {
-  content: '';
-  position: fixed; inset: 0; z-index: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.018'/%3E%3C/svg%3E");
-  opacity: 1;
-}
-
+/* Clean canvas mist layer */
 canvas#canvas-mist {
   display: block;
   position: fixed;
@@ -745,7 +737,7 @@ section { padding: 6rem 0; }
   z-index: 0;
 }
 
-/* Raindrops Backdrop */
+/* Raindrops Backdrop — elegant static dot grid */
 .card-backdrop-overlay.raindrops {
   background: linear-gradient(180deg, rgba(230, 185, 170, 0.02) 0%, rgba(230, 185, 170, 0.05) 100%);
   opacity: 0.25;
@@ -756,24 +748,13 @@ section { padding: 6rem 0; }
   inset: 0;
   background-image: radial-gradient(circle at 1px 1px, var(--peach-border) 1px, transparent 1px);
   background-size: 30px 60px;
-  animation: fall-rain 3s linear infinite;
-  opacity: 0.4;
-}
-@keyframes fall-rain {
-  0% { background-position: 0px 0px; }
-  100% { background-position: 15px 60px; }
+  opacity: 0.35;
 }
 
-/* Mist (Fog) Backdrop */
+/* Mist (Fog) Backdrop — soft radial gradient */
 .card-backdrop-overlay.fog {
-  background: radial-gradient(circle at 50% 110%, rgba(230, 235, 240, 0.18) 0%, transparent 80%);
+  background: radial-gradient(circle at 50% 110%, rgba(230, 235, 240, 0.22) 0%, transparent 80%);
   opacity: 0.4;
-  filter: blur(4px);
-  animation: drift-fog 10s ease-in-out infinite alternate;
-}
-@keyframes drift-fog {
-  0% { transform: scale(1) translate(-3%, 0); }
-  100% { transform: scale(1.1) translate(3%, -3%); }
 }
 
 /* Starlight (Stars) Backdrop */
@@ -788,46 +769,16 @@ section { padding: 6rem 0; }
   height: 2px;
   background: var(--peach);
   border-radius: 50%;
-  box-shadow: 0 0 4px var(--peach);
+  box-shadow: 0 0 3px var(--peach);
+  opacity: 0.6;
 }
-.card-backdrop-overlay.stars .star-decor-1 {
-  top: 20%; left: 25%;
-  animation: sparkle 4s ease-in-out infinite;
-}
-.card-backdrop-overlay.stars .star-decor-2 {
-  top: 40%; left: 70%;
-  animation: sparkle 5s ease-in-out infinite 2s;
-}
-@keyframes sparkle {
-  0%, 100% { opacity: 0.1; transform: scale(0.7); }
-  50% { opacity: 1; transform: scale(1.4); }
-}
+.card-backdrop-overlay.stars .star-decor-1 { top: 20%; left: 25%; }
+.card-backdrop-overlay.stars .star-decor-2 { top: 40%; left: 70%; }
 
-/* Leaves Backdrop */
+/* Leaves Backdrop — subtle warm autumn tint without emojis */
 .card-backdrop-overlay.leaves {
-  opacity: 0.22;
-}
-.card-backdrop-overlay.leaves::after {
-  content: '🍃';
-  position: absolute;
-  font-size: 0.65rem;
-  top: -20px;
-  left: 20%;
-  animation: float-leaf 7s linear infinite;
-}
-.card-backdrop-overlay.leaves::before {
-  content: '🍂';
-  position: absolute;
-  font-size: 0.6rem;
-  top: -20px;
-  left: 75%;
-  animation: float-leaf 9s linear infinite 3.5s;
-}
-@keyframes float-leaf {
-  0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
-  10% { opacity: 0.8; }
-  90% { opacity: 0.8; }
-  100% { transform: translateY(260px) rotate(360deg) translateX(40px); opacity: 0; }
+  background: radial-gradient(ellipse at 80% 20%, rgba(194, 91, 116, 0.06) 0%, transparent 60%);
+  opacity: 0.35;
 }
 
 .gallery-card { position: relative; }
@@ -1178,10 +1129,13 @@ body.hello-kitty-theme .theme-twilight { background: color-mix(in srgb, var(--bg
   overflow: hidden;
   margin-top: 0;
   padding-top: 0;
+  opacity: 0;
   border-top: 1px solid transparent;
-  transition: max-height 0.4s var(--ease-out), margin 0.4s var(--ease-out), padding 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+  transition: opacity 0.35s var(--ease-out), max-height 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
 }
 .yearners-depth-content.active {
+  max-height: 800px;
+  opacity: 1;
   margin-top: 1.5rem;
   border-top: 1px solid var(--ink-rule);
   padding-top: 1.5rem;
@@ -3271,7 +3225,7 @@ body.hello-kitty-theme .pd-genre-journal .writer-image-preview {
   font-family: 'EB Garamond', serif;
   font-size: 0.92rem;
   color: var(--ink-mid);
-  transition: max-height 0.2s ease-out, padding 0.2s ease-out;
+  transition: opacity 0.2s var(--ease-out);
   max-height: 80px;
   overflow: hidden;
 }
@@ -3385,7 +3339,7 @@ body:not(.light-mode) .chat-bubble-reply-quote:hover {
   user-select: none;
   box-shadow: var(--shadow-sm);
   z-index: 5;
-  animation: popIn 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: popIn 0.18s var(--ease-out);
 }
 
 body:not(.light-mode) .chat-bubble-reaction-badge {
@@ -3845,21 +3799,10 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   position: relative;
   overflow: hidden;
 }
-.house-room-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: #E4C7C2;
-  transition: background var(--t-fast);
-}
 .house-room-card:hover {
   transform: translateY(-3px);
   border-color: #C25B74;
   box-shadow: 0 8px 24px rgba(194, 91, 116, 0.12);
-}
-.house-room-card:hover::before {
-  background: #C25B74;
 }
 
 .house-room-card-top {

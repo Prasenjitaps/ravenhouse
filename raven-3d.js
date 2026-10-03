@@ -508,7 +508,9 @@
         </div>
       `;
       heroContent.appendChild(bookAnchor);
-      State.books.push(bookAnchor);
+      const wrap1 = bookAnchor.querySelector('.book-3d-wrap');
+      const solid1 = bookAnchor.querySelector('.book-solid');
+      if (wrap1 && solid1) State.books.push({ wrap: wrap1, solid: solid1 });
     }
 
     // Book 2: Yearner's Attic
@@ -547,7 +549,9 @@
           </div>
         `;
         yearnerHeader.appendChild(bookAnchor);
-        State.books.push(bookAnchor);
+        const wrap2 = bookAnchor.querySelector('.book-3d-wrap');
+        const solid2 = bookAnchor.querySelector('.book-solid');
+        if (wrap2 && solid2) State.books.push({ wrap: wrap2, solid: solid2 });
       }
     }
   }
@@ -852,11 +856,8 @@
 
     // 3. Parallax tilt on 3D Hardcover Books
     if (State.mode !== 'still') {
-      const bookWraps = document.querySelectorAll('.book-3d-wrap');
-      bookWraps.forEach(wrap => {
-        const bookSolid = wrap.querySelector('.book-solid');
-        if (!bookSolid) return;
-        const rect = wrap.getBoundingClientRect();
+      State.books.forEach(b => {
+        const rect = b.wrap.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > window.innerHeight) return;
 
         // Dynamic pitch based on scroll velocity and mouse position
@@ -864,7 +865,7 @@
         const tiltX = (State.mouse.normY * -6 + pitchScroll + 8).toFixed(2);
         const tiltY = (State.mouse.normX * 10 - 20).toFixed(2);
 
-        bookSolid.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(8px)`;
+        b.solid.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg) translateZ(8px)`;
       });
 
       // 4. Parallax sway on floating parchment sheets
@@ -878,7 +879,7 @@
     }
 
     // Keep loop active while ravens fly or velocity persists
-    if (State.activeRavens.length > 0 || Math.abs(State.scrollVelocity) > 0.1) {
+    if (State.activeRavens.length > 0 || Math.abs(State.scrollVelocity) > 0.05) {
       requestAnimationFrame(tick);
     } else {
       State.isLoopRunning = false;
@@ -902,8 +903,14 @@
       }
     }, 1200);
 
-    // Refresh dynamic card observer periodically
-    setInterval(setupInteractiveCards, 2500);
+    // Event-driven card observer instead of CPU-polling setInterval
+    const feedTarget = document.querySelector('.container') || document.body;
+    if (window.MutationObserver && feedTarget) {
+      const cardObserver = new MutationObserver(() => {
+        setupInteractiveCards();
+      });
+      cardObserver.observe(feedTarget, { childList: true, subtree: true });
+    }
 
     startLoopIfNeeded();
   }
