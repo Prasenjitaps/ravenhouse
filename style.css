@@ -5173,3 +5173,1041 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   margin-top: 1.2rem;
 }
 
+/* ═════════════════════════════════════════════════════════════════════
+   FEATURE: POETIC SPARKS & DAILY WRITING PROMPTS
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* Sanctuary Feed Spark Banner */
+.poetic-spark-sanctuary-card {
+  margin-bottom: 2.2rem;
+  padding: 1.6rem 2rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 250, 246, 0.92) 0%, rgba(254, 243, 240, 0.88) 100%);
+  border: 1px dashed rgba(194, 91, 116, 0.35);
+  box-shadow: 0 10px 30px rgba(104, 79, 87, 0.06);
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.poetic-spark-sanctuary-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #F3C5C5, #C25B74, #F3C5C5);
+}
+
+.spark-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spark-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #C25B74;
+  background: rgba(194, 91, 116, 0.08);
+  border: 1px solid rgba(194, 91, 116, 0.2);
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+}
+
+.spark-calendar-tag {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #8C757D;
+}
+
+.spark-body-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  margin-bottom: 1.25rem;
+}
+
+.spark-callout-glyph {
+  font-size: 2.2rem;
+  line-height: 1;
+  color: #D4738A;
+  opacity: 0.7;
+  user-select: none;
+  font-family: 'EB Garamond', serif;
+}
+
+.spark-content-main {
+  flex: 1;
+}
+
+.spark-title {
+  font-family: 'Playfair Display', 'EB Garamond', serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #382B2F;
+  margin: 0 0 0.4rem 0;
+  line-height: 1.3;
+}
+
+.spark-prompt-text {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: #554449;
+  margin: 0 0 0.5rem 0;
+}
+
+.spark-epigraph-quote {
+  font-family: 'Playfair Display', 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 0.94rem;
+  color: #8C757D;
+  margin: 0;
+  display: block;
+}
+
+.spark-action-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(194, 91, 116, 0.18);
+}
+
+.btn-spark-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
+  background: #C25B74;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  box-shadow: 0 4px 12px rgba(194, 91, 116, 0.25);
+}
+
+.btn-spark-primary:hover {
+  background: #B04B64;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(194, 91, 116, 0.35);
+}
+
+.btn-spark-postcard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
+  background: rgba(194, 91, 116, 0.1);
+  color: #C25B74;
+  border: 1px solid rgba(194, 91, 116, 0.3);
+  border-radius: 8px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.btn-spark-postcard:hover {
+  background: rgba(194, 91, 116, 0.18);
+  border-color: #C25B74;
+  transform: translateY(-1px);
+}
+
+.btn-spark-shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  background: transparent;
+  color: #8C757D;
+  border: 1px solid rgba(140, 117, 125, 0.25);
+  border-radius: 8px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: auto;
+  transition: all var(--t-fast);
+}
+
+.btn-spark-shuffle:hover {
+  color: #382B2F;
+  border-color: #C25B74;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.btn-spark-shuffle svg {
+  transition: transform 0.4s ease;
+}
+
+.btn-spark-shuffle:hover svg {
+  transform: rotate(90deg);
+}
+
+/* Desk Poetic Spark Banner */
+.poetic-spark-desk-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.6rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px dashed rgba(194, 91, 116, 0.3);
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.spark-desk-left {
+  flex: 1;
+  min-width: 260px;
+}
+
+.spark-desk-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #382B2F;
+  margin: 0.35rem 0 0.25rem 0;
+}
+
+.spark-desk-prompt {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #554449;
+  margin: 0 0 0.3rem 0;
+}
+
+.spark-desk-quote {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #8C757D;
+  display: block;
+}
+
+.spark-desk-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-spark-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.btn-spark-action.btn-spark-write {
+  background: #C25B74;
+  color: white;
+  border: none;
+}
+
+.btn-spark-action.btn-spark-write:hover {
+  background: #B04B64;
+  transform: translateY(-1px);
+}
+
+.btn-spark-action.btn-spark-postcard {
+  background: rgba(194, 91, 116, 0.1);
+  color: #C25B74;
+  border: 1px solid rgba(194, 91, 116, 0.25);
+}
+
+.btn-spark-action.btn-spark-postcard:hover {
+  background: rgba(194, 91, 116, 0.2);
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   FEATURE: WRITING DESK MODE SWITCHER (Parchment vs Postcard Studio)
+   ═════════════════════════════════════════════════════════════════════ */
+
+.writer-mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  padding: 0.35rem;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(194, 91, 116, 0.18);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.btn-writer-mode {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #684F57;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  position: relative;
+}
+
+.btn-writer-mode:hover {
+  color: #C25B74;
+  background: rgba(194, 91, 116, 0.06);
+}
+
+.btn-writer-mode.active {
+  background: #FFFFFF;
+  color: #C25B74;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(104, 79, 87, 0.08);
+}
+
+.mode-pill-new {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.15rem 0.45rem;
+  border-radius: 10px;
+  background: #C25B74;
+  color: white;
+  margin-left: 0.2rem;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   FEATURE: VINTAGE POSTCARD & WAX SEAL ATELIER
+   ═════════════════════════════════════════════════════════════════════ */
+
+.postcard-studio-box {
+  border-radius: 20px;
+  padding: 2.5rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(194, 91, 116, 0.22);
+  box-shadow: 0 20px 45px rgba(104, 79, 87, 0.1);
+  position: relative;
+}
+
+.postcard-studio-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  gap: 2.2rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+/* The Postcard Canvas */
+.postcard-canvas-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.postcard-canvas {
+  width: 100%;
+  max-width: 620px;
+  min-height: 410px;
+  border-radius: 8px;
+  padding: 2.2rem 2.4rem;
+  box-sizing: border-box;
+  position: relative;
+  box-shadow: 
+    0 20px 40px rgba(60, 45, 40, 0.18),
+    0 2px 8px rgba(60, 45, 40, 0.08),
+    inset 0 0 60px rgba(160, 120, 90, 0.08);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+/* Postcard Paper Textures */
+.postcard-canvas.theme-parchment {
+  background-color: #FAF4EB;
+  background-image: 
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.4) 0%, rgba(225, 205, 175, 0.25) 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(160, 120, 80, 0.015) 35px, rgba(160, 120, 80, 0.015) 70px);
+  border: 1px solid #E2D1BE;
+  color: #382A22;
+}
+
+.postcard-canvas.theme-rose {
+  background-color: #FFF2F4;
+  background-image: 
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(245, 215, 222, 0.3) 100%),
+    repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(194, 91, 116, 0.02) 40px, rgba(194, 91, 116, 0.02) 80px);
+  border: 1px solid #F0C2CC;
+  color: #4A2B33;
+}
+
+.postcard-canvas.theme-midnight {
+  background-color: #1A1D24;
+  background-image: 
+    radial-gradient(ellipse at 50% 30%, rgba(45, 52, 70, 0.5) 0%, rgba(15, 17, 22, 0.8) 100%);
+  border: 1px solid #323A4A;
+  color: #E2E8F0;
+  box-shadow: 0 20px 40px rgba(5, 7, 12, 0.4), inset 0 0 40px rgba(0, 0, 0, 0.4);
+}
+
+.postcard-canvas.theme-midnight .postcard-input-inline,
+.postcard-canvas.theme-midnight .postcard-textarea-body {
+  color: #F8F5E9;
+}
+
+.postcard-canvas.theme-midnight .address-line-row {
+  border-bottom-color: rgba(226, 232, 240, 0.22);
+}
+
+.postcard-canvas.theme-midnight .postcard-divider-line {
+  background: rgba(226, 232, 240, 0.2);
+}
+
+.postcard-canvas.theme-midnight .postal-cancellation-mark svg circle,
+.postcard-canvas.theme-midnight .postal-cancellation-mark svg text,
+.postcard-canvas.theme-midnight .postal-cancellation-mark svg path {
+  stroke: #E2E8F0 !important;
+  fill: #E2E8F0 !important;
+  opacity: 0.55 !important;
+}
+
+.postcard-canvas.theme-sage {
+  background-color: #F3F7F4;
+  background-image: 
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(215, 232, 220, 0.3) 100%),
+    repeating-linear-gradient(30deg, transparent, transparent 30px, rgba(40, 100, 60, 0.015) 30px, rgba(40, 100, 60, 0.015) 60px);
+  border: 1px solid #C8DDD0;
+  color: #26382C;
+}
+
+/* Postcard Typography Options */
+.font-calligraphy,
+.font-calligraphy .postcard-input-inline,
+.font-calligraphy .postcard-textarea-body {
+  font-family: 'Alex Brush', cursive !important;
+  font-size: 1.55rem !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.5px;
+}
+
+.postcard-canvas .postcard-grid {
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr;
+  gap: 1.4rem;
+  min-height: 360px;
+}
+
+/* Left Pane: Letter message */
+.postcard-left-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.postcard-salutation-row {
+  margin-bottom: 0.6rem;
+}
+
+.postcard-input-inline {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  outline: none;
+  padding: 0;
+  margin: 0;
+}
+
+.postcard-input-inline::placeholder {
+  opacity: 0.45;
+  color: inherit;
+}
+
+.postcard-textarea-body {
+  width: 100%;
+  flex: 1;
+  min-height: 220px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  outline: none;
+  resize: none;
+  padding: 0;
+  margin: 0;
+}
+
+.postcard-textarea-body::placeholder {
+  opacity: 0.45;
+  color: inherit;
+}
+
+.postcard-valediction-row {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.postcard-signature {
+  font-weight: 600;
+}
+
+/* Center Ornamental Postal Divider */
+.postcard-divider-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.postcard-divider-line {
+  flex: 1;
+  width: 1px;
+  background: rgba(104, 79, 87, 0.25);
+}
+
+.postcard-divider-rosette {
+  font-size: 0.95rem;
+  color: #C25B74;
+  padding: 0.4rem 0;
+  user-select: none;
+}
+
+/* Right Pane: Stamp, Address, Wax Seal */
+.postcard-right-pane {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Stamp & Cancellation cluster */
+.postcard-stamp-cluster {
+  display: flex;
+  justify-content: flex-end;
+  position: relative;
+  margin-bottom: 1.4rem;
+  min-height: 96px;
+}
+
+.vintage-postage-stamp {
+  width: 74px;
+  height: 94px;
+  background: #FFFDF9;
+  padding: 4px;
+  box-sizing: border-box;
+  position: relative;
+  border: 1px dashed rgba(104, 79, 87, 0.45);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  transform: rotate(2deg);
+  transition: transform 0.25s ease;
+  user-select: none;
+}
+
+.vintage-postage-stamp:hover {
+  transform: rotate(0deg) scale(1.04);
+}
+
+.stamp-inner-frame {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #785A62;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 2px;
+  background: #FAF7F2;
+}
+
+.stamp-header {
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #785A62;
+  text-transform: uppercase;
+}
+
+.stamp-artwork {
+  color: #C25B74;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.stamp-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.52rem;
+  font-weight: 700;
+  color: #785A62;
+}
+
+/* Ink Cancellation Mark */
+.postal-cancellation-mark {
+  position: absolute;
+  top: 14px;
+  right: -8px;
+  pointer-events: none;
+  transform: rotate(-10deg);
+  z-index: 2;
+}
+
+/* Recipient Address Lines */
+.postcard-address-lines {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.address-line-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgba(104, 79, 87, 0.35);
+  padding-bottom: 2px;
+}
+
+.address-prefix {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #8C757D;
+  user-select: none;
+}
+
+.address-static-date {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.82rem;
+  color: #8C757D;
+  font-weight: 600;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   3D REALISTIC WAX SEAL
+   ═════════════════════════════════════════════════════════════════════ */
+
+.postcard-wax-seal-wrapper {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 1rem;
+  position: relative;
+}
+
+.wax-seal {
+  width: 68px;
+  height: 68px;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  user-select: none;
+}
+
+.wax-seal:hover {
+  transform: scale(1.08) rotate(3deg);
+}
+
+.wax-seal:active,
+.wax-seal.pressing {
+  animation: waxSquish 0.5s ease-out forwards;
+}
+
+@keyframes waxSquish {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.9) rotate(-4deg); }
+  60% { transform: scale(1.12) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.wax-seal-puddle {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border-radius: 46% 54% 52% 48% / 48% 52% 48% 52%;
+  box-shadow: 
+    0 10px 22px rgba(0, 0, 0, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s ease;
+}
+
+.wax-seal-rim {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 
+    inset 0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+}
+
+.wax-seal-inner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+.wax-seal .wax-svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* Wax Colors */
+/* Burgundy Red */
+.wax-seal.wax-burgundy .wax-seal-puddle {
+  background: radial-gradient(circle at 35% 35%, #A6243A, #751424 75%, #4A0B16 100%);
+}
+.wax-seal.wax-burgundy .wax-seal-rim {
+  background: radial-gradient(circle at 40% 40%, #B82B43, #751424 85%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.wax-seal.wax-burgundy .wax-seal-inner {
+  background: #610E1C;
+  color: #F8CAD2;
+}
+
+/* Imperial Gold */
+.wax-seal.wax-gold .wax-seal-puddle {
+  background: radial-gradient(circle at 35% 35%, #E5C158, #B88E28 75%, #7D5D12 100%);
+}
+.wax-seal.wax-gold .wax-seal-rim {
+  background: radial-gradient(circle at 40% 40%, #F5D77F, #B88E28 85%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.wax-seal.wax-gold .wax-seal-inner {
+  background: #8F6D19;
+  color: #FFF2C6;
+}
+
+/* Antique Rose */
+.wax-seal.wax-rose .wax-seal-puddle {
+  background: radial-gradient(circle at 35% 35%, #D4738A, #A6475D 75%, #6B2736 100%);
+}
+.wax-seal.wax-rose .wax-seal-rim {
+  background: radial-gradient(circle at 40% 40%, #E2889D, #A6475D 85%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.wax-seal.wax-rose .wax-seal-inner {
+  background: #823243;
+  color: #FFE6EC;
+}
+
+/* Midnight Onyx */
+.wax-seal.wax-onyx .wax-seal-puddle {
+  background: radial-gradient(circle at 35% 35%, #383B47, #1E2028 75%, #0F1014 100%);
+}
+.wax-seal.wax-onyx .wax-seal-rim {
+  background: radial-gradient(circle at 40% 40%, #464A58, #1E2028 85%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.wax-seal.wax-onyx .wax-seal-inner {
+  background: #14151B;
+  color: #CBD5E1;
+}
+
+/* Botanical Sage */
+.wax-seal.wax-sage .wax-seal-puddle {
+  background: radial-gradient(circle at 35% 35%, #4E7C62, #315842 75%, #1D3627 100%);
+}
+.wax-seal.wax-sage .wax-seal-rim {
+  background: radial-gradient(circle at 40% 40%, #5E9275, #315842 85%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.wax-seal.wax-sage .wax-seal-inner {
+  background: #244331;
+  color: #DCF2E4;
+}
+
+.wax-press-hint {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.68rem;
+  color: #8C757D;
+  margin-top: 0.35rem;
+  user-select: none;
+}
+
+/* Postcard Controls Panel */
+.postcard-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.postcard-setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.btn-stamp-press-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 8px;
+  background: rgba(194, 91, 116, 0.08);
+  border: 1px dashed #C25B74;
+  color: #C25B74;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.btn-stamp-press-trigger:hover {
+  background: rgba(194, 91, 116, 0.16);
+  transform: translateY(-1px);
+}
+
+.postcard-action-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.btn-publish-postcard {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+.postcard-secondary-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.btn-postcard-subaction {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(104, 79, 87, 0.2);
+  border-radius: 8px;
+  color: #684F57;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.btn-postcard-subaction:hover {
+  background: #FFFFFF;
+  color: #C25B74;
+  border-color: #C25B74;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   POSTCARD FEED CARD (Sanctuary Grid)
+   ═════════════════════════════════════════════════════════════════════ */
+
+.gallery-card[data-category="postcard"] {
+  background: #FAF5EE !important;
+  border: 1px solid #E2D1BE !important;
+  box-shadow: 0 10px 25px rgba(60, 45, 40, 0.08) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-card[data-category="postcard"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #C25B74 0, #C25B74 10px, transparent 10px, transparent 15px, #D4AF37 15px, #D4AF37 25px, transparent 25px, transparent 30px);
+  opacity: 0.6;
+}
+
+.postcard-feed-badge-stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 56px;
+  border: 1px dashed #785A62;
+  background: #FAF7F2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  transform: rotate(3deg);
+  pointer-events: none;
+}
+
+.postcard-feed-seal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #C25B74;
+  background: rgba(194, 91, 116, 0.08);
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   POSTCARD MODAL (Lightbox Inspection)
+   ═════════════════════════════════════════════════════════════════════ */
+
+.postcard-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(30, 24, 26, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.postcard-modal-container {
+  max-width: 680px;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  animation: modalFadeIn 0.3s ease;
+}
+
+.postcard-modal-close {
+  position: absolute;
+  top: -42px;
+  right: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 1.8rem;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--t-fast);
+}
+
+.postcard-modal-close:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: rotate(90deg);
+}
+
+.postcard-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .postcard-studio-box {
+    padding: 1.5rem 1rem;
+  }
+  .postcard-studio-workspace {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .postcard-canvas {
+    padding: 1.5rem 1.2rem;
+    min-height: auto;
+  }
+  .postcard-canvas .postcard-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .postcard-divider-column {
+    display: none;
+  }
+  .spark-body-box {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .spark-desk-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+

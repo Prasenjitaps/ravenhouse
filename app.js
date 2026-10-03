@@ -1043,6 +1043,814 @@ async function releaseWriting() {
 }
 
 
+// ═════════════════════════════════════════════════════════════════════
+// FEATURE: POETIC SPARKS & DAILY WRITING PROMPTS
+// ═════════════════════════════════════════════════════════════════════
+
+const POETIC_SPARKS = [
+    {
+        id: 1,
+        title: "The Window in the Hallway",
+        theme: "Quiet Solitude",
+        prompt: "Describe the room you return to in your thoughts when the entire world has fallen asleep.",
+        quote: "Tell me, what is it you plan to do with your one wild and precious life? — Mary Oliver",
+        category: "poetry"
+    },
+    {
+        id: 2,
+        title: "The Unsent Letter",
+        theme: "Unspoken Truths",
+        prompt: "Write a confession or a tender apology addressed not to a person, but to the autumn wind.",
+        quote: "Words are a net of moonlight; they catch what the sun cannot see. — Jalaluddin Rumi",
+        category: "postcard"
+    },
+    {
+        id: 3,
+        title: "Midnight Tea & Stillness",
+        theme: "Gentle Rest",
+        prompt: "What does loneliness feel like when it stops hurting and simply becomes quiet, patient company?",
+        quote: "The quieter you become, the more you are able to hear. — Ram Dass",
+        category: "journal"
+    },
+    {
+        id: 4,
+        title: "The Key Without a Lock",
+        theme: "Preserved Memory",
+        prompt: "Write of a tiny, fragile moment from years ago that stayed with you forever, though no one else noticed.",
+        quote: "Memory is a quiet house with many closed doors. — Khalil Gibran",
+        category: "poetry"
+    },
+    {
+        id: 5,
+        title: "Rain on the Slate Roof",
+        theme: "Natural Solace",
+        prompt: "Imagine what the rain whispered to the glass panes before dissolving into the soil.",
+        quote: "I want to be with those who know secret things, or else alone. — Rainer Maria Rilke",
+        category: "poetry"
+    },
+    {
+        id: 6,
+        title: "The Pressed Rose",
+        theme: "Endurance",
+        prompt: "Write about an innocence that had to be left behind so you could survive and bloom again.",
+        quote: "Hope is the thing with feathers that perches in the soul. — Emily Dickinson",
+        category: "postcard"
+    },
+    {
+        id: 7,
+        title: "A Draft from the Garden",
+        theme: "Tender Longing",
+        prompt: "Recall a wish that felt too delicate to ever speak out loud. Give it words on parchment.",
+        quote: "A thing of beauty is a joy forever; its loveliness increases. — John Keats",
+        category: "poetry"
+    },
+    {
+        id: 8,
+        title: "The Rosewood Attic of Jaun",
+        theme: "Existential Melancholy",
+        prompt: "Explore the quiet fatigue of enduring days that pass without answers or fanfare.",
+        quote: "Umr guzri hai isi kashmakash mein Jaun... jo ji na sake usey jeete rahe. — Jaun Elia",
+        category: "poetry"
+    },
+    {
+        id: 9,
+        title: "The Clock's Pendulum",
+        theme: "Time & Stillness",
+        prompt: "If time paused inside this cottage for one whole hour tonight, where would your heart wander?",
+        quote: "Dwell on the beauty of life. Watch the stars, and see yourself running with them. — Marcus Aurelius",
+        category: "journal"
+    },
+    {
+        id: 10,
+        title: "An Old Postcard to a Friend",
+        theme: "Kindred Connection",
+        prompt: "Send a vintage postcard across miles and silence to someone whose voice you miss.",
+        quote: "Distance is only an illusion when two spirits share the same quiet rooms.",
+        category: "postcard"
+    },
+    {
+        id: 11,
+        title: "The Frosted Glass",
+        theme: "Hidden Truths",
+        prompt: "What is the one truth you have written on a fogged window and quickly wiped away before anyone saw?",
+        quote: "Out beyond ideas of wrongdoing and rightdoing, there is a field. I'll meet you there. — Rumi",
+        category: "poetry"
+    },
+    {
+        id: 12,
+        title: "The Shadow of the Rose",
+        theme: "Hidden Beauty",
+        prompt: "Write about a beauty that only reveals itself to those willing to look patiently in the dim light.",
+        quote: "The rose speaks of love silently, in a language known only to the heart.",
+        category: "postcard"
+    },
+    {
+        id: 13,
+        title: "The Silver Needle",
+        theme: "Healing",
+        prompt: "Describe how you stitched together the broken edges of yourself without making a sound.",
+        quote: "There is a crack in everything; that is how the light gets in. — Leonard Cohen",
+        category: "poetry"
+    },
+    {
+        id: 14,
+        title: "The Forgotten Melody",
+        theme: "Nostalgia",
+        prompt: "A song or hummed lullaby from childhood that still makes your chest ache with warmth.",
+        quote: "Music expresses that which cannot be said and on which it is impossible to be silent. — Victor Hugo",
+        category: "journal"
+    },
+    {
+        id: 15,
+        title: "The Threshold of Autumn",
+        theme: "Surrender & Grace",
+        prompt: "Write about the courage of autumn trees: letting their golden leaves fall without fear.",
+        quote: "Autumn is a second spring when every leaf is a flower. — Albert Camus",
+        category: "poetry"
+    },
+    {
+        id: 16,
+        title: "The Attic of Longing",
+        theme: "Sacred Secrets",
+        prompt: "What memory have you kept tucked away in the highest, quietest room of your heart?",
+        quote: "We are all longing for a home we have never seen. — C.S. Lewis",
+        category: "journal"
+    },
+    {
+        id: 17,
+        title: "The Blue Hour",
+        theme: "Twilight Peace",
+        prompt: "The twenty minutes between daylight and dark, when everything softens and whispers.",
+        quote: "In the twilight between memory and sleep, the soul speaks without words.",
+        category: "poetry"
+    },
+    {
+        id: 18,
+        title: "The Raven's Guidance",
+        theme: "Inner Strength",
+        prompt: "What has deep solitude taught you that the loud world never could?",
+        quote: "The bird fights its way out of the egg. The egg is the world. — Hermann Hesse",
+        category: "poetry"
+    },
+    {
+        id: 19,
+        title: "The Sweet Hearthfire",
+        theme: "Gratitude",
+        prompt: "Name three unassuming, tender moments that offered warmth to your spirit this week.",
+        quote: "Keep a little fire burning; however small, however hidden. — Cormac McCarthy",
+        category: "journal"
+    },
+    {
+        id: 20,
+        title: "The Tide at Midnight",
+        theme: "Releasing Grief",
+        prompt: "What heavy thought are you finally ready to let wash out into the ocean tonight?",
+        quote: "The sea does not reward those who are too anxious. — Anne Morrow Lindbergh",
+        category: "poetry"
+    },
+    {
+        id: 21,
+        title: "The Twenty-First of September",
+        theme: "Celebration & Blessings",
+        prompt: "Pen a joyful blessing, a birthday wish, or an ode to gentle sweetness and dreams come true.",
+        quote: "May every quiet year bring sweeter flowers, warmer light, and deeper peace. — Raven House Blessing",
+        category: "postcard"
+    },
+    {
+        id: 22,
+        title: "The Molten Wax Seal",
+        theme: "Enduring Promises",
+        prompt: "If you could seal one feeling into a letter that would never fade for fifty years, what would it be?",
+        quote: "What is stamped by the heart remains indelible in the wind.",
+        category: "postcard"
+    },
+    {
+        id: 23,
+        title: "The Well of Solace",
+        theme: "Deep Rest",
+        prompt: "Lower an imaginary bucket into your deep inner stillness. What words does it pull back up?",
+        quote: "Drink your tea slowly and reverently, as if it is the axis of the earth. — Thich Nhat Hanh",
+        category: "journal"
+    },
+    {
+        id: 24,
+        title: "The Starlit Draft",
+        theme: "Cosmic Belonging",
+        prompt: "Look into the night sky through the skylight. What makes you feel gently held by the stars?",
+        quote: "We are all made of stardust and quiet longings.",
+        category: "poetry"
+    },
+    {
+        id: 25,
+        title: "The Book Left Open",
+        theme: "Literary Reverie",
+        prompt: "Recall a sentence from a book you read that permanently changed how you walk through the world.",
+        quote: "A reader lives a thousand lives before he dies. The man who never reads lives only one.",
+        category: "journal"
+    },
+    {
+        id: 26,
+        title: "The Quiet Room",
+        theme: "Stillness",
+        prompt: "Write without rushing. Let every sentence rest on the line as if taking a slow breath.",
+        quote: "Nothing strengthens the heart like quiet stillness.",
+        category: "poetry"
+    },
+    {
+        id: 27,
+        title: "The Whispered Secret",
+        theme: "Trust",
+        prompt: "A thought that you only allow yourself to hold when the lanterns are turned low.",
+        quote: "Tell me your secret, and I will keep it where even the wind cannot reach.",
+        category: "postcard"
+    },
+    {
+        id: 28,
+        title: "The Lantern in the Mist",
+        theme: "Hope in the Fog",
+        prompt: "How do you guide yourself forward when the road ahead is uncertain and covered in mist?",
+        quote: "Even the smallest candle pierces the deepest night.",
+        category: "poetry"
+    },
+    {
+        id: 29,
+        title: "The Return Journey",
+        theme: "Self-Reconciliation",
+        prompt: "Coming home to yourself after wandering too far into what other people wanted you to be.",
+        quote: "The longest journey is the journey inwards. — Dag Hammarskjöld",
+        category: "journal"
+    },
+    {
+        id: 30,
+        title: "The Paper Crane",
+        theme: "Gentle Wishes",
+        prompt: "Fold your worries into wings and leave them by the parlour hearth.",
+        quote: "May your thoughts learn how to fly gently upon the breeze.",
+        category: "postcard"
+    },
+    {
+        id: 31,
+        title: "The Midnight Hourglass",
+        theme: "Gratitude & Time",
+        prompt: "Watching the quiet sand fall. What are you grateful to have lived through and survived?",
+        quote: "Every ending is a quiet seed planted in the soil of tomorrow.",
+        category: "poetry"
+    }
+];
+
+let activePoeticSpark = null;
+
+function initPoeticSparks() {
+    const today = new Date();
+    const dayOfMonth = today.getDate();
+    const sparkIndex = (dayOfMonth - 1 + POETIC_SPARKS.length) % POETIC_SPARKS.length;
+    activePoeticSpark = POETIC_SPARKS[sparkIndex];
+    renderPoeticSparks();
+}
+
+function renderPoeticSparks() {
+    if (!activePoeticSpark) return;
+    
+    const today = new Date();
+    const dateOptions = { month: 'long', day: 'numeric' };
+    const dateString = today.toLocaleDateString(undefined, dateOptions);
+
+    // Update Sanctuary Spark Banner
+    const sanctuaryTitle = document.getElementById('sanctuary-spark-title');
+    const sanctuaryPrompt = document.getElementById('sanctuary-spark-prompt');
+    const sanctuaryEpigraph = document.getElementById('sanctuary-spark-epigraph');
+    const sanctuaryDate = document.getElementById('sanctuary-spark-date');
+
+    if (sanctuaryTitle) sanctuaryTitle.textContent = activePoeticSpark.title;
+    if (sanctuaryPrompt) sanctuaryPrompt.textContent = activePoeticSpark.prompt;
+    if (sanctuaryEpigraph) sanctuaryEpigraph.textContent = `“${activePoeticSpark.quote}”`;
+    if (sanctuaryDate) sanctuaryDate.textContent = `Prompt for ${dateString}`;
+
+    // Update Desk Spark Banner
+    const deskTitle = document.getElementById('desk-spark-title');
+    const deskPrompt = document.getElementById('desk-spark-prompt');
+    const deskQuote = document.getElementById('desk-spark-quote');
+
+    if (deskTitle) deskTitle.textContent = activePoeticSpark.title;
+    if (deskPrompt) deskPrompt.textContent = activePoeticSpark.prompt;
+    if (deskQuote) deskQuote.textContent = `“${activePoeticSpark.quote}”`;
+}
+
+window.shufflePoeticSpark = function() {
+    let nextIndex;
+    do {
+        nextIndex = Math.floor(Math.random() * POETIC_SPARKS.length);
+    } while (POETIC_SPARKS[nextIndex].id === (activePoeticSpark ? activePoeticSpark.id : -1) && POETIC_SPARKS.length > 1);
+
+    activePoeticSpark = POETIC_SPARKS[nextIndex];
+    
+    // Add visual shimmer effect
+    const banners = [
+        document.getElementById('sanctuary-spark-banner'),
+        document.getElementById('desk-spark-banner')
+    ];
+
+    banners.forEach(b => {
+        if (b) {
+            b.style.opacity = '0.4';
+            b.style.transform = 'scale(0.98)';
+            b.style.transition = 'all 0.25s ease';
+        }
+    });
+
+    setTimeout(() => {
+        renderPoeticSparks();
+        banners.forEach(b => {
+            if (b) {
+                b.style.opacity = '1';
+                b.style.transform = 'scale(1)';
+            }
+        });
+    }, 200);
+
+    if (window.triggerHaptic) window.triggerHaptic('light');
+};
+
+window.applyDailySparkToWriter = function() {
+    if (!activePoeticSpark) return;
+    location.hash = '#writer';
+    switchWriterMode('quill');
+    
+    setTimeout(() => {
+        const titleEl = document.getElementById('editor-title-input');
+        const bodyEl = document.getElementById('editor-body-input');
+        if (titleEl) {
+            titleEl.value = activePoeticSpark.title;
+        }
+        if (bodyEl && !bodyEl.value.trim()) {
+            bodyEl.value = `/* Poetic Spark: ${activePoeticSpark.prompt} */\n\n`;
+        }
+        if (titleEl) {
+            titleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            titleEl.focus();
+        }
+    }, 200);
+};
+
+window.applyDeskSparkToEditor = function() {
+    window.applyDailySparkToWriter();
+};
+
+window.applyDailySparkToPostcard = function() {
+    if (!activePoeticSpark) return;
+    location.hash = '#writer';
+    switchWriterMode('postcard');
+
+    setTimeout(() => {
+        const bodyEl = document.getElementById('postcard-body-input');
+        if (bodyEl) {
+            bodyEl.value = `On this quiet day, thinking of: "${activePoeticSpark.prompt}"\n\nSending gentle warmth your way across the house.`;
+            bodyEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            bodyEl.focus();
+        }
+    }, 200);
+};
+
+window.applyDeskSparkToPostcard = function() {
+    window.applyDailySparkToPostcard();
+};
+
+
+// ═════════════════════════════════════════════════════════════════════
+// FEATURE: VINTAGE LETTER & WAX SEAL POSTCARD ATELIER
+// ═════════════════════════════════════════════════════════════════════
+
+const STAMP_SVGS = {
+    'raven': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>',
+    'quill': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    'moon': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="5" r="0.8"/></svg>',
+    'rose': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4a4 4 0 0 0-4 4c0 1.8 1.2 3.3 2.8 3.8L9 18l3-1 3 1-1.8-6.2C14.8 11.3 16 9.8 16 8a4 4 0 0 0-4-4z"/><circle cx="12" cy="8" r="1.5"/></svg>',
+    'key': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 3-9.5 9.5"/><path d="m15.5 7.5 3 3"/><path d="m18 5 2 2"/></svg>'
+};
+
+const WAX_INSIGNIA_SVGS = {
+    'raven': '<svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>',
+    'rose': '<svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4a4 4 0 0 0-4 4c0 1.8 1.2 3.3 2.8 3.8L9 18l3-1 3 1-1.8-6.2C14.8 11.3 16 9.8 16 8a4 4 0 0 0-4-4z"/><circle cx="12" cy="8" r="1.5"/></svg>',
+    'crown': '<svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18M3 15l3-7 6 5 6-5 3 7H3z"/></svg>',
+    'heart': '<svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    'quill': '<svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
+};
+
+let postcardState = {
+    paper: 'parchment',
+    font: 'font-calligraphy',
+    stamp: 'raven',
+    waxColor: 'burgundy',
+    waxInsignia: 'raven',
+    isPrivate: false
+};
+
+window.switchWriterMode = function(mode) {
+    const liveEditor = document.getElementById('live-editor-box');
+    const postcardStudio = document.getElementById('postcard-studio-box');
+    const btnQuill = document.getElementById('btn-mode-quill');
+    const btnPostcard = document.getElementById('btn-mode-postcard');
+
+    if (mode === 'postcard') {
+        if (liveEditor) liveEditor.classList.add('hidden');
+        if (postcardStudio) postcardStudio.classList.remove('hidden');
+        if (btnPostcard) {
+            btnPostcard.classList.add('active');
+            btnPostcard.setAttribute('aria-selected', 'true');
+        }
+        if (btnQuill) {
+            btnQuill.classList.remove('active');
+            btnQuill.setAttribute('aria-selected', 'false');
+        }
+
+        // Auto-fill sender if user is logged in
+        if (sessionState.user && sessionState.user.display_name) {
+            const senderInput = document.getElementById('postcard-sender-input');
+            if (senderInput && (!senderInput.value || senderInput.value === 'A Wandering Soul')) {
+                senderInput.value = sessionState.user.display_name;
+            }
+        }
+    } else {
+        if (liveEditor) liveEditor.classList.remove('hidden');
+        if (postcardStudio) postcardStudio.classList.add('hidden');
+        if (btnQuill) {
+            btnQuill.classList.add('active');
+            btnQuill.setAttribute('aria-selected', 'true');
+        }
+        if (btnPostcard) {
+            btnPostcard.classList.remove('active');
+            btnPostcard.setAttribute('aria-selected', 'false');
+        }
+    }
+};
+
+function setupPostcardStudioHooks() {
+    const studio = document.getElementById('postcard-studio-box');
+    if (!studio) return;
+
+    const canvas = document.getElementById('postcard-canvas-live');
+
+    // 1. Paper Texture selector
+    setupPostcardSelector('postcard-paper-selector', 'paper', (paperVal) => {
+        postcardState.paper = paperVal;
+        if (canvas) {
+            canvas.classList.remove('theme-parchment', 'theme-rose', 'theme-midnight', 'theme-sage');
+            canvas.classList.add(`theme-${paperVal}`);
+        }
+    });
+
+    // 2. Font selector
+    setupPostcardSelector('postcard-font-selector', 'font', (fontVal) => {
+        postcardState.font = fontVal;
+        if (canvas) {
+            canvas.classList.remove('font-calligraphy', 'font-typewriter', 'font-serif', 'font-sans');
+            canvas.classList.add(fontVal);
+        }
+    });
+
+    // 3. Stamp selector
+    setupPostcardSelector('postcard-stamp-selector', 'stamp', (stampVal) => {
+        postcardState.stamp = stampVal;
+        const stampElement = document.getElementById('postcard-stamp-element');
+        const stampArtwork = document.getElementById('postcard-stamp-artwork');
+        if (stampElement) {
+            stampElement.className = `vintage-postage-stamp stamp-${stampVal}`;
+        }
+        if (stampArtwork && STAMP_SVGS[stampVal]) {
+            stampArtwork.innerHTML = STAMP_SVGS[stampVal];
+        }
+    });
+
+    // 4. Wax Color selector
+    setupPostcardSelector('postcard-wax-color-selector', 'wax', (waxVal) => {
+        postcardState.waxColor = waxVal;
+        const waxSeal = document.getElementById('postcard-wax-seal');
+        if (waxSeal) {
+            waxSeal.classList.remove('wax-burgundy', 'wax-gold', 'wax-rose', 'wax-onyx', 'wax-sage');
+            waxSeal.classList.add(`wax-${waxVal}`);
+        }
+    });
+
+    // 5. Wax Insignia selector
+    setupPostcardSelector('postcard-wax-insignia-selector', 'insignia', (insigniaVal) => {
+        postcardState.waxInsignia = insigniaVal;
+        const insigniaBox = document.getElementById('postcard-wax-insignia-box');
+        if (insigniaBox && WAX_INSIGNIA_SVGS[insigniaVal]) {
+            insigniaBox.innerHTML = WAX_INSIGNIA_SVGS[insigniaVal];
+        }
+    });
+
+    // 6. Visibility selector
+    setupPostcardSelector('postcard-visibility-selector', 'private', (privVal) => {
+        postcardState.isPrivate = privVal === '1';
+    });
+}
+
+function setupPostcardSelector(containerId, stateKey, callback) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const buttons = container.querySelectorAll('.btn-option');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const value = btn.dataset[stateKey];
+            callback(value);
+        });
+    });
+}
+
+function playWaxSound() {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.28, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+    } catch (e) {
+        // audio optional
+    }
+}
+
+window.pressWaxSeal = function() {
+    const waxSeal = document.getElementById('postcard-wax-seal');
+    if (!waxSeal) return;
+
+    waxSeal.classList.remove('pressing');
+    void waxSeal.offsetWidth; // force reflow
+    waxSeal.classList.add('pressing');
+
+    playWaxSound();
+    if (window.triggerHaptic) window.triggerHaptic('success');
+
+    // Visual confirmation
+    const hint = document.querySelector('.wax-press-hint');
+    if (hint) {
+        const origText = hint.textContent;
+        hint.textContent = "✦ Wax stamped firmly into parchment";
+        hint.style.color = "#C25B74";
+        setTimeout(() => {
+            hint.textContent = origText;
+            hint.style.color = "";
+        }, 1800);
+    }
+};
+
+window.releasePostcard = async function() {
+    if (!sessionState.user) {
+        openAuthModal();
+        return;
+    }
+
+    const salutation = (document.getElementById('postcard-salutation-input')?.value || 'Dearest Kindred Soul,').trim();
+    const body = (document.getElementById('postcard-body-input')?.value || '').trim();
+    const signoff = (document.getElementById('postcard-signoff-input')?.value || 'With quiet fondness,').trim();
+    const sender = (document.getElementById('postcard-sender-input')?.value || sessionState.user.display_name || 'Anonymous Soul').trim();
+    const recipient = (document.getElementById('postcard-recipient-input')?.value || 'A Kindred Soul').trim();
+    const locationStr = (document.getElementById('postcard-location-input')?.value || 'Somewhere in Raven House').trim();
+
+    if (!body) {
+        alert("Please write your words across the postcard before sending it.");
+        document.getElementById('postcard-body-input')?.focus();
+        return;
+    }
+
+    const publishBtn = document.getElementById('btn-release-postcard');
+    if (publishBtn) {
+        publishBtn.disabled = true;
+        publishBtn.innerHTML = `<span>Sealing with wax...</span>`;
+    }
+
+    // Format post body with postcard markers
+    const formattedPostcardBody = `${salutation}\n\n${body}\n\n${signoff}\n${sender}\n\n[To: ${recipient} | At: ${locationStr}]`;
+    const postcardTitle = `Postcard to ${recipient}`;
+    const moodMeta = `wax:${postcardState.waxColor}:${postcardState.waxInsignia}|stamp:${postcardState.stamp}|paper:${postcardState.paper}`;
+
+    try {
+        const response = await fetch('/api/posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({
+                title: postcardTitle,
+                body: formattedPostcardBody,
+                category: 'postcard',
+                font: postcardState.font,
+                theme: `theme-${postcardState.paper}`,
+                isPrivate: postcardState.isPrivate,
+                mood: moodMeta,
+                backdrop: null,
+                circleId: window.activeCircleId || null
+            })
+        });
+
+        if (response.ok) {
+            playWaxSound();
+            if (window.triggerHaptic) window.triggerHaptic('success');
+
+            if (publishBtn) {
+                publishBtn.innerHTML = `<span>Sent into the Sanctuary Express!</span>`;
+                publishBtn.style.background = "#22c55e";
+                publishBtn.style.color = "#ffffff";
+            }
+
+            // Reset inputs
+            const bodyInput = document.getElementById('postcard-body-input');
+            if (bodyInput) bodyInput.value = '';
+
+            // Refresh cards
+            await fetchPosts();
+
+            setTimeout(() => {
+                if (publishBtn) {
+                    publishBtn.disabled = false;
+                    publishBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Post to Sanctuary</span>
+                    `;
+                    publishBtn.style.background = "";
+                    publishBtn.style.color = "";
+                }
+
+                location.hash = '#sanctuary';
+                const sanctuaryEl = document.getElementById('sanctuary');
+                if (sanctuaryEl) sanctuaryEl.scrollIntoView({ behavior: 'smooth' });
+            }, 1200);
+        } else {
+            alert(await parseErrorResponse(response, "Could not release postcard."));
+            if (publishBtn) {
+                publishBtn.disabled = false;
+                publishBtn.innerHTML = `<span>Post to Sanctuary</span>`;
+            }
+        }
+    } catch (err) {
+        console.error("Error releasing postcard:", err);
+        alert("Connection error. Please try again.");
+        if (publishBtn) {
+            publishBtn.disabled = false;
+            publishBtn.innerHTML = `<span>Post to Sanctuary</span>`;
+        }
+    }
+};
+
+window.copyPostcardWhisper = function() {
+    const salutation = (document.getElementById('postcard-salutation-input')?.value || '').trim();
+    const body = (document.getElementById('postcard-body-input')?.value || '').trim();
+    const signoff = (document.getElementById('postcard-signoff-input')?.value || '').trim();
+    const sender = (document.getElementById('postcard-sender-input')?.value || '').trim();
+    const recipient = (document.getElementById('postcard-recipient-input')?.value || 'A Kindred Soul').trim();
+    const locationStr = (document.getElementById('postcard-location-input')?.value || 'Raven House').trim();
+
+    const formattedLetter = `💌 A VINTAGE POSTCARD FROM RAVEN HOUSE\nTo: ${recipient} · At: ${locationStr}\n─────────────────────────────────\n${salutation}\n\n${body || '(A blank page filled only with gentle silence...)'}\n\n${signoff}\n${sender}\n─────────────────────────────────\n[Sealed with ${postcardState.waxColor} ${postcardState.waxInsignia} wax · Raven House Post 21 Sept]`;
+
+    navigator.clipboard.writeText(formattedLetter).then(() => {
+        if (window.triggerHaptic) window.triggerHaptic('light');
+        alert("✦ Postcard letter copied to your clipboard! Ready to paste into Whispers or keep as a memory.");
+    }).catch(() => {
+        alert("Could not automatically copy letter text.");
+    });
+};
+
+window.openPostcardInWhispers = function() {
+    window.copyPostcardWhisper();
+    location.href = 'messages.html';
+};
+
+// Postcard Modal View & Inspection
+let activeModalPostcardData = null;
+
+window.openPostcardModal = function(cardId) {
+    const card = db.creations.find(c => c.id === cardId);
+    if (!card) {
+        if (typeof openPoemModal === 'function') openPoemModal(cardId);
+        return;
+    }
+
+    activeModalPostcardData = card;
+    const modalTarget = document.getElementById('postcard-modal-render-target');
+    const modalEl = document.getElementById('postcard-modal');
+    if (!modalTarget || !modalEl) return;
+
+    // Parse metadata from mood
+    const moodStr = card.mood || '';
+    let waxColor = 'burgundy';
+    let waxInsignia = 'raven';
+    let stampType = 'raven';
+    let paperType = 'parchment';
+
+    if (moodStr.includes('wax:')) {
+        const waxPart = moodStr.split('|')[0].replace('wax:', '');
+        const [wColor, wInsignia] = waxPart.split(':');
+        if (wColor) waxColor = wColor;
+        if (wInsignia) waxInsignia = wInsignia;
+    }
+    if (moodStr.includes('stamp:')) {
+        const stampPart = moodStr.split('|').find(p => p.startsWith('stamp:'));
+        if (stampPart) stampType = stampPart.replace('stamp:', '');
+    }
+    if (moodStr.includes('paper:')) {
+        const paperPart = moodStr.split('|').find(p => p.startsWith('paper:'));
+        if (paperPart) paperType = paperPart.replace('paper:', '');
+    }
+
+    // Split letter lines
+    const bodyText = card.body || '';
+    const bodyFormatted = escapeHTML(bodyText).replace(/\n/g, '<br>');
+
+    const stampSvg = STAMP_SVGS[stampType] || STAMP_SVGS['raven'];
+    const waxSvg = WAX_INSIGNIA_SVGS[waxInsignia] || WAX_INSIGNIA_SVGS['raven'];
+
+    modalTarget.innerHTML = `
+        <div class="postcard-canvas theme-${escapeHTML(paperType)} ${escapeHTML(card.font || 'font-calligraphy')}" style="margin: 0 auto; box-shadow: 0 25px 60px rgba(0,0,0,0.45);">
+            <div class="postcard-grid">
+                <div class="postcard-left-pane">
+                    <div style="font-size: 1.1em; line-height: 1.6; color: inherit; white-space: pre-wrap; font-family: inherit;">${bodyFormatted}</div>
+                </div>
+                <div class="postcard-divider-column" aria-hidden="true">
+                    <span class="postcard-divider-line"></span>
+                    <span class="postcard-divider-rosette">❦</span>
+                    <span class="postcard-divider-line"></span>
+                </div>
+                <div class="postcard-right-pane">
+                    <div class="postcard-stamp-cluster">
+                        <div class="vintage-postage-stamp stamp-${escapeHTML(stampType)}">
+                            <div class="stamp-inner-frame">
+                                <div class="stamp-header">RAVEN HOUSE</div>
+                                <div class="stamp-artwork">${stampSvg}</div>
+                                <div class="stamp-footer">
+                                    <span class="stamp-date">21 SEPT</span>
+                                    <span class="stamp-price">21¢</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="postal-cancellation-mark" aria-hidden="true">
+                            <svg viewBox="0 0 120 70" width="120" height="70" class="cancellation-svg">
+                                <circle cx="36" cy="35" r="28" fill="none" stroke="#2c2725" stroke-width="1.3" opacity="0.65" stroke-dasharray="3,1"/>
+                                <circle cx="36" cy="35" r="22" fill="none" stroke="#2c2725" stroke-width="1" opacity="0.5"/>
+                                <text x="36" y="27" font-size="6.5" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.7" text-anchor="middle">RAVEN HOUSE</text>
+                                <text x="36" y="37" font-size="7" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.75" text-anchor="middle">21 SEPT</text>
+                                <text x="36" y="47" font-size="6" font-family="'Fredoka', sans-serif" font-weight="600" fill="#2c2725" opacity="0.65" text-anchor="middle">EXPRESSED</text>
+                                <path d="M68 25 C80 20, 95 30, 115 25" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                <path d="M68 35 C80 30, 95 40, 115 35" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                <path d="M68 45 C80 40, 95 50, 115 45" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="postcard-address-lines" style="margin-top: 1.5rem;">
+                        <div class="address-line-row">
+                            <span class="address-prefix">From:</span>
+                            <span style="font-family: inherit; font-size: 1.05em;">${escapeHTML(card.author)}</span>
+                        </div>
+                        <div class="address-line-row">
+                            <span class="address-prefix">Date:</span>
+                            <span class="address-static-date">${card.timestamp ? timeAgo(card.timestamp) : '21 September'}</span>
+                        </div>
+                    </div>
+                    <div class="postcard-wax-seal-wrapper" style="margin-top: auto; padding-top: 1.2rem;">
+                        <div class="wax-seal wax-${escapeHTML(waxColor)}" title="Sealed with hot wax">
+                            <div class="wax-seal-puddle"></div>
+                            <div class="wax-seal-rim">
+                                <div class="wax-seal-inner">${waxSvg}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    modalEl.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+};
+
+window.closePostcardModal = function() {
+    const modalEl = document.getElementById('postcard-modal');
+    if (modalEl) modalEl.classList.add('hidden');
+    document.body.style.overflow = '';
+};
+
+window.copyActiveModalPostcard = function() {
+    if (!activeModalPostcardData) return;
+    const text = `💌 VINTAGE POSTCARD FROM RAVEN HOUSE\nBy ${activeModalPostcardData.author}\n─────────────────────────────────\n${activeModalPostcardData.body}\n─────────────────────────────────`;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("✦ Postcard letter copied to clipboard!");
+    });
+};
+
+
 // --- Sanctuary Layout Grid Rendering ---
 const sanctuaryGrid = document.getElementById('sanctuary-grid');
 let activeFilter = 'all';
@@ -1099,9 +1907,20 @@ function renderSanctuaryCards() {
             : '';
             
         const dateStr = card.timestamp ? timeAgo(card.timestamp) : 'some time ago';
+        const isPostcard = card.category === 'postcard';
+        const clickHandler = isPostcard ? `openPostcardModal('${card.id}')` : `openPoemModal('${card.id}')`;
+
+        const postcardMiniStamp = isPostcard ? `
+            <div class="postcard-feed-badge-stamp" aria-hidden="true" title="Raven House Postcard">
+                <span style="font-size:6.5px;font-family:'Fredoka',sans-serif;font-weight:700;color:#785A62;">RH POST</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#C25B74" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 2v20M2 12h20"/></svg>
+                <span style="font-size:6.5px;font-family:'Fredoka',sans-serif;font-weight:700;color:#785A62;">21¢</span>
+            </div>
+        ` : '';
 
         cardEl.innerHTML = `
             ${backdropHtml}
+            ${postcardMiniStamp}
             <div class="gallery-card-header">
                 <div class="gallery-card-avatar" onclick="navigateToProfile('${escapeHTML(card.authorUsername)}')">
                     ${getAvatarHtml(card.authorAvatarId)}
@@ -1117,7 +1936,7 @@ function renderSanctuaryCards() {
                     </div>
                 </div>
             </div>
-            <div onclick="openPoemModal('${card.id}')" class="gallery-card-body" style="cursor: pointer;">
+            <div onclick="${clickHandler}" class="gallery-card-body" style="cursor: pointer;">
                 ${imgHtml}
                 <h3 class="card-title" style="margin-top: 0.5rem;">${escapeHTML(card.title)}</h3>
                 ${bodyHtml}
@@ -1125,6 +1944,7 @@ function renderSanctuaryCards() {
             <div class="card-footer">
                 <div class="card-category-footer">
                     <span class="card-footer-category">${escapeHTML(card.category)}</span>
+                    ${isPostcard ? '<span class="postcard-feed-seal-badge">💌 Sealed with Wax</span>' : ''}
                     ${moodBadgeHtml}
                     ${privateBadgeHtml}
                 </div>
@@ -3591,6 +4411,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         setupFilterHooks();
     }
     setupEditorHooks();
+    setupPostcardStudioHooks();
+    initPoeticSparks();
     initBreathingGuide();
     checkSessionOnLoad();
     window.handleRoute();

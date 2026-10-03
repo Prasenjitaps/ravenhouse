@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raven House | A Place to Rest, Read, and Write</title>
     <meta name="description" content="Raven House is a quiet home for people who write, read, and need somewhere to be still. Come in.">
-    <link rel="stylesheet" href="style.css?v=20261003_fateha">
+    <link rel="stylesheet" href="style.css?v=20261003_postcards">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="hello-kitty-theme light-mode">
@@ -331,11 +331,45 @@
                     </a>
                 </div>
                 
+                <!-- Daily Poetic Spark Banner in Sanctuary -->
+                <div class="glass poetic-spark-sanctuary-card reveal" id="sanctuary-spark-banner">
+                    <div class="spark-card-top-row">
+                        <div class="spark-badge">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                            <span>Daily Poetic Spark</span>
+                        </div>
+                        <span class="spark-calendar-tag" id="sanctuary-spark-date">Prompt of the Day</span>
+                    </div>
+                    <div class="spark-body-box">
+                        <div class="spark-callout-glyph" aria-hidden="true">❦</div>
+                        <div class="spark-content-main">
+                            <h3 class="spark-title" id="sanctuary-spark-title">Loading literary spark...</h3>
+                            <p class="spark-prompt-text" id="sanctuary-spark-prompt">Pouring yesterday's embers into fresh ink.</p>
+                            <p class="spark-epigraph-quote" id="sanctuary-spark-epigraph">"Words are sacred. They deserve respect."</p>
+                        </div>
+                    </div>
+                    <div class="spark-action-row">
+                        <button class="btn-spark-primary" onclick="applyDailySparkToWriter()" title="Open Writing Desk with this prompt">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            <span>Pen with this Spark</span>
+                        </button>
+                        <button class="btn-spark-postcard" onclick="applyDailySparkToPostcard()" title="Craft a vintage postcard with this prompt">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                            <span>Craft as Postcard</span>
+                        </button>
+                        <button class="btn-spark-shuffle" onclick="shufflePoeticSpark()" title="Shuffle to another poetic spark" aria-label="Shuffle spark">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                            <span>Shuffle Spark</span>
+                        </button>
+                    </div>
+                </div>
+                
                 <div class="sanctuary-controls">
                     <button class="btn-filter active" data-filter="all">All Expressions</button>
                     <button class="btn-filter" data-filter="poetry">Poetry</button>
                     <button class="btn-filter" data-filter="journal">Journals</button>
                     <button class="btn-filter" data-filter="creation">Creations</button>
+                    <button class="btn-filter" data-filter="postcard">💌 Postcards</button>
                     <button class="btn-filter hidden" data-filter="saved" id="filter-saved-el">Saved Library</button>
                 </div>
 
@@ -738,6 +772,46 @@ And the smell of damp pine.</div>
         <section id="writer">
             <div class="container">
                 <div class="writer-container">
+                    <!-- Daily Poetic Spark Card in Writing Desk -->
+                    <div class="glass poetic-spark-desk-banner" id="desk-spark-banner">
+                        <div class="spark-desk-left">
+                            <div class="spark-badge">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                                <span>Poetic Spark of the Day</span>
+                            </div>
+                            <h3 class="spark-desk-title" id="desk-spark-title">Loading literary spark...</h3>
+                            <p class="spark-desk-prompt" id="desk-spark-prompt">Pouring yesterday's embers into fresh ink.</p>
+                            <span class="spark-desk-quote" id="desk-spark-quote">"Words are sacred. They deserve respect."</span>
+                        </div>
+                        <div class="spark-desk-actions">
+                            <button class="btn-spark-action btn-spark-write" onclick="applyDeskSparkToEditor()" title="Adopt this prompt in your parchment">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                Pen This Spark
+                            </button>
+                            <button class="btn-spark-action btn-spark-postcard" onclick="applyDeskSparkToPostcard()" title="Craft a vintage postcard with this prompt">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                                Craft Postcard
+                            </button>
+                            <button class="btn-spark-shuffle" onclick="shufflePoeticSpark()" title="Draw a different prompt" aria-label="Shuffle prompt">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                                Shuffle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Writer Room Mode Switcher -->
+                    <div class="writer-mode-tabs" role="tablist" aria-label="Writing studio modes">
+                        <button class="btn-writer-mode active" id="btn-mode-quill" onclick="switchWriterMode('quill')" role="tab" aria-selected="true">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            <span>Parchment Desk</span>
+                        </button>
+                        <button class="btn-writer-mode" id="btn-mode-postcard" onclick="switchWriterMode('postcard')" role="tab" aria-selected="false">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                            <span>Vintage Postcard & Wax Seal Atelier</span>
+                            <span class="mode-pill-new">New</span>
+                        </button>
+                    </div>
+
                     <div class="glass writer-paper theme-raven font-serif" id="live-editor-box">
                         <div class="writer-header">
                             <div class="cottage-room-tag">
@@ -837,6 +911,212 @@ And the smell of damp pine.</div>
                         <div class="writer-footer">
                             <span class="setting-label" style="text-transform: none;">Let it fly to the wind...</span>
                             <button class="btn-publish" id="btn-release-writing">Release to the Wind</button>
+                        </div>
+                    </div>
+
+                    <!-- ─── Postcard Studio Box ─── -->
+                    <div class="glass postcard-studio-box hidden" id="postcard-studio-box">
+                        <div class="writer-header">
+                            <div class="cottage-room-tag">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                                <span>Room No. 5B · Postcard Atelier</span>
+                            </div>
+                            <h2>Vintage Postcard & Wax Seal Atelier</h2>
+                            <p>Craft a timeless postcard on antique stationery, cancel it with the Raven House postmark, and seal it with warm embossed wax.</p>
+                        </div>
+
+                        <div class="postcard-studio-workspace">
+                            <!-- Live Postcard Canvas Preview -->
+                            <div class="postcard-canvas-wrapper">
+                                <div class="postcard-canvas theme-parchment font-calligraphy" id="postcard-canvas-live">
+                                    <div class="postcard-deckle-edge"></div>
+                                    
+                                    <div class="postcard-grid">
+                                        <!-- Left Column: The Letter Message -->
+                                        <div class="postcard-left-pane">
+                                            <div class="postcard-salutation-row">
+                                                <input type="text" id="postcard-salutation-input" class="postcard-input-inline" placeholder="Dearest Kindred Soul," value="Dearest Kindred Soul,">
+                                            </div>
+                                            <div class="postcard-message-row">
+                                                <textarea id="postcard-body-input" class="postcard-textarea-body" placeholder="Write your words here... A fleeting thought, an autumn memory, or a gentle whisper for whoever finds this card." rows="6"></textarea>
+                                            </div>
+                                            <div class="postcard-valediction-row">
+                                                <input type="text" id="postcard-signoff-input" class="postcard-input-inline postcard-signoff" placeholder="With quiet fondness," value="With quiet fondness,">
+                                                <input type="text" id="postcard-sender-input" class="postcard-input-inline postcard-signature" placeholder="A Wandering Soul" value="A Wandering Soul">
+                                            </div>
+                                        </div>
+
+                                        <!-- Center Ornamental Postal Divider -->
+                                        <div class="postcard-divider-column" aria-hidden="true">
+                                            <span class="postcard-divider-line"></span>
+                                            <span class="postcard-divider-rosette">❦</span>
+                                            <span class="postcard-divider-line"></span>
+                                        </div>
+
+                                        <!-- Right Column: Stamp, Address Lines, Wax Seal -->
+                                        <div class="postcard-right-pane">
+                                            <!-- Postage Stamp with Cancellation Mark -->
+                                            <div class="postcard-stamp-cluster">
+                                                <div class="vintage-postage-stamp stamp-raven" id="postcard-stamp-element">
+                                                    <div class="stamp-perforations"></div>
+                                                    <div class="stamp-inner-frame">
+                                                        <div class="stamp-header">RAVEN HOUSE</div>
+                                                        <div class="stamp-artwork" id="postcard-stamp-artwork">
+                                                            <!-- SVG inserted dynamically -->
+                                                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>
+                                                        </div>
+                                                        <div class="stamp-footer">
+                                                            <span class="stamp-date">21 SEPT</span>
+                                                            <span class="stamp-price">21¢</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Slanted Postal Cancellation Mark -->
+                                                <div class="postal-cancellation-mark" aria-hidden="true">
+                                                    <svg viewBox="0 0 120 70" width="120" height="70" class="cancellation-svg">
+                                                        <circle cx="36" cy="35" r="28" fill="none" stroke="#2c2725" stroke-width="1.3" opacity="0.65" stroke-dasharray="3,1"/>
+                                                        <circle cx="36" cy="35" r="22" fill="none" stroke="#2c2725" stroke-width="1" opacity="0.5"/>
+                                                        <text x="36" y="27" font-size="6.5" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.7" text-anchor="middle">RAVEN HOUSE</text>
+                                                        <text x="36" y="37" font-size="7" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.75" text-anchor="middle">21 SEPT</text>
+                                                        <text x="36" y="47" font-size="6" font-family="'Fredoka', sans-serif" font-weight="600" fill="#2c2725" opacity="0.65" text-anchor="middle">EXPRESSED</text>
+                                                        <!-- Wavy cancellation killer bars -->
+                                                        <path d="M68 25 C80 20, 95 30, 115 25" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                                        <path d="M68 35 C80 30, 95 40, 115 35" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                                        <path d="M68 45 C80 40, 95 50, 115 45" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                                    </svg>
+                                                </div>
+                                            </div>
+
+                                            <!-- Recipient Address Lines -->
+                                            <div class="postcard-address-lines">
+                                                <div class="address-line-row">
+                                                    <span class="address-prefix">To:</span>
+                                                    <input type="text" id="postcard-recipient-input" class="postcard-input-inline" placeholder="A Kindred Soul" value="A Kindred Soul">
+                                                </div>
+                                                <div class="address-line-row">
+                                                    <span class="address-prefix">At:</span>
+                                                    <input type="text" id="postcard-location-input" class="postcard-input-inline" placeholder="Somewhere in Raven House" value="Somewhere in Raven House">
+                                                </div>
+                                                <div class="address-line-row">
+                                                    <span class="address-prefix">Post:</span>
+                                                    <span class="address-static-date" id="postcard-post-date-display">Sanctuary Express · 21 Sept</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 3D Wax Seal with Interactive Squish Stamp -->
+                                            <div class="postcard-wax-seal-wrapper">
+                                                <div class="wax-seal wax-burgundy" id="postcard-wax-seal" onclick="pressWaxSeal()" title="Click to press molten wax seal" aria-label="Wax seal">
+                                                    <div class="wax-seal-puddle"></div>
+                                                    <div class="wax-seal-rim">
+                                                        <div class="wax-seal-inner" id="postcard-wax-insignia-box">
+                                                            <!-- Insignia SVG -->
+                                                            <svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <span class="wax-press-hint">Tap seal to press wax</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Postcard Atelier Controls -->
+                            <div class="postcard-controls-panel">
+                                <!-- Paper Texture Option -->
+                                <div class="postcard-setting-group">
+                                    <span class="setting-label">Stationery Paper Texture</span>
+                                    <div class="option-select-grid" id="postcard-paper-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                        <button class="btn-option active" data-paper="parchment">Antique Parchment</button>
+                                        <button class="btn-option" data-paper="rose">Pressed Rose Linen</button>
+                                        <button class="btn-option" data-paper="midnight">Midnight Velvet</button>
+                                        <button class="btn-option" data-paper="sage">Sage Deckle</button>
+                                    </div>
+                                </div>
+
+                                <!-- Letter Typography -->
+                                <div class="postcard-setting-group">
+                                    <span class="setting-label">Letter Script / Calligraphy</span>
+                                    <div class="option-select-grid" id="postcard-font-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                        <button class="btn-option active" data-font="font-calligraphy">Calligraphy</button>
+                                        <button class="btn-option" data-font="font-typewriter">Typewriter</button>
+                                        <button class="btn-option" data-font="font-serif">Garamond</button>
+                                        <button class="btn-option" data-font="font-sans">Gentle Sans</button>
+                                    </div>
+                                </div>
+
+                                <!-- Postage Stamp Selection -->
+                                <div class="postcard-setting-group">
+                                    <span class="setting-label">Vintage Postage Stamp</span>
+                                    <div class="option-select-grid" id="postcard-stamp-selector" style="grid-template-columns: repeat(3, 1fr);">
+                                        <button class="btn-option active" data-stamp="raven">The Raven</button>
+                                        <button class="btn-option" data-stamp="quill">Feather Quill</button>
+                                        <button class="btn-option" data-stamp="moon">Crescent Moon</button>
+                                        <button class="btn-option" data-stamp="rose">Pressed Rose</button>
+                                        <button class="btn-option" data-stamp="key" style="grid-column: span 2;">Antique Key</button>
+                                    </div>
+                                </div>
+
+                                <!-- Wax Seal Color -->
+                                <div class="postcard-setting-group">
+                                    <span class="setting-label">Wax Seal Color</span>
+                                    <div class="option-select-grid" id="postcard-wax-color-selector" style="grid-template-columns: repeat(3, 1fr);">
+                                        <button class="btn-option active" data-wax="burgundy">Burgundy Red</button>
+                                        <button class="btn-option" data-wax="gold">Imperial Gold</button>
+                                        <button class="btn-option" data-wax="rose">Antique Rose</button>
+                                        <button class="btn-option" data-wax="onyx">Midnight Onyx</button>
+                                        <button class="btn-option" data-wax="sage" style="grid-column: span 2;">Botanical Sage</button>
+                                    </div>
+                                </div>
+
+                                <!-- Wax Seal Insignia -->
+                                <div class="postcard-setting-group">
+                                    <span class="setting-label">Wax Seal Insignia</span>
+                                    <div class="option-select-grid" id="postcard-wax-insignia-selector" style="grid-template-columns: repeat(3, 1fr);">
+                                        <button class="btn-option active" data-insignia="raven">The Raven</button>
+                                        <button class="btn-option" data-insignia="rose">Rose Bloom</button>
+                                        <button class="btn-option" data-insignia="crown">Royal Crown</button>
+                                        <button class="btn-option" data-insignia="heart">Wax Heart</button>
+                                        <button class="btn-option" data-insignia="quill" style="grid-column: span 2;">Quill Pen</button>
+                                    </div>
+                                </div>
+
+                                <!-- Visibility -->
+                                <div class="postcard-setting-group">
+                                    <span class="setting-label">Delivery Destination</span>
+                                    <div class="option-select-grid" id="postcard-visibility-selector">
+                                        <button class="btn-option active" data-private="0">Public (Sanctuary Feed)</button>
+                                        <button class="btn-option" data-private="1">Private (Secret Keepsake)</button>
+                                    </div>
+                                </div>
+
+                                <!-- Press Wax Button -->
+                                <div style="margin: 0.8rem 0;">
+                                    <button class="btn-stamp-press-trigger" onclick="pressWaxSeal()">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <span>Press & Seal with Hot Wax</span>
+                                    </button>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="postcard-action-footer">
+                                    <button class="btn-publish btn-publish-postcard" id="btn-release-postcard" onclick="releasePostcard()">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                        <span>Post to Sanctuary</span>
+                                    </button>
+                                    <div class="postcard-secondary-actions">
+                                        <button class="btn-postcard-subaction" onclick="copyPostcardWhisper()" title="Copy formatted postcard letter to clipboard">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                            Copy Letter
+                                        </button>
+                                        <button class="btn-postcard-subaction" onclick="openPostcardInWhispers()" title="Carry this postcard into Whispers DMs">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                            Send as Whisper
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1358,6 +1638,25 @@ And the smell of damp pine.</div>
         </div>
     </div>
 
+    <!-- ═══ VINTAGE POSTCARD VIEWER LIGHTBOX MODAL ═══ -->
+    <div id="postcard-modal" class="postcard-modal-backdrop hidden" onclick="if(event.target===this) closePostcardModal()">
+        <div class="postcard-modal-container">
+            <button class="postcard-modal-close" onclick="closePostcardModal()" aria-label="Close postcard modal">×</button>
+            <div id="postcard-modal-render-target">
+                <!-- Postcard rendered dynamically -->
+            </div>
+            <div class="postcard-modal-actions">
+                <button class="btn-postcard-subaction" id="postcard-modal-copy-btn" onclick="copyActiveModalPostcard()">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Copy Letter Text</span>
+                </button>
+                <button class="btn-postcard-subaction" onclick="closePostcardModal()">
+                    <span>Close Keepsake</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ═══ HELLO KITTY HOUSE COTTAGE FOOTER ═══ -->
     <footer class="cottage-house-footer" style="background:var(--bg-deep);border-top:1px dashed var(--peach-border);padding:3rem 1.5rem;text-align:center;position:relative;z-index:1;margin-top:4rem;">
         <div class="container">
@@ -1376,6 +1675,6 @@ And the smell of damp pine.</div>
         </div>
     </footer>
 
-    <script src="app.js?v=20261003_fateha"></script>
+    <script src="app.js?v=20261003_postcards"></script>
 </body>
 </html>
