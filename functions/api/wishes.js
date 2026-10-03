@@ -107,15 +107,25 @@ export async function onRequestGet(context) {
     }
 
     try {
-        await ensureWishesTable(db);
-        await backfillUnnotifiedWishes(db);
-
-        const { results } = await db.prepare(`
-            SELECT id, author_name, author_username, message, created_at
-            FROM birthday_wishes
-            ORDER BY created_at DESC
-            LIMIT 100
-        `).all();
+        let results;
+        try {
+            const resp = await db.prepare(`
+                SELECT id, author_name, author_username, message, created_at
+                FROM birthday_wishes
+                ORDER BY created_at DESC
+                LIMIT 100
+            `).all();
+            results = resp ? resp.results : [];
+        } catch (queryErr) {
+            await ensureWishesTable(db);
+            const resp = await db.prepare(`
+                SELECT id, author_name, author_username, message, created_at
+                FROM birthday_wishes
+                ORDER BY created_at DESC
+                LIMIT 100
+            `).all();
+            results = resp ? resp.results : [];
+        }
 
         const wishes = (results || []).map(row => ({
             id: row.id,

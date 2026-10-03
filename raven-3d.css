@@ -1,0 +1,708 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAVEN HOUSE · 3D KINETIC SCENE, FLYING RAVENS & TACTILE PAPER/BOOK CRAFT
+   Inspiration: impeccable.style · Physical craft · Anti-slop · Deep 3D perspective
+   Color Palette: Warm blush (#FAF3F0), Milk paper (#FFFDFD), Obsidian (#151216), 
+                  Dusty peach (#C25B74), Vintage plum ink (#2E1E24)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 3D STAGE & DEPTH FOUNDATION ────────────────────────────────────────── */
+:root {
+  --perspective-stage: 1200px;
+  --plinth-shadow-rest: 0 4px 16px -2px rgba(46, 30, 36, 0.08), 0 1px 3px rgba(46, 30, 36, 0.05);
+  --plinth-shadow-lift: 0 20px 42px -10px rgba(46, 30, 36, 0.16), 0 8px 18px -4px rgba(46, 30, 36, 0.08), 0 0 0 1px rgba(228, 199, 194, 0.6);
+  --plinth-shadow-deep: 0 32px 64px -14px rgba(46, 30, 36, 0.22), 0 12px 24px -6px rgba(46, 30, 36, 0.12);
+  --paper-cream: #FAF5F0;
+  --paper-pure: #FFFDFD;
+  --raven-black: #141115;
+  --raven-sheen: #231b23;
+  --gold-emboss: #C49A58;
+}
+
+/* 3D Global Perspective Container for the Page */
+.perspective-viewport {
+  perspective: var(--perspective-stage);
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+/* ─── 3D RAVEN FLIGHT STAGE (FULLSCREEN FIXED OVERLAY) ────────────────────── */
+.raven-flight-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 998; /* Below modals, above standard ambient layers */
+  overflow: hidden;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+/* Individual Flying Raven in 3D Space */
+.flying-raven-entity {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 90px;
+  height: 60px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 15px 12px rgba(46, 30, 36, 0.24));
+  transition: filter 0.3s ease;
+}
+
+.flying-raven-entity.soaring-close {
+  filter: drop-shadow(0 25px 25px rgba(20, 15, 22, 0.35));
+}
+
+.flying-raven-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Natural Anatomic Wing Flapping with Dual-Wing Keyframes */
+.raven-wing-left {
+  transform-origin: 42px 28px;
+  animation: ravenWingFlapLeft 0.38s ease-in-out infinite alternate;
+}
+
+.raven-wing-right {
+  transform-origin: 42px 28px;
+  animation: ravenWingFlapRight 0.38s ease-in-out infinite alternate;
+}
+
+@keyframes ravenWingFlapLeft {
+  0% {
+    transform: rotateZ(-22deg) scaleY(0.72) rotateX(15deg);
+  }
+  50% {
+    transform: rotateZ(4deg) scaleY(1.05) rotateX(0deg);
+  }
+  100% {
+    transform: rotateZ(38deg) scaleY(0.92) rotateX(-20deg);
+  }
+}
+
+@keyframes ravenWingFlapRight {
+  0% {
+    transform: rotateZ(22deg) scaleY(0.72) rotateX(15deg);
+  }
+  50% {
+    transform: rotateZ(-4deg) scaleY(1.05) rotateX(0deg);
+  }
+  100% {
+    transform: rotateZ(-38deg) scaleY(0.92) rotateX(-20deg);
+  }
+}
+
+/* Tail subtle rudder flutter */
+.raven-tail {
+  transform-origin: 42px 45px;
+  animation: ravenTailSway 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes ravenTailSway {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+/* Perched Raven Resting on Section Ribbons / Headers */
+.perched-raven-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 10;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.perched-raven-trigger:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.perched-raven-svg {
+  width: 44px;
+  height: 38px;
+  fill: var(--raven-black);
+  filter: drop-shadow(0 4px 6px rgba(46, 30, 36, 0.18));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.perched-raven-trigger:hover .perched-raven-svg {
+  filter: drop-shadow(0 8px 12px rgba(194, 91, 116, 0.3));
+}
+
+.perched-raven-badge {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--peach-border);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-mid);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 10px rgba(46, 30, 36, 0.08);
+}
+
+.perched-raven-trigger:hover .perched-raven-badge {
+  opacity: 1;
+  transform: translateX(-50%) translateY(2px);
+}
+
+/* Feather Burst Particles from Taps and Flapping */
+.raven-feather-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+.raven-feather-svg {
+  width: 24px;
+  height: 34px;
+  filter: drop-shadow(0 2px 4px rgba(46, 30, 36, 0.15));
+}
+
+/* Tap Ink & Ripple Pulse */
+.tap-sanctuary-ripple {
+  position: fixed;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  margin-left: -16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--peach);
+  pointer-events: none;
+  z-index: 997;
+  opacity: 0.8;
+  animation: tapRippleExpand 0.75s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes tapRippleExpand {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+/* ─── 3D FLOATING HARDCOVER BOOKS ────────────────────────────────────────── */
+.book-3d-anchor {
+  position: relative;
+  display: inline-block;
+  perspective: 1200px;
+  margin: 1.5rem auto;
+  z-index: 5;
+}
+
+.book-3d-wrap {
+  width: 170px;
+  height: 240px;
+  position: relative;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  will-change: transform;
+}
+
+/* Cast Plinth Shadow on Floor/Wall */
+.book-3d-shadow {
+  position: absolute;
+  bottom: -22px;
+  left: 10px;
+  right: 10px;
+  height: 28px;
+  background: radial-gradient(ellipse at center, rgba(46, 30, 36, 0.28) 0%, rgba(46, 30, 36, 0.08) 50%, transparent 75%);
+  border-radius: 50%;
+  transform: rotateX(85deg) translateZ(-15px);
+  filter: blur(4px);
+  transition: transform 0.45s ease, opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.book-3d-wrap:hover .book-3d-shadow {
+  transform: rotateX(85deg) translateZ(-25px) scale(1.15);
+  opacity: 0.75;
+}
+
+/* 3D Book Body Block */
+.book-3d {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: rotateY(-24deg) rotateX(10deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-3d-wrap:hover .book-3d {
+  transform: rotateY(-12deg) rotateX(5deg) translateZ(20px);
+}
+
+/* Front Cover */
+.book-cover-front {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #FFFDFD 0%, #FAF3F0 70%, #F5E8E4 100%);
+  border-radius: 4px 8px 8px 4px;
+  border: 1px solid var(--peach-border);
+  box-shadow: inset 3px 0 6px rgba(46, 30, 36, 0.08), inset -1px 0 2px rgba(255, 255, 255, 0.8), 2px 4px 12px rgba(46, 30, 36, 0.08);
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateZ(12px);
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.2, 0.85, 0.3, 1);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Book Cover Gilding / Ornamental Inlay */
+.book-cover-inlay {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(194, 91, 116, 0.32);
+  border-radius: 3px 6px 6px 3px;
+  pointer-events: none;
+}
+
+.book-cover-inlay::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 0.5px dashed rgba(194, 91, 116, 0.22);
+}
+
+.book-cover-tag {
+  font-family: 'Inter', sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--peach);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.book-cover-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  color: var(--ink);
+  font-weight: 600;
+  margin: 0.35rem 0;
+}
+
+.book-cover-sub {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-mid);
+}
+
+.book-cover-seal {
+  align-self: flex-end;
+  color: var(--peach);
+  opacity: 0.75;
+}
+
+/* Book Spine (3D Left side) */
+.book-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  background: linear-gradient(to right, #E4C7C2, #FFFDFD 50%, #FAF3F0);
+  border: 1px solid var(--peach-border);
+  transform: rotateY(-90deg) translateZ(0px);
+  transform-origin: left center;
+  border-radius: 4px 0 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-spine-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-mid);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Pages Edge (Right, Top, Bottom 3D thickness) */
+.book-pages-right {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: 0;
+  width: 20px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #FAF3EE 0px,
+    #FAF3EE 1px,
+    #E8DACE 1.5px,
+    #FAF3EE 2px
+  );
+  transform: rotateY(90deg) translateZ(0px);
+  transform-origin: right center;
+  border-left: 1px solid #D9C5B8;
+  box-shadow: inset 0 0 4px rgba(46, 30, 36, 0.15);
+}
+
+/* Satin Ribbon Bookmark */
+.book-ribbon {
+  position: absolute;
+  bottom: -30px;
+  left: 55%;
+  width: 10px;
+  height: 52px;
+  background: linear-gradient(to right, #B54E67, #D97A91 60%, #C25B74);
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+  box-shadow: 2px 4px 8px rgba(46, 30, 36, 0.2);
+  transform: translateZ(8px) rotateZ(4deg);
+  transform-origin: top center;
+  transition: transform 0.4s ease;
+  pointer-events: none;
+}
+
+.book-3d-wrap:hover .book-ribbon {
+  transform: translateZ(8px) rotateZ(12deg) scaleY(1.05);
+}
+
+/* Specular Glint Reflection */
+.book-specular {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.5) 45%, transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  border-radius: 4px 8px 8px 4px;
+}
+
+.book-3d-wrap:hover .book-specular {
+  opacity: 1;
+  animation: bookGlintSwipe 1.2s ease-in-out;
+}
+
+@keyframes bookGlintSwipe {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ─── 3D FLOATING MANUSCRIPTS & PARCHMENT SHEETS ─────────────────────────── */
+.parchment-3d-sheet {
+  position: absolute;
+  width: 190px;
+  height: 250px;
+  background: #FFFDFD;
+  background-image: 
+    radial-gradient(#E8D4D0 0.75px, transparent 0.75px),
+    linear-gradient(to bottom, rgba(250, 243, 240, 0.8), rgba(255, 253, 253, 0.95));
+  background-size: 16px 16px, 100% 100%;
+  border: 1px solid var(--peach-border);
+  border-radius: 4px;
+  box-shadow: var(--plinth-shadow-lift);
+  padding: 1.2rem;
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink-mid);
+  pointer-events: auto;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.35s ease;
+  z-index: 4;
+}
+
+.parchment-3d-sheet:hover {
+  transform: translateY(-8px) scale(1.04) rotateZ(0deg) !important;
+  box-shadow: var(--plinth-shadow-deep);
+}
+
+.parchment-deckle-edge {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(194, 91, 116, 0.25);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.parchment-seal {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  color: var(--peach);
+  opacity: 0.6;
+}
+
+.parchment-caption {
+  font-family: 'Special Elite', monospace;
+  font-size: 10px;
+  color: var(--peach);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* ─── 3D BOOK INSPECTOR MODAL ────────────────────────────────────────────── */
+.book-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(46, 30, 36, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.book-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.book-spread-container {
+  width: min(92vw, 820px);
+  min-height: 480px;
+  background: var(--paper-pure);
+  border: 1px solid var(--peach-border);
+  border-radius: 12px;
+  box-shadow: var(--plinth-shadow-deep);
+  position: relative;
+  display: flex;
+  transform: scale(0.92) translateY(20px) rotateX(6deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.book-modal-backdrop.is-open .book-spread-container {
+  transform: scale(1) translateY(0) rotateX(0deg);
+}
+
+/* Spine Crease in Open Book */
+.book-spread-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, 
+    rgba(46, 30, 36, 0.08) 0%, 
+    rgba(46, 30, 36, 0.18) 45%, 
+    rgba(46, 30, 36, 0.22) 50%, 
+    rgba(46, 30, 36, 0.18) 55%, 
+    rgba(46, 30, 36, 0.08) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.book-page-half {
+  flex: 1;
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.book-page-left {
+  border-right: 1px solid rgba(228, 199, 194, 0.5);
+  background: linear-gradient(to right, #FAF3F0 0%, #FFFDFD 90%);
+}
+
+.book-page-right {
+  background: linear-gradient(to left, #FAF3F0 0%, #FFFDFD 90%);
+}
+
+.book-spread-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  background: transparent;
+  border: none;
+  color: var(--ink-mid);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  z-index: 10;
+  transition: color 0.2s, background 0.2s;
+}
+
+.book-spread-close:hover {
+  color: var(--peach);
+  background: var(--peach-pale);
+}
+
+/* ─── 3D CARD TILT & IMPECCABLE PLINTH STYLING ──────────────────────────── */
+.card-3d-interactive {
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.28s ease;
+  will-change: transform;
+}
+
+.card-3d-interactive:hover {
+  box-shadow: var(--plinth-shadow-lift) !important;
+}
+
+/* Dynamic Sheen Glaze overlay for tilted cards */
+.card-3d-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255, 255, 255, 0.45) 0%, transparent 60%);
+  mix-blend-mode: overlay;
+  z-index: 2;
+}
+
+.card-3d-interactive:hover .card-3d-sheen {
+  opacity: 1;
+}
+
+/* ─── IMPECCABLE CRAFT INSTRUMENT STRIP (FLOATING CONTROLS) ─────────────── */
+.ks-sanctuary-strip {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 995;
+  display: flex;
+  align-items: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--peach-border);
+  border-radius: 30px;
+  padding: 6px 10px;
+  box-shadow: 0 10px 30px -5px rgba(46, 30, 36, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.3s var(--ease-out), opacity 0.3s var(--ease-out);
+  user-select: none;
+}
+
+.ks-sanctuary-strip.is-minimized .ks-strip-content {
+  display: none;
+}
+
+.ks-strip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+
+.ks-strip-btn:hover {
+  background: var(--peach-pale);
+  color: var(--peach);
+  transform: translateY(-1px);
+}
+
+.ks-strip-btn.is-active {
+  background: var(--peach);
+  color: #FFFFFF;
+}
+
+.ks-strip-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--peach-border);
+  margin: 0 4px;
+}
+
+.ks-strip-toggle {
+  background: transparent;
+  border: none;
+  color: var(--peach);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.ks-strip-toggle:hover {
+  transform: rotate(20deg);
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .ks-sanctuary-strip {
+    bottom: 16px;
+    right: 16px;
+    padding: 4px 6px;
+  }
+  .ks-strip-btn span.label-full {
+    display: none;
+  }
+  .parchment-3d-sheet {
+    display: none; /* Hide floating loose sheets on small screens to prevent overlap */
+  }
+  .book-spread-container {
+    flex-direction: column;
+    width: 95vw;
+    min-height: auto;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .book-page-half {
+    padding: 2rem 1.5rem;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .flying-raven-entity,
+  .raven-feather-particle,
+  .book-3d-wrap,
+  .parchment-3d-sheet {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -77,11 +77,12 @@ export async function onRequestGet(context) {
                    u.avatar_id AS author_avatar_id,
                    (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked,
                    (CASE WHEN b.username IS NOT NULL THEN 1 ELSE 0 END) AS bookmarked,
-                   (SELECT COUNT(*) FROM posts WHERE author_username = p.author_username) AS author_post_count
+                   COALESCE(pc.post_count, 0) AS author_post_count
             FROM posts p
             LEFT JOIN users u ON p.author_username = u.username
             LEFT JOIN likes l ON p.id = l.post_id AND l.username = ?
             LEFT JOIN bookmarks b ON p.id = b.post_id AND b.username = ?
+            LEFT JOIN (SELECT author_username, COUNT(*) as post_count FROM posts GROUP BY author_username) pc ON p.author_username = pc.author_username
         `;
         let params = [viewerUsername, viewerUsername];
 
@@ -143,9 +144,16 @@ export async function onRequestGet(context) {
             timestamp: row.created_at
         }));
 
+        const headers = { 'Content-Type': 'application/json' };
+        if (!viewerUsername && !bookmarkedFilter && !idFilter) {
+            headers['Cache-Control'] = 'public, max-age=15, stale-while-revalidate=45';
+        } else {
+            headers['Cache-Control'] = 'no-cache';
+        }
+
         return new Response(JSON.stringify({ posts }), {
             status: 200,
-            headers: { 'Content-Type': 'application/json' }
+            headers
         });
 
     } catch (err) {
