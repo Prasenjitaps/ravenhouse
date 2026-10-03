@@ -4432,38 +4432,100 @@ window.toggleAppReminders = async function() {
     }
 };
 
-// --- Hello Kitty House Permanent Theme ---
-// The Hello Kitty sweet paper theme is permanent, default, and non-switchable.
-window.setAppTheme = function(theme) {
-    document.body.classList.add('hello-kitty-theme', 'light-mode');
-    localStorage.setItem('theme', 'hello-kitty');
-    localStorage.setItem('raven_theme_v2', 'true');
+// ═════════════════════════════════════════════════════════════════════
+// ═══ THEME CONTROLLER: DAYLIGHT COTTAGE / VELVET MIDNIGHT (MAST NIGHT MODE) ═══
+// ═════════════════════════════════════════════════════════════════════
+
+window.initAppTheme = function() {
+    const savedNight = localStorage.getItem('raven_night_mode');
+    let isNight = false;
+
+    if (savedNight !== null) {
+        isNight = savedNight === 'true';
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        isNight = true;
+    }
+
+    window.applyTheme(isNight, false);
+};
+
+window.applyTheme = function(isNight, withAudio = false) {
+    if (isNight) {
+        document.body.classList.remove('light-mode');
+        document.body.classList.add('dark-mode');
+        document.documentElement.classList.add('dark-mode');
+        localStorage.setItem('raven_night_mode', 'true');
+    } else {
+        document.body.classList.remove('dark-mode');
+        document.body.classList.add('light-mode');
+        document.documentElement.classList.remove('dark-mode');
+        localStorage.setItem('raven_night_mode', 'false');
+    }
+
+    // Preserve the sweet Hello Kitty cottage baseline
+    document.body.classList.add('hello-kitty-theme');
+
+    updateThemeToggleButtons(isNight);
+
+    if (withAudio) {
+        playThemeAudioChime(isNight);
+    }
+
     if (typeof window.triggerHaptic === 'function') {
         window.triggerHaptic('light');
     }
 };
 
 window.toggleTheme = function() {
-    // Permanent default: keeps Hello Kitty House active
-    window.setAppTheme('hello-kitty');
+    const isCurrentlyNight = document.body.classList.contains('dark-mode');
+    window.applyTheme(!isCurrentlyNight, true);
 };
 
-function updateThemeSelectorUI() {
-    // Fixed Hello Kitty House indicator
-    const iconEl = document.getElementById('theme-toggle-icon');
-    const labelEl = document.getElementById('theme-toggle-label');
-    if (iconEl && labelEl) {
-        iconEl.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>';
-        labelEl.textContent = 'Hello Kitty House';
+window.setAppTheme = function(theme) {
+    if (theme === 'dark' || theme === 'midnight' || theme === 'night') {
+        window.applyTheme(true, false);
+    } else {
+        window.applyTheme(false, false);
     }
+};
+
+function playThemeAudioChime(isNight) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const startFreq = isNight ? 380 : 540;
+        const endFreq = isNight ? 520 : 360;
+        osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.19);
+    } catch(e) {}
+}
+
+function updateThemeToggleButtons(isNight) {
+    const toggleBtns = document.querySelectorAll('.btn-theme-toggle');
+    toggleBtns.forEach(btn => {
+        const textEl = btn.querySelector('.theme-toggle-text');
+        if (textEl) {
+            textEl.textContent = isNight ? 'Day' : 'Night';
+        }
+        btn.setAttribute('aria-label', isNight ? 'Switch to Daylight Cottage' : 'Switch to Velvet Midnight');
+        btn.setAttribute('title', isNight ? 'Switch to Daylight Cottage' : 'Switch to Velvet Midnight');
+    });
 }
 
 // --- App Initialization Hook ---
 document.addEventListener('DOMContentLoaded', async () => {
-    // Enforce Permanent Hello Kitty House Theme
-    localStorage.setItem('theme', 'hello-kitty');
-    localStorage.setItem('raven_theme_v2', 'true');
-    window.setAppTheme('hello-kitty');
+    // Initialize day / night theme
+    window.initAppTheme();
 
     if (typeof initFatehaBirthdayCelebration === 'function') {
         initFatehaBirthdayCelebration();
@@ -6575,9 +6637,14 @@ function initGirlypopCanvas() {
                 p.x = Math.random() * width;
             }
 
+            const isDark = document.body.classList.contains('dark-mode');
             ctx.save();
-            ctx.globalAlpha = p.opacity;
-            ctx.fillStyle = '#D996A5';
+            ctx.globalAlpha = isDark ? Math.min(1, p.opacity * 1.3) : p.opacity;
+            ctx.fillStyle = isDark ? (p.type === 'heart' ? '#E57597' : '#FCE794') : '#D996A5';
+            if (isDark && p.type !== 'heart') {
+                ctx.shadowColor = 'rgba(252, 231, 148, 0.5)';
+                ctx.shadowBlur = 6;
+            }
 
             if (p.type === 'heart') {
                 const d = p.size;

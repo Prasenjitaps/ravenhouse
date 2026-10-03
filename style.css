@@ -42,6 +42,33 @@
   --t-slow:    0.45s var(--ease-out);
 }
 
+/* ═══ MAST NIGHT MODE — Velvet Midnight & Celestial Starlight Sanctuary ═══ */
+body.dark-mode,
+html.dark-mode body {
+  --bg-base:        #0E0C12;
+  --bg-surface:     #17141E;
+  --bg-deep:        #08070B;
+  --bg-nav:         rgba(14, 12, 18, 0.94);
+
+  --peach:          #E57597;
+  --peach-hover:    #F78DB0;
+  --peach-pale:     rgba(229, 117, 151, 0.12);
+  --peach-border:   rgba(229, 117, 151, 0.3);
+  --peach-muted:    #BA5875;
+
+  --ink:            #F7F3F6;
+  --ink-mid:        #BDB0B8;
+  --ink-faded:      #7F6F79;
+  --ink-rule:       rgba(255, 255, 255, 0.08);
+
+  --error:          #E5677D;
+  --success:        #6CB89A;
+
+  --shadow-card:    0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--ink-rule);
+  --shadow-hover:   0 8px 32px rgba(0, 0, 0, 0.7), 0 0 18px rgba(229, 117, 151, 0.22);
+  --shadow-modal:   0 24px 64px rgba(0, 0, 0, 0.85);
+}
+
 /* ─── RESET & BASE ──────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; scroll-behavior: smooth; }
@@ -2162,11 +2189,81 @@ body.light-mode .chat-inbox {
    UTILITIES
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Theme icons in nav */
-body.light-mode .icon-sun   { display: none !important; }
-body.light-mode .icon-moon  { display: block !important; }
-body:not(.light-mode) .icon-moon { display: none !important; }
-body:not(.light-mode) .icon-sun  { display: block !important; }
+/* ─── Day & Night Theme Toggle Switch Button ─── */
+.btn-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 20px;
+  border: 1px solid var(--peach-border);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  user-select: none;
+}
+
+.btn-theme-toggle:hover {
+  background: var(--peach-pale);
+  border-color: var(--peach);
+  color: var(--peach);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(194, 91, 116, 0.2);
+}
+
+.btn-theme-toggle .theme-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dynamic Sun/Moon visibility */
+body.light-mode .btn-theme-toggle .icon-sun { display: none !important; }
+body.light-mode .btn-theme-toggle .icon-moon { display: block !important; color: #8C757D; }
+
+body.dark-mode .btn-theme-toggle .icon-moon { display: none !important; }
+body.dark-mode .btn-theme-toggle .icon-sun { 
+  display: block !important; 
+  color: #F7D070; 
+  filter: drop-shadow(0 0 5px rgba(247, 208, 112, 0.7));
+}
+
+body.dark-mode .btn-theme-toggle {
+  background: rgba(229, 117, 151, 0.1);
+  border-color: rgba(229, 117, 151, 0.35);
+  color: #F7F3F6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .btn-theme-toggle:hover {
+  background: rgba(229, 117, 151, 0.2);
+  border-color: #E57597;
+  color: #E57597;
+  box-shadow: 0 4px 16px rgba(229, 117, 151, 0.3);
+}
+
+@media (max-width: 680px) {
+  .btn-theme-toggle {
+    padding: 0.28rem 0.55rem;
+    gap: 0.25rem;
+  }
+  .btn-theme-toggle .theme-toggle-text {
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 480px) {
+  .btn-theme-toggle {
+    padding: 0.3rem 0.45rem;
+  }
+  .btn-theme-toggle .theme-toggle-text {
+    display: none;
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    RESPONSIVE — Desktop, Tablet, Mobile
@@ -6392,5 +6489,479 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
     font-size: 1.5rem;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAST NIGHT MODE — COMPLETE COMPONENT STYLES
+   Velvet Midnight & Celestial Starlight Sanctuary across entire website
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body.dark-mode {
+  color-scheme: dark;
+}
+
+/* Ambient Canvas in Night Mode — Brings out stars & nebula */
+body.dark-mode canvas#canvas-mist {
+  opacity: 0.78;
+}
+
+body.dark-mode::after {
+  opacity: 0.032;
+}
+
+/* Scrollbar */
+body.dark-mode ::-webkit-scrollbar-track {
+  background: #08070B;
+}
+body.dark-mode ::-webkit-scrollbar-thumb {
+  background: rgba(229, 117, 151, 0.35);
+}
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: #E57597;
+}
+
+/* 1. Header & Navigation */
+body.dark-mode .glass-nav {
+  background: rgba(14, 12, 18, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .nav-link-item {
+  color: #BDB0B8;
+}
+body.dark-mode .nav-link-item:hover,
+body.dark-mode .nav-link-item.active {
+  color: #E57597;
+}
+body.dark-mode .nav-sep {
+  color: rgba(255, 255, 255, 0.15);
+}
+body.dark-mode .btn-search-trigger,
+body.dark-mode .btn-messages-trigger,
+body.dark-mode .btn-breezes-trigger {
+  color: #BDB0B8;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+}
+body.dark-mode .btn-search-trigger:hover,
+body.dark-mode .btn-messages-trigger:hover,
+body.dark-mode .btn-breezes-trigger:hover {
+  color: #E57597;
+  border-color: #E57597;
+  background: rgba(229, 117, 151, 0.12);
+}
+body.dark-mode .btn-nav-auth {
+  background: rgba(229, 117, 151, 0.14);
+  color: #F7F3F6;
+  border-color: rgba(229, 117, 151, 0.38);
+}
+body.dark-mode .btn-nav-auth:hover {
+  background: #E57597;
+  color: #FFFDFD;
+  box-shadow: 0 4px 14px rgba(229, 117, 151, 0.4);
+}
+body.dark-mode .hk-house-badge {
+  background: rgba(229, 117, 151, 0.12);
+  border-color: rgba(229, 117, 151, 0.3);
+  color: #E57597;
+}
+body.dark-mode .profile-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F7F3F6;
+}
+
+/* 2. Birthday Greeting Card & Countdown */
+body.dark-mode .hk-birthday-ticker {
+  background: #110E16;
+  border-bottom-color: rgba(229, 117, 151, 0.25);
+  color: #F7F3F6;
+}
+body.dark-mode .hk-ticker-timer {
+  background: rgba(229, 117, 151, 0.16);
+  color: #E57597;
+  border: 1px solid rgba(229, 117, 151, 0.3);
+}
+body.dark-mode .greeting-card {
+  background: #17141E;
+  border-color: rgba(229, 117, 151, 0.32);
+  box-shadow:
+    0 2px 0 rgba(229, 117, 151, 0.18),
+    0 4px 0 rgba(229, 117, 151, 0.08),
+    0 20px 60px rgba(0, 0, 0, 0.7);
+}
+body.dark-mode .greeting-card:hover {
+  box-shadow:
+    0 2px 0 rgba(229, 117, 151, 0.25),
+    0 4px 0 rgba(229, 117, 151, 0.12),
+    0 24px 70px rgba(0, 0, 0, 0.8);
+}
+body.dark-mode .card-lace-top,
+body.dark-mode .card-lace-bottom {
+  border-color: rgba(229, 117, 151, 0.25);
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 6px,
+    rgba(229, 117, 151, 0.3) 6px,
+    rgba(229, 117, 151, 0.3) 7px
+  );
+}
+body.dark-mode .card-mascot {
+  background: rgba(229, 117, 151, 0.1);
+  border-color: rgba(229, 117, 151, 0.28);
+}
+body.dark-mode .card-main-title {
+  color: #F7F3F6;
+}
+body.dark-mode .card-date-line {
+  color: #BDB0B8;
+}
+body.dark-mode .card-whisper {
+  color: #E57597;
+}
+body.dark-mode .countdown-box {
+  background: #1E1A27;
+  border-color: rgba(229, 117, 151, 0.28);
+}
+body.dark-mode .countdown-unit {
+  background: #15121C;
+  border: 1px solid rgba(229, 117, 151, 0.18);
+}
+body.dark-mode .countdown-num {
+  color: #F7F3F6;
+  text-shadow: 0 0 14px rgba(229, 117, 151, 0.35);
+}
+body.dark-mode .countdown-label {
+  color: #BDB0B8;
+}
+body.dark-mode .celebration-banner {
+  background: linear-gradient(135deg, rgba(229, 117, 151, 0.18) 0%, rgba(186, 88, 117, 0.25) 100%);
+  border-color: rgba(229, 117, 151, 0.4);
+  color: #F7F3F6;
+}
+
+/* 3. Floating Wishes Showcase */
+body.dark-mode .floating-wishes-showcase {
+  border-top-color: rgba(229, 117, 151, 0.2);
+}
+body.dark-mode .wishes-banner-title {
+  color: #F7F3F6;
+}
+body.dark-mode .floating-wishes-subtitle {
+  color: #BDB0B8;
+}
+body.dark-mode .floating-wish-card {
+  background: #1C1826;
+  border-color: rgba(229, 117, 151, 0.24);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+body.dark-mode .floating-wish-text {
+  color: #F7F3F6;
+}
+body.dark-mode .floating-wish-author {
+  color: #E57597;
+}
+body.dark-mode .floating-wish-time {
+  color: #7F6F79;
+}
+body.dark-mode .btn-float-leave-wish {
+  background: rgba(229, 117, 151, 0.14);
+  border-color: rgba(229, 117, 151, 0.35);
+  color: #E57597;
+}
+body.dark-mode .btn-float-leave-wish:hover {
+  background: #E57597;
+  color: white;
+}
+
+/* 4. Poetic Sparks & Prompts */
+body.dark-mode .poetic-spark-sanctuary-card {
+  background: linear-gradient(135deg, rgba(28, 23, 36, 0.95) 0%, rgba(18, 15, 24, 0.95) 100%);
+  border-color: rgba(229, 117, 151, 0.35);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+}
+body.dark-mode .spark-quote-box {
+  background: rgba(14, 12, 18, 0.7);
+  border-left-color: #E57597;
+}
+body.dark-mode .spark-quote-text,
+body.dark-mode .spark-prompt-text {
+  color: #F7F3F6;
+}
+body.dark-mode .spark-quote-author,
+body.dark-mode .spark-prompt-label {
+  color: #E57597;
+}
+body.dark-mode .spark-prompt-hint {
+  color: #BDB0B8;
+}
+body.dark-mode .poetic-spark-desk-banner {
+  background: rgba(23, 20, 30, 0.88);
+  border-color: rgba(229, 117, 151, 0.28);
+}
+body.dark-mode .spark-desk-title {
+  color: #F7F3F6;
+}
+body.dark-mode .spark-desk-prompt {
+  color: #BDB0B8;
+}
+
+/* 5. Postcard Studio Atelier */
+body.dark-mode .postcard-studio-box {
+  background: rgba(23, 20, 30, 0.92);
+  border-color: rgba(229, 117, 151, 0.28);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+body.dark-mode .postcard-controls-panel {
+  background: rgba(16, 14, 22, 0.8);
+  border-color: rgba(229, 117, 151, 0.22);
+}
+body.dark-mode .writer-mode-tabs {
+  background: rgba(16, 14, 22, 0.85);
+  border-color: rgba(229, 117, 151, 0.2);
+}
+body.dark-mode .btn-writer-mode {
+  color: #BDB0B8;
+}
+body.dark-mode .btn-writer-mode.active {
+  background: #231E2D;
+  color: #E57597;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+body.dark-mode .btn-option {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F7F3F6;
+}
+body.dark-mode .btn-option:hover {
+  background: rgba(229, 117, 151, 0.15);
+  border-color: #E57597;
+  color: #E57597;
+}
+body.dark-mode .btn-option.active {
+  background: #2A2336;
+  border-color: #E57597;
+  color: #E57597;
+}
+body.dark-mode .btn-postcard-subaction {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #BDB0B8;
+}
+body.dark-mode .btn-postcard-subaction:hover {
+  background: #252030;
+  border-color: #E57597;
+  color: #E57597;
+}
+body.dark-mode .btn-stamp-press-trigger {
+  background: rgba(229, 117, 151, 0.12);
+  border-color: #E57597;
+  color: #E57597;
+}
+body.dark-mode .btn-stamp-press-trigger:hover {
+  background: rgba(229, 117, 151, 0.22);
+}
+
+/* 6. Sanctuary Feed & Cards */
+body.dark-mode .gallery-card {
+  background: #17141E !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #F7F3F6;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+}
+body.dark-mode .gallery-card:hover {
+  border-color: rgba(229, 117, 151, 0.4) !important;
+  box-shadow: 0 10px 30px rgba(229, 117, 151, 0.15) !important;
+}
+body.dark-mode .gallery-card-title {
+  color: #F7F3F6;
+}
+body.dark-mode .gallery-card-body {
+  color: #BDB0B8;
+}
+body.dark-mode .gallery-card-author {
+  color: #E57597;
+}
+body.dark-mode .gallery-card-date {
+  color: #7F6F79;
+}
+body.dark-mode .gallery-card[data-category="postcard"] {
+  background: #17141E !important;
+  border-color: rgba(229, 117, 151, 0.28) !important;
+}
+body.dark-mode .postcard-feed-badge-stamp {
+  background: #1F1A28;
+  border-color: rgba(229, 117, 151, 0.35);
+}
+body.dark-mode .postcard-feed-seal-badge {
+  background: rgba(229, 117, 151, 0.15);
+  color: #E57597;
+}
+
+/* 7. House Rooms Directory */
+body.dark-mode .house-rooms-section {
+  background: #0B0A0F;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .house-rooms-header h2 {
+  color: #F7F3F6;
+}
+body.dark-mode .house-rooms-header p {
+  color: #BDB0B8;
+}
+body.dark-mode .house-room-card {
+  background: #17141E;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #F7F3F6;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+body.dark-mode .house-room-card:hover {
+  border-color: #E57597;
+  box-shadow: 0 8px 28px rgba(229, 117, 151, 0.2);
+}
+body.dark-mode .house-room-card::before {
+  background: rgba(229, 117, 151, 0.3);
+}
+body.dark-mode .house-room-card:hover::before {
+  background: #E57597;
+}
+body.dark-mode .house-room-title {
+  color: #F7F3F6;
+}
+body.dark-mode .house-room-desc {
+  color: #BDB0B8;
+}
+body.dark-mode .house-room-icon {
+  background: rgba(229, 117, 151, 0.12);
+  border-color: rgba(229, 117, 151, 0.28);
+  color: #E57597;
+}
+body.dark-mode .house-room-num {
+  background: rgba(229, 117, 151, 0.15);
+  color: #E57597;
+}
+body.dark-mode .cottage-room-tag {
+  background: #17141E;
+  border-color: rgba(229, 117, 151, 0.28);
+  color: #E57597;
+}
+body.dark-mode .link-house-tour {
+  background: #17141E;
+  color: #F7F3F6;
+  border-color: rgba(229, 117, 151, 0.28);
+}
+body.dark-mode .link-house-tour:hover {
+  background: rgba(229, 117, 151, 0.15);
+  border-color: #E57597;
+  color: #E57597;
+}
+
+/* 8. Circles, Garden Walk, The Well */
+body.dark-mode .circle-card,
+body.dark-mode .wanderer-card,
+body.dark-mode .yearner-card {
+  background: #17141E;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #F7F3F6;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+body.dark-mode #well {
+  background: #0E0C12;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .well-bucket {
+  background: #17141E;
+  border-color: rgba(229, 117, 151, 0.3);
+}
+
+/* 9. Whispers & Messages */
+body.dark-mode .chat-inbox {
+  background: #131119;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .chat-conversation {
+  background: #0E0C12;
+}
+body.dark-mode .chat-thread-item {
+  color: #F7F3F6;
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+body.dark-mode .chat-thread-item:hover,
+body.dark-mode .chat-thread-item.active {
+  background: rgba(229, 117, 151, 0.12);
+}
+body.dark-mode .chat-bubble-theirs {
+  background: #1E1A27;
+  color: #F7F3F6;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .chat-input-bar {
+  background: #17141E;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .chat-input-textarea {
+  background: #110E17;
+  color: #F7F3F6;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 10. Modals & Overlays */
+body.dark-mode .modal-content,
+body.dark-mode .fateha-modal-content,
+body.dark-mode .postcard-modal-container {
+  background: #17141E;
+  border: 1px solid rgba(229, 117, 151, 0.3);
+  color: #F7F3F6;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+}
+body.dark-mode input[type="text"],
+body.dark-mode input[type="password"],
+body.dark-mode textarea {
+  background: #100E16;
+  color: #F7F3F6;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+body.dark-mode input[type="text"]:focus,
+body.dark-mode input[type="password"]:focus,
+body.dark-mode textarea:focus {
+  border-color: #E57597;
+  box-shadow: 0 0 10px rgba(229, 117, 151, 0.25);
+}
+body.dark-mode .breezes-dropdown {
+  background: rgba(23, 20, 30, 0.96);
+  border-color: rgba(229, 117, 151, 0.3);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+body.dark-mode .breezes-dropdown-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  color: #F7F3F6;
+}
+body.dark-mode .breeze-item {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+  color: #F7F3F6;
+}
+
+/* 11. Mobile Bottom Navigation */
+body.dark-mode .mobile-bottom-nav {
+  background: rgba(14, 12, 18, 0.95);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .mobile-nav-item {
+  color: #7F6F79;
+}
+body.dark-mode .mobile-nav-item.active {
+  color: #E57597;
+}
+
+/* 12. Footer */
+body.dark-mode .cottage-house-footer {
+  background: #08070B !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.dark-mode .cottage-footer-plaque {
+  background: #17141E;
+  border-color: rgba(229, 117, 151, 0.28);
+  color: #BDB0B8;
+}
+
 
 
