@@ -146,16 +146,3 @@ CREATE TABLE IF NOT EXISTS site_counters (
 );
 INSERT OR IGNORE INTO site_counters (key, count) VALUES ('fateha_love', 136);
 
--- Performance Indexes for high-frequency queries & polling
-CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_posts_author ON posts(author_username);
-CREATE INDEX IF NOT EXISTS idx_posts_circle ON posts(circle_id);
-CREATE INDEX IF NOT EXISTS idx_posts_privacy ON posts(is_private);
-CREATE INDEX IF NOT EXISTS idx_notifications_recipient_created ON notifications(recipient_username, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_comments_post_created ON comments(post_id, created_at ASC);
-CREATE INDEX IF NOT EXISTS idx_bookmarks_post ON bookmarks(post_id);
-CREATE INDEX IF NOT EXISTS idx_likes_post ON likes(post_id);
-CREATE INDEX IF NOT EXISTS idx_dm_recipient_read ON direct_messages(recipient_username, is_read);
-CREATE INDEX IF NOT EXISTS idx_dm_pair_time ON direct_messages(sender_username, recipient_username, created_at);
-CREATE INDEX IF NOT EXISTS idx_wishes_created ON birthday_wishes(created_at DESC);
-

@@ -5,18 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raven House | A Place to Rest, Read, and Write</title>
     <meta name="description" content="Raven House is a quiet home for people who write, read, and need somewhere to be still. Come in.">
-    <link rel="stylesheet" href="style.css?v=20261002_opt">
-    <link rel="stylesheet" href="raven-3d.css">
+    <link rel="stylesheet" href="style.css?v=20261003_fateha">
     <link rel="icon" type="image/png" href="assets/logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fredoka:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;500&family=Quicksand:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="hello-kitty-theme light-mode">
 
     <!-- Ambient Canvas background -->
     <canvas id="canvas-mist"></canvas>
+
+    <!-- Sticky Top Announcement Bar for Fateha Fazal's Birthday -->
+    <!-- Sweet Paper Announcement Ticker -->
+    <aside class="hk-birthday-ticker" id="hk-birthday-ticker">
+        <div class="hk-ticker-content">
+            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+            <span>Fateha Fazal's Birthday Season · 21 September</span>
+            <span class="hk-ticker-timer" id="ticker-time-remaining">Calculating...</span>
+            <button class="hk-ticker-btn" onclick="scrollToCountdown()">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="11" height="11"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
+                Celebration
+            </button>
+        </div>
+        <button class="hk-ticker-close" onclick="dismissTicker()" aria-label="Close ticker">×</button>
+    </aside>
 
     <!-- Navigation Header — editorial two-tier layout -->
     <header class="glass-nav">
@@ -87,15 +100,178 @@
 
     <div id="home-view" class="app-view">
         <!-- Hero / Landing Section -->
-        <section id="hero" class="hero">
-            <div class="hero-content">
-                <div class="cottage-room-tag" style="margin-bottom: 1.25rem;">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                    <span>Room No. 0 · The Threshold</span>
+        <!-- Hero / Birthday Greeting Card Main Landing -->
+        <section id="hero" class="hero fateha-countdown-section">
+            <div class="container" id="fateha-birthday-celebration">
+
+                <!-- Greeting Card Envelope Wrapper -->
+                <div class="greeting-card-envelope">
+
+                    <!-- Decorative Ribbon Banner across the top -->
+                    <div class="greeting-ribbon-banner">
+                        <div class="ribbon-tail-left"></div>
+                        <div class="ribbon-center">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                            <span>A Special Invitation</span>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                        </div>
+                        <div class="ribbon-tail-right"></div>
+                    </div>
+
+                    <!-- The Greeting Card itself -->
+                    <div class="greeting-card" id="fateha-countdown-card">
+
+                        <!-- Lace border decorations (CSS pseudo-elements handle most) -->
+                        <div class="card-lace-trim card-lace-top"></div>
+                        <div class="card-lace-trim card-lace-bottom"></div>
+
+                        <!-- Corner Ribbon Bows -->
+                        <div class="card-corner-bow card-bow-tl">
+                            <svg viewBox="0 0 40 40" width="40" height="40" fill="none"><path d="M20 20C14 14 4 12 4 18s10 6 16 2z" fill="#C25B74" opacity="0.7"/><path d="M20 20c6-6 16-8 16-2s-10 6-16 2z" fill="#D4738A" opacity="0.6"/><circle cx="20" cy="20" r="3.5" fill="#C25B74"/><path d="M18 22c0 4-1 10-1 10" stroke="#C25B74" stroke-width="1.2" stroke-linecap="round"/><path d="M22 22c0 4 1 10 1 10" stroke="#C25B74" stroke-width="1.2" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="card-corner-bow card-bow-tr">
+                            <svg viewBox="0 0 40 40" width="40" height="40" fill="none"><path d="M20 20C14 14 4 12 4 18s10 6 16 2z" fill="#C25B74" opacity="0.7"/><path d="M20 20c6-6 16-8 16-2s-10 6-16 2z" fill="#D4738A" opacity="0.6"/><circle cx="20" cy="20" r="3.5" fill="#C25B74"/></svg>
+                        </div>
+
+                        <!-- Birthday Celebration Banner (Active on Sept 21 or Preview) -->
+                        <div class="celebration-banner" id="celebration-banner">
+                            <h2>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
+                                Happy Birthday Fateha Fazal
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
+                            </h2>
+                            <p>Wishing Fateha a lifetime of gentle joy, deep peace, blooming creativity, and dreams fulfilled.</p>
+                        </div>
+
+                        <!-- Card Interior: Kitty Mascot & Title -->
+                        <div class="card-interior-header">
+                            <div class="card-mascot">
+                                <img src="assets/hello_kitty_birthday.jpg" alt="Hello Kitty Birthday">
+                            </div>
+                            <div class="card-greeting-text">
+                                <p class="card-whisper">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                                    Counting down to something sweet
+                                </p>
+                                <h2 class="card-main-title">Fateha Fazal's <br><span class="card-highlight">Birthday</span></h2>
+                                <p class="card-date-line">
+                                    <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    Twenty-First of September
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Decorative divider ribbon -->
+                        <div class="card-divider-ribbon">
+                            <span class="divider-line"></span>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <span class="divider-line"></span>
+                        </div>
+
+                        <p class="card-verse">
+                            Counting down every quiet, sweet second until her day arrives.<br>
+                            Sending gentle warmth, poetic blessings, and tender wishes her way.
+                        </p>
+
+                        <!-- Countdown — styled as handwritten card numbers -->
+                        <div class="card-countdown-row">
+                            <div class="card-countdown-item">
+                                <span class="card-count-num" id="fateha-days">00</span>
+                                <span class="card-count-label">Days</span>
+                            </div>
+                            <span class="card-count-dot">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                            </span>
+                            <div class="card-countdown-item">
+                                <span class="card-count-num" id="fateha-hours">00</span>
+                                <span class="card-count-label">Hours</span>
+                            </div>
+                            <span class="card-count-dot">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            </span>
+                            <div class="card-countdown-item">
+                                <span class="card-count-num" id="fateha-mins">00</span>
+                                <span class="card-count-label">Minutes</span>
+                            </div>
+                            <span class="card-count-dot">
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                            </span>
+                            <div class="card-countdown-item">
+                                <span class="card-count-num" id="fateha-secs">00</span>
+                                <span class="card-count-label">Seconds</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Actions — styled like card embellishments -->
+                        <div class="card-footer-actions">
+                            <button class="card-action-btn card-btn-love" onclick="sendFatehaLove(event)" aria-label="Send Love to Fateha">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                <span>Send Love</span>
+                                <span class="love-count-badge" id="fateha-love-count">136</span>
+                            </button>
+                            <button class="card-action-btn card-btn-confetti" onclick="popBirthdayConfetti(event)">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
+                                <span>Confetti</span>
+                            </button>
+                            <button class="card-action-btn card-btn-wish" onclick="openWishModal()">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
+                                <span>Leave a Wish</span>
+                            </button>
+                        </div>
+
+                        <!-- Bottom Hello Kitty Face Watermark -->
+                        <div class="card-kitty-watermark">
+                            <svg viewBox="0 0 80 60" width="80" height="60" fill="none" opacity="0.08">
+                                <ellipse cx="40" cy="35" rx="28" ry="22" fill="#C25B74"/>
+                                <path d="M16 18 L12 2 L26 14Z" fill="#C25B74"/>
+                                <path d="M64 18 L68 2 L54 14Z" fill="#C25B74"/>
+                                <ellipse cx="30" cy="32" rx="3" ry="3.5" fill="#FAF3F0"/>
+                                <ellipse cx="50" cy="32" rx="3" ry="3.5" fill="#FAF3F0"/>
+                                <ellipse cx="40" cy="38" rx="2.5" ry="2" fill="#FAF3F0"/>
+                                <line x1="22" y1="36" x2="14" y2="34" stroke="#FAF3F0" stroke-width="1"/>
+                                <line x1="22" y1="38" x2="14" y2="39" stroke="#FAF3F0" stroke-width="1"/>
+                                <line x1="58" y1="36" x2="66" y2="34" stroke="#FAF3F0" stroke-width="1"/>
+                                <line x1="58" y1="38" x2="66" y2="39" stroke="#FAF3F0" stroke-width="1"/>
+                            </svg>
+                        </div>
+
+                    </div><!-- /.greeting-card -->
+
+                </div><!-- /.greeting-card-envelope -->
+
+                <!-- ═══ FLOATING WISHES SHOWCASE ═══ -->
+                <div class="floating-wishes-showcase" id="floating-wishes-showcase">
+                    <div class="floating-wishes-header">
+                        <span class="wishes-banner-bow">
+                            <svg viewBox="0 0 30 20" width="22" height="15" fill="none"><path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.6"/><path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.5"/><circle cx="15" cy="10" r="2.5" fill="#C25B74"/></svg>
+                        </span>
+                        <h3 class="wishes-banner-title">Wishes Drifting to Fateha</h3>
+                        <span class="wishes-banner-bow">
+                            <svg viewBox="0 0 30 20" width="22" height="15" fill="none"><path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.6"/><path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.5"/><circle cx="15" cy="10" r="2.5" fill="#C25B74"/></svg>
+                        </span>
+                    </div>
+                    <p class="floating-wishes-subtitle">Gentle blessings, heartfelt notes, and poetic prayers floating through the house</p>
+
+                    <!-- Infinite Floating Stream Container -->
+                    <div class="floating-track-wrapper">
+                        <div class="floating-track track-row-1" id="floating-wishes-row-1">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                    </div>
+                    <div class="floating-track-wrapper">
+                        <div class="floating-track track-row-2" id="floating-wishes-row-2">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <div class="floating-wishes-cta">
+                        <button class="btn-float-leave-wish" onclick="openWishModal()">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
+                            <span>Send Your Own Floating Wish</span>
+                        </button>
+                    </div>
                 </div>
-                <h1>Raven House</h1>
-                <p>For the days when the world feels loud, and home is a feeling you're still searching for.</p>
-                <a href="#threshold" class="link-invitation">Begin Quietly</a>
+
             </div>
         </section>
 
@@ -1145,6 +1321,43 @@ And the smell of damp pine.</div>
         </div>
     </div>
 
+    <!-- ═══ FATEHA FAZAL'S BIRTHDAY WISHES MODAL ═══ -->
+    <div id="fateha-wish-modal" class="fateha-modal-backdrop hidden" onclick="if(event.target===this) closeWishModal()">
+        <div class="fateha-modal-content">
+            <button class="fateha-modal-close" onclick="closeWishModal()" aria-label="Close modal">×</button>
+            <div class="fateha-modal-header">
+                <h3>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
+                    Wishes for Fateha Fazal
+                </h3>
+                <p>Leave a gentle birthday message, warm blessing, or poetry note for Fateha.</p>
+            </div>
+            
+            <form class="fateha-wish-form" onsubmit="submitFatehaWish(event)">
+                <div class="fateha-input-group">
+                    <label for="wish-sender-name">Your Name</label>
+                    <input type="text" id="wish-sender-name" placeholder="e.g. Soul Sister, Kind Friend, Admirer" required maxlength="40">
+                </div>
+                <div class="fateha-input-group">
+                    <label for="wish-message">Your Birthday Wish</label>
+                    <textarea id="wish-message" rows="3" placeholder="Dear Fateha, wishing you the happiest birthday filled with..." required maxlength="280"></textarea>
+                </div>
+                <button type="submit" class="btn-submit-wish">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                    Pin Wish to Board
+                </button>
+            </form>
+
+            <div class="wishes-pinboard-title">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
+                <span>Pinned Wishes & Notes</span>
+            </div>
+            <div class="wishes-list" id="fateha-wishes-board">
+                <!-- Dynamically populated from JS -->
+            </div>
+        </div>
+    </div>
+
     <!-- ═══ HELLO KITTY HOUSE COTTAGE FOOTER ═══ -->
     <footer class="cottage-house-footer" style="background:var(--bg-deep);border-top:1px dashed var(--peach-border);padding:3rem 1.5rem;text-align:center;position:relative;z-index:1;margin-top:4rem;">
         <div class="container">
@@ -1154,7 +1367,7 @@ And the smell of damp pine.</div>
                 <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
             </div>
             <p style="font-family:'Quicksand',sans-serif;font-size:0.9rem;color:var(--ink-mid);max-width:520px;margin:0 auto 1.2rem;line-height:1.6;">
-                A tender haven for kindred souls to rest, read, and write.
+                A tender haven for kindred souls to rest, read, and write. Celebrating Fateha Fazal's special birthday season on 21 September.
             </p>
             <div class="cottage-footer-plaque">
                 <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" style="color:var(--peach);"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -1163,7 +1376,6 @@ And the smell of damp pine.</div>
         </div>
     </footer>
 
-    <script src="app.js?v=20261002_opt"></script>
-    <script src="raven-3d.js"></script>
+    <script src="app.js?v=20261003_fateha"></script>
 </body>
 </html>

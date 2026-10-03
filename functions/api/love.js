@@ -32,18 +32,11 @@ export async function onRequestGet(context) {
     }
 
     try {
-        let row;
-        try {
-            row = await db.prepare(`
-                SELECT count FROM site_counters WHERE key = 'fateha_love'
-            `).first();
-        } catch (tableErr) {
-            // Lazy table creation only if table is genuinely missing
-            await ensureCountersTable(db);
-            row = await db.prepare(`
-                SELECT count FROM site_counters WHERE key = 'fateha_love'
-            `).first();
-        }
+        await ensureCountersTable(db);
+
+        const row = await db.prepare(`
+            SELECT count FROM site_counters WHERE key = 'fateha_love'
+        `).first();
 
         const count = row && typeof row.count === 'number' ? row.count : 136;
 
@@ -74,6 +67,8 @@ export async function onRequestPost(context) {
     }
 
     try {
+        await ensureCountersTable(db);
+
         let amount = 1;
         try {
             const body = await request.json();
@@ -82,21 +77,12 @@ export async function onRequestPost(context) {
             }
         } catch (_) {}
 
-        // Atomically increment the global counter; lazy create table only on failure
-        try {
-            await db.prepare(`
-                UPDATE site_counters
-                SET count = count + ?
-                WHERE key = 'fateha_love'
-            `).bind(amount).run();
-        } catch (tableErr) {
-            await ensureCountersTable(db);
-            await db.prepare(`
-                UPDATE site_counters
-                SET count = count + ?
-                WHERE key = 'fateha_love'
-            `).bind(amount).run();
-        }
+        // Atomically increment the global counter
+        await db.prepare(`
+            UPDATE site_counters
+            SET count = count + ?
+            WHERE key = 'fateha_love'
+        `).bind(amount).run();
 
         const row = await db.prepare(`
             SELECT count FROM site_counters WHERE key = 'fateha_love'

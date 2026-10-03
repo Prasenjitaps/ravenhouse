@@ -26,11 +26,37 @@ Raven House is a quiet sanctuary for reading, writing, and gentle human connecti
 
 ## 2. Recent Major Implementations
 
-### A. Sanctuary Main Hero (Hello Kitty Sweet Paper House)
-- Serene centerpiece `#hero` featuring the "Room No. 0 · The Threshold" tag, delicate typography, and "Begin Quietly" invitation.
-- Delicate line SVG Hello Kitty ribbon divider (`.hk-ribbon-divider`) transitioning into the Threshold hallway pause.
-- Ambient sweet paper particle canvas (`#canvas-mist`) floating delicate hearts and sparkles in the background.
-- Removed temporary 21 September birthday countdown, ticker, and floating wishes stream as requested, while retaining the entire sweet paper theme.
+### A. Hero Birthday Centerpiece (Fateha Fazal's 21 September Birthday)
+- Located in `#hero` as the centerpiece greeting card (`#fateha-countdown-card`).
+- Real-time countdown tiles (Days, Hours, Minutes, Seconds) targeting 21 September.
+- Interactive actions:
+  - **Send Love**: Plays gentle Web Audio chime, increments counter, and floats outline hearts.
+  - **Confetti**: Showers pastel paper confetti.
+  - **Leave a Wish**: Opens modal to write a birthday note.
+
+### B. Dual-Lane Infinite Floating Birthday Wishes Stream
+- Located below the hero greeting card (`.floating-wishes-showcase`).
+- Two alternating infinite marquee tracks (`#floating-wishes-row-1`, `#floating-wishes-row-2`).
+- Washi-taped stationery notes with gentle organic bobbing (`gentleWishBob`), italic quotes, and sender pen names.
+- Tracks pause on hover for easy reading.
+- Submitting a wish immediately joins the stream with zero latency.
+
+### C. Global Cloudflare D1 SQL Integration for Wishes
+- **Table**: `birthday_wishes` (`id`, `author_name`, `author_username`, `message`, `created_at`).
+- **Endpoint**: [`/api/wishes`](file:///d:/Raven%20House/functions/api/wishes.js)
+  - `GET /api/wishes`: Fetches latest 100 wishes ordered by `created_at DESC`.
+  - `POST /api/wishes`: Sanitizes input (tags and control characters stripped), limits lengths (name: 60, message: 500), and saves to D1.
+  - **Anti-Spam**: Prevents duplicate message floods within 20 seconds (`429 Too Many Requests`).
+  - **Frontend Sync**: [`app.js`](file:///d:/Raven%20House/app.js) fetches global stream on load and syncs automatically every 45s.
+
+### D. "Rustlings of the Wind" Notifications for `@fateha_fate`
+- Whenever anyone leaves a wish, a notification (`type: 'wish'`) is dispatched to `@fateha_fate`.
+- [`functions/api/notifications.js`](file:///d:/Raven%20House/functions/api/notifications.js) joins `birthday_wishes` to return the sender's pen name and message quote.
+- In the "Rustlings of the Wind" navbar dropdown:
+  - Displays with a custom peach ribbon bow SVG icon.
+  - Displays sender pen name and quoted wish snippet.
+  - Clicking the notification opens the birthday wishes pinboard.
+- Also triggers background Web Push via [`web-push-helper.js`](file:///d:/Raven%20House/functions/api/web-push-helper.js).
 
 ### E. Post Detail View Contrast & Paper Styling Fix
 - Resolved dark-mode fallback where journal posts (e.g. *"Like a Horror Encounter"*) appeared pitch black (`#161311`) with black text.
@@ -42,15 +68,6 @@ Raven House is a quiet sanctuary for reading, writing, and gentle human connecti
 - **Account Lockout Prevention**: In [`functions/api/auth.js`](file:///d:/Raven%20House/functions/api/auth.js), unclaimed pre-reserved usernames (`UNCLAIMED_RESERVED_*`) can be claimed legitimately during registration, preventing lockout when `@fateha_fate` creates her account.
 - **Input Sanitization**: Tag brackets and control characters stripped server-side before D1 insertion.
 - **Anti-Flood Throttling**: Duplicate submissions within 20s blocked.
-
-### G. Full-Stack Performance & Query Optimization
-- **Zero-Waterfall Font Loading**: Removed render-blocking `@import` from [`style.css`](file:///d:/Raven%20House/style.css); added Google Fonts preconnect and unified `<link rel="stylesheet">` with `display=swap` across [`index.html`](file:///d:/Raven%20House/index.html) and [`messages.html`](file:///d:/Raven%20House/messages.html).
-- **Dead Code & Canvas Loop Elimination**: Purged obsolete Starry Night particle code (~300 lines) from [`app.js`](file:///d:/Raven%20House/app.js); enhanced `initGirlypopCanvas` with tab visibility detection (`document.hidden`) to pause rendering in the background and throttled resize listener.
-- **Cloudflare D1 SQL Query Tuning**:
-  - Replaced correlated subquery `(SELECT COUNT(*) FROM posts ...)` with pre-aggregated `LEFT JOIN` in [`functions/api/posts.js`](file:///d:/Raven%20House/functions/api/posts.js) and added public feed caching headers (`Cache-Control: public, max-age=15, stale-while-revalidate=45`).
-  - Removed repetitive DDL table checks and notification backfills from the read hot paths in [`functions/api/love.js`](file:///d:/Raven%20House/functions/api/love.js) and [`functions/api/wishes.js`](file:///d:/Raven%20House/functions/api/wishes.js).
-  - Added 11 performance indexes across [`schema.sql`](file:///d:/Raven%20House/schema.sql) and [`migrations.sql`](file:///d:/Raven%20House/migrations.sql) for `posts`, `notifications`, `comments`, `likes`, `bookmarks`, and `direct_messages`.
-
 
 ---
 

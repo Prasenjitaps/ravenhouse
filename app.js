@@ -17,8 +17,6 @@ function escapeHTML(str) {
         return escapeMap[match];
     });
 }
-window.escapeHTML = escapeHTML;
-window.escapeHtml = escapeHTML;
 
 function getAvatarHtml(avatarId) {
     if (avatarId && avatarId.startsWith('avatar-') && avatarId.includes('.')) {
@@ -120,6 +118,288 @@ let db = {
     ]
 };
 
+// --- Ambient Particles Canvas ---
+const canvas = document.getElementById('canvas-mist');
+const ctx = canvas ? canvas.getContext('2d') : null;
+let particles = [];
+let leaves = [];
+let windLines = [];
+let stars = [];
+
+function createStar(random = false) {
+    return {
+        x: Math.random() * (canvas.width || window.innerWidth),
+        y: Math.random() * (canvas.height || window.innerHeight),
+        size: Math.random() * 2.4 + 0.5,
+        maxOpacity: Math.random() * 0.8 + 0.15,
+        opacity: random ? Math.random() * 0.6 : 0,
+        twinkleSpeed: (Math.random() * 0.008 + 0.002),
+        direction: Math.random() > 0.5 ? 1 : -1,
+        isGlowStar: Math.random() > 0.88, // 12% chance
+        glowPhase: Math.random() * Math.PI * 2
+    };
+}
+
+let nebulaClouds = [];
+
+function createNebulaCloud() {
+    return {
+        x: Math.random() * (canvas.width || window.innerWidth),
+        y: Math.random() * (canvas.height || window.innerHeight),
+        radius: Math.random() * 180 + 100,
+        driftX: (Math.random() - 0.5) * 0.08,
+        driftY: (Math.random() - 0.5) * 0.04,
+        hue: Math.random() > 0.5 ? 245 : 270, // indigo or violet
+        saturation: Math.random() * 30 + 50,
+        opacity: Math.random() * 0.04 + 0.015,
+        pulsePhase: Math.random() * Math.PI * 2,
+        pulseSpeed: Math.random() * 0.004 + 0.001
+    };
+}
+
+function initCanvas() {
+    // Canvas background animation disabled for clean editorial performance
+}
+
+function resizeCanvas() {
+    if (!canvas) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+function createParticle(randomY = false) {
+    return {
+        x: Math.random() * canvas.width,
+        y: randomY ? Math.random() * canvas.height : canvas.height + 20,
+        size: Math.random() * 2.5 + 0.5,
+        speedY: -(Math.random() * 0.4 + 0.1),
+        speedX: (Math.random() * 0.2 - 0.1),
+        opacity: Math.random() * 0.4 + 0.1
+    };
+}
+
+const leafColors = [
+    'rgba(157, 141, 241, 0.22)', // light violet
+    'rgba(99, 102, 241, 0.18)',   // soft indigo
+    'rgba(148, 163, 184, 0.22)', // slate grey
+    'rgba(100, 116, 139, 0.18)',  // charcoal
+    'rgba(244, 63, 94, 0.1)'     // muted rose
+];
+
+function createLeaf(randomY = false) {
+    return {
+        x: Math.random() * (canvas.width + 100) - 50,
+        y: randomY ? Math.random() * canvas.height : -20,
+        size: Math.random() * 7 + 4,
+        speedY: Math.random() * 0.6 + 0.3,
+        speedX: -(Math.random() * 0.6 + 0.4), // drift left with wind
+        angle: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() * 0.015 - 0.007),
+        swayAmplitude: Math.random() * 1.5 + 0.5,
+        swaySpeed: Math.random() * 0.015 + 0.005,
+        swayOffset: Math.random() * Math.PI * 2,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)]
+    };
+}
+
+function createWindLine(randomX = false) {
+    return {
+        x: randomX ? Math.random() * canvas.width : -300,
+        y: Math.random() * canvas.height,
+        length: Math.random() * 250 + 150,
+        speed: Math.random() * 1.5 + 1.0,
+        width: Math.random() * 1.2 + 0.4,
+        opacity: Math.random() * 0.12 + 0.04
+    };
+}
+
+function drawLeaf(ctx, x, y, size, angle, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.quadraticCurveTo(-size * 0.6, 0, 0, size);
+    ctx.quadraticCurveTo(size * 0.6, 0, 0, -size);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawWindLine(ctx, w) {
+    const isLightMode = document.body.classList.contains('light-mode');
+    ctx.save();
+    ctx.strokeStyle = isLightMode
+        ? `rgba(181, 143, 56, ${w.opacity * 0.6})`
+        : `rgba(157, 141, 241, ${w.opacity})`;
+    ctx.lineWidth = w.width;
+    ctx.beginPath();
+    ctx.moveTo(w.x, w.y);
+    for (let i = 0; i < w.length; i += 15) {
+        ctx.lineTo(w.x + i, w.y + Math.sin((w.x + i) * 0.008) * 10);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const isLightMode = document.body.classList.contains('light-mode');
+    
+    // 0. Draw slow-drifting nebula clouds (behind everything)
+    nebulaClouds.forEach(nc => {
+        nc.x += nc.driftX;
+        nc.y += nc.driftY;
+        nc.pulsePhase += nc.pulseSpeed;
+        
+        // Wrap around edges
+        if (nc.x < -nc.radius) nc.x = canvas.width + nc.radius;
+        if (nc.x > canvas.width + nc.radius) nc.x = -nc.radius;
+        if (nc.y < -nc.radius) nc.y = canvas.height + nc.radius;
+        if (nc.y > canvas.height + nc.radius) nc.y = -nc.radius;
+        
+        const pulseFactor = 1 + Math.sin(nc.pulsePhase) * 0.15;
+        const r = nc.radius * pulseFactor;
+        const grad = ctx.createRadialGradient(nc.x, nc.y, r * 0.1, nc.x, nc.y, r);
+        
+        if (isLightMode) {
+            grad.addColorStop(0, `rgba(196, 150, 53, ${nc.opacity * 1.2})`);
+            grad.addColorStop(0.5, `rgba(196, 150, 53, ${nc.opacity * 0.4})`);
+            grad.addColorStop(1, 'rgba(196, 150, 53, 0)');
+        } else {
+            grad.addColorStop(0, `hsla(${nc.hue}, ${nc.saturation}%, 55%, ${nc.opacity * 1.5})`);
+            grad.addColorStop(0.5, `hsla(${nc.hue}, ${nc.saturation}%, 45%, ${nc.opacity * 0.5})`);
+            grad.addColorStop(1, `hsla(${nc.hue}, ${nc.saturation}%, 35%, 0)`);
+        }
+        
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(nc.x, nc.y, r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    
+    // 1. Draw Twinkling Stars (Van Gogh Starry Night vibe)
+    stars.forEach((s, idx) => {
+        // Twinkle logic
+        s.opacity += s.twinkleSpeed * s.direction;
+        if (s.opacity >= s.maxOpacity) {
+            s.opacity = s.maxOpacity;
+            s.direction = -1;
+        } else if (s.opacity <= 0.05) {
+            s.opacity = 0.05;
+            s.direction = 1;
+            // Reposition stars occasionally to keep it organic
+            if (Math.random() > 0.95) {
+                s.x = Math.random() * canvas.width;
+                s.y = Math.random() * canvas.height;
+            }
+        }
+
+        // Draw soft glow under larger stars
+        if (s.isGlowStar) {
+            s.glowPhase += 0.012;
+            const currentGlowSize = s.size * (6 + Math.sin(s.glowPhase) * 2.2);
+            
+            ctx.save();
+            const glowGrad = ctx.createRadialGradient(s.x, s.y, s.size * 0.5, s.x, s.y, currentGlowSize);
+            if (isLightMode) {
+                glowGrad.addColorStop(0, `rgba(181, 143, 56, ${s.opacity * 0.35})`);
+                glowGrad.addColorStop(0.3, `rgba(181, 143, 56, ${s.opacity * 0.12})`);
+                glowGrad.addColorStop(1, 'rgba(181, 143, 56, 0)');
+            } else {
+                glowGrad.addColorStop(0, `rgba(165, 148, 249, ${s.opacity * 0.42})`);
+                glowGrad.addColorStop(0.3, `rgba(165, 148, 249, ${s.opacity * 0.15})`);
+                glowGrad.addColorStop(1, 'rgba(165, 148, 249, 0)');
+            }
+            ctx.fillStyle = glowGrad;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, currentGlowSize, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Draw star core
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.isGlowStar ? s.size * 1.4 : s.size, 0, Math.PI * 2);
+        if (isLightMode) {
+            ctx.fillStyle = `rgba(181, 143, 56, ${s.opacity})`; // gold
+        } else {
+            ctx.fillStyle = `rgba(232, 200, 122, ${s.opacity})`; // vintage gold star
+        }
+        ctx.fill();
+        
+        // Faint constellation lines between close-by glow stars
+        for (let j = idx + 1; j < stars.length; j++) {
+            const other = stars[j];
+            const dist = Math.hypot(s.x - other.x, s.y - other.y);
+            if (dist < 100 && s.isGlowStar && other.isGlowStar) {
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(other.x, other.y);
+                if (isLightMode) {
+                    ctx.strokeStyle = `rgba(181, 143, 56, ${Math.min(s.opacity, other.opacity) * 0.08})`;
+                } else {
+                    ctx.strokeStyle = `rgba(165, 148, 249, ${Math.min(s.opacity, other.opacity) * 0.12})`;
+                }
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+            }
+        }
+    });
+
+    // 2. Draw wind lines
+    windLines.forEach((w, idx) => {
+        w.x += w.speed;
+        if (w.x > canvas.width + 100) {
+            windLines[idx] = createWindLine(false);
+        }
+        drawWindLine(ctx, w);
+    });
+
+    // 3. Draw dust particles
+    particles.forEach((p, idx) => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        
+        if (p.y < -10 || p.x < -10 || p.x > canvas.width + 10) {
+            particles[idx] = createParticle(false);
+        }
+        
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = isLightMode 
+            ? `rgba(181, 143, 56, ${p.opacity * 0.45})`
+            : `rgba(157, 141, 241, ${p.opacity})`;
+        ctx.fill();
+    });
+
+    // 4. Draw leaves
+    leaves.forEach((l, idx) => {
+        l.y += l.speedY;
+        l.x += l.speedX + Math.sin(l.y * l.swaySpeed + l.swayOffset) * 0.2;
+        l.angle += l.rotationSpeed;
+        
+        if (l.y > canvas.height + 20 || l.x < -20 || l.x > canvas.width + 20) {
+            leaves[idx] = createLeaf(false);
+        }
+        
+        // adapt leaf colors for light mode to look like warm gold/copper leaf outlines
+        let finalLeafColor = l.color;
+        if (isLightMode) {
+            if (l.color.includes('244, 63, 94')) {
+                finalLeafColor = 'rgba(194, 56, 74, 0.15)'; // cherry red leaf
+            } else {
+                finalLeafColor = 'rgba(181, 143, 56, 0.15)'; // gold leaf
+            }
+        }
+        
+        drawLeaf(ctx, l.x, l.y, l.size, l.angle, finalLeafColor);
+    });
+    
+    requestAnimationFrame(animateParticles);
+}
+
 // --- Poetic Progression & Points System ---
 window.getPoeticTitle = function(postsCount) {
     if (postsCount <= 0) return "Silent Observer";
@@ -175,8 +455,8 @@ window.handleRoute = function() {
                 postDetailView.classList.remove('hidden');
                 window.loadPostDetailView(postId);
             } else {
-                console.warn("Element #post-detail-view not found in DOM, redirecting to #hero");
-                window.location.hash = '#hero';
+                console.error("Missing #post-detail-view in DOM!");
+                alert("Missing #post-detail-view in your HTML! Please hard refresh the page or make sure you saved index.html.");
             }
             window.scrollTo({ top: 0, behavior: 'instant' });
             return;
@@ -269,6 +549,7 @@ window.handleRoute = function() {
         }
     } catch (e) {
         console.error("handleRoute error:", e);
+        alert("handleRoute error: " + e.message);
     }
 };
 
@@ -1325,6 +1606,7 @@ window.loadPostDetailView = async function(postId) {
 
     } catch (e) {
         console.error("loadPostDetailView error:", e);
+        alert("loadPostDetailView error: " + e.message + "\nStack: " + e.stack);
     }
 };
 
@@ -2980,7 +3262,7 @@ function renderBreezes(notifications) {
             } else if ((notif.type === 'like' || notif.type === 'comment') && notif.postId) {
                 openPoemModal(notif.postId);
             } else if (notif.type === 'wish') {
-                // Wish modal removed
+                window.openWishModal();
             }
         });
 
@@ -2995,7 +3277,7 @@ function renderBreezes(notifications) {
         } else if (notif.type === 'wish') {
             avatarSvg = `<svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);margin:auto;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>`;
             const quote = notif.wishText ? `: “${escapeHTML(notif.wishText)}”` : '';
-            notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> sent you a gentle note${quote}`;
+            notifText = `<strong>${escapeHTML(notif.senderDisplayName)}</strong> sent you a birthday wish${quote}`;
         }
 
         const timeStr = timeAgo(notif.createdAt);
@@ -3229,8 +3511,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     localStorage.setItem('raven_theme_v2', 'true');
     window.setAppTheme('hello-kitty');
 
-    if (typeof initGirlypopCanvas === 'function') {
-        initGirlypopCanvas();
+    if (typeof initFatehaBirthdayCelebration === 'function') {
+        initFatehaBirthdayCelebration();
+    }
+    if (typeof initHelloKittyAmbientPetals === 'function') {
+        initHelloKittyAmbientPetals();
     }
 
     loadSession();
@@ -3300,6 +3585,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
     
+    initCanvas();
     if (sanctuaryGrid) {
         await fetchPosts();
         setupFilterHooks();
@@ -4712,33 +4998,591 @@ document.addEventListener('click', (e) => {
         dropdown.classList.add('hidden');
     }
 });
+
 /* ═══════════════════════════════════════════════════════════════════════════
-   AMBIENT HELLO KITTY SWEET PAPER CANVAS
+   FATEHA FAZAL'S 21 SEPTEMBER BIRTHDAY COUNTDOWN & HELLO KITTY SPECIAL
    ═══════════════════════════════════════════════════════════════════════════ */
+
+let fatehaCountdownInterval = null;
+let isCelebrationPreviewActive = false;
+
+window.initFatehaBirthdayCelebration = function() {
+    // 1. Initialize Love Counter from storage and fetch latest global count
+    const storedLove = localStorage.getItem('fateha_love_count');
+    const loveCount = storedLove ? parseInt(storedLove, 10) : 136;
+    const countEl = document.getElementById('fateha-love-count');
+    if (countEl) countEl.textContent = loveCount;
+    fetchGlobalLoveCount();
+    setInterval(fetchGlobalLoveCount, 30000);
+
+    // 2. Start Countdown Timer
+    updateFatehaCountdown();
+    if (fatehaCountdownInterval) clearInterval(fatehaCountdownInterval);
+    fatehaCountdownInterval = setInterval(updateFatehaCountdown, 1000);
+
+    // 3. Render Initial Birthday Wishes Board & Floating Stream
+    renderFatehaWishes();
+    renderFloatingWishes();
+    fetchFatehaWishes();
+    setInterval(fetchFatehaWishes, 45000);
+
+    // 4. Initialize Background Girlypop Canvas
+    initGirlypopCanvas();
+};
+
+async function fetchGlobalLoveCount() {
+    try {
+        const res = await fetch('/api/love');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.count === 'number') {
+            const currentLocal = parseInt(localStorage.getItem('fateha_love_count') || '136', 10);
+            const best = Math.max(data.count, currentLocal);
+            localStorage.setItem('fateha_love_count', best);
+            const countEl = document.getElementById('fateha-love-count');
+            if (countEl) countEl.textContent = best;
+        }
+    } catch (e) {
+        // Quiet fallback if offline or local server without backend
+    }
+}
+
+function getFatehaTargetDate() {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    // September is month index 8 (0 = January ... 8 = September)
+    let target = new Date(currentYear, 8, 21, 0, 0, 0);
+
+    // If today is past September 21 23:59:59 this year, point to next year
+    const endOfCurrentYearBday = new Date(currentYear, 8, 21, 23, 59, 59);
+    if (now.getTime() > endOfCurrentYearBday.getTime()) {
+        target = new Date(currentYear + 1, 8, 21, 0, 0, 0);
+    }
+    return target;
+}
+
+function updateFatehaCountdown() {
+    const cardEl = document.getElementById('fateha-countdown-card');
+    const tickerTimerEl = document.getElementById('ticker-time-remaining');
+    const daysEl = document.getElementById('fateha-days');
+    const hoursEl = document.getElementById('fateha-hours');
+    const minsEl = document.getElementById('fateha-mins');
+    const secsEl = document.getElementById('fateha-secs');
+
+    if (!cardEl) return;
+
+    const now = new Date();
+    const isTodayBirthday = now.getMonth() === 8 && now.getDate() === 21;
+
+    if (isTodayBirthday || isCelebrationPreviewActive) {
+        cardEl.classList.add('celebration-mode');
+        if (tickerTimerEl) {
+            tickerTimerEl.textContent = "Today is Fateha Fazal's Birthday!";
+        }
+        if (daysEl) daysEl.textContent = "00";
+        if (hoursEl) hoursEl.textContent = "00";
+        if (minsEl) minsEl.textContent = "00";
+        if (secsEl) secsEl.textContent = "00";
+        return;
+    }
+
+    cardEl.classList.remove('celebration-mode');
+
+    const target = getFatehaTargetDate();
+    const diff = target.getTime() - now.getTime();
+
+    if (diff <= 0) {
+        cardEl.classList.add('celebration-mode');
+        return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / (3600 * 24));
+    const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const dStr = pad(days);
+    const hStr = pad(hours);
+    const mStr = pad(minutes);
+    const sStr = pad(seconds);
+
+    // Update numbers with tick animation if changed
+    updateTileNumber(daysEl, dStr);
+    updateTileNumber(hoursEl, hStr);
+    updateTileNumber(minsEl, mStr);
+    updateTileNumber(secsEl, sStr);
+
+    if (tickerTimerEl) {
+        tickerTimerEl.textContent = `${days}d ${hStr}h ${mStr}m ${sStr}s`;
+    }
+}
+
+function updateTileNumber(el, newVal) {
+    if (!el) return;
+    if (el.textContent !== newVal) {
+        el.textContent = newVal;
+        el.classList.remove('tick');
+        // Force reflow
+        void el.offsetWidth;
+        el.classList.add('tick');
+    }
+}
+
+let pendingLoveBatch = 0;
+let loveSyncTimeout = null;
+
+function syncLoveCountToServer(amount) {
+    pendingLoveBatch += amount;
+    if (loveSyncTimeout) clearTimeout(loveSyncTimeout);
+
+    loveSyncTimeout = setTimeout(async () => {
+        const toSend = pendingLoveBatch;
+        pendingLoveBatch = 0;
+        try {
+            const res = await fetch('/api/love', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: toSend })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data.count === 'number') {
+                    const currentLocal = parseInt(localStorage.getItem('fateha_love_count') || '136', 10);
+                    const best = Math.max(data.count, currentLocal);
+                    localStorage.setItem('fateha_love_count', best);
+                    const countEl = document.getElementById('fateha-love-count');
+                    if (countEl) countEl.textContent = best;
+                }
+            }
+        } catch (err) {
+            // Restore batch to retry next time
+            pendingLoveBatch += toSend;
+        }
+    }, 300);
+}
+
+// ─── Interactive Love Burst ────────────────────────────────────────────────
+window.sendFatehaLove = function(e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    // 1. Optimistic Local Increment
+    const countEl = document.getElementById('fateha-love-count');
+    let current = parseInt(localStorage.getItem('fateha_love_count') || '136', 10);
+    current += 1;
+    localStorage.setItem('fateha_love_count', current);
+    if (countEl) {
+        countEl.textContent = current;
+        countEl.style.transform = 'scale(1.2)';
+        setTimeout(() => { countEl.style.transform = 'scale(1)'; }, 200);
+    }
+
+    // 2. Play Melodic Audio Chime
+    playCuteChime([523.25, 659.25, 783.99, 1046.50]); // C5 - E5 - G5 - C6
+
+    // 3. Spawn Floating Paper Petals
+    const originX = e && e.clientX ? e.clientX : window.innerWidth / 2;
+    const originY = e && e.clientY ? e.clientY : window.innerHeight / 2;
+    spawnFlyingParticles(originX, originY);
+
+    // 4. Batch & Sync Globally to Cloudflare D1 SQL
+    syncLoveCountToServer(1);
+};
+
+// ─── Confetti Shower — Soft Sweet Paper Confetti ───────────────────────────
+window.popBirthdayConfetti = function(e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    playCuteChime([440, 554.37, 659.25, 880]); // A4 - C#5 - E5 - A5
+
+    // Soft paper pastel tones: blush, rosewood, milk paper, petal pink, dusty rose
+    const colors = ['#E4B1BD', '#DDA2B0', '#F2DDD9', '#E8C5BE', '#C25B74', '#F7EBE8', '#D996A5'];
+    const originX = e && e.clientX ? e.clientX : window.innerWidth / 2;
+    const originY = e && e.clientY ? e.clientY : window.innerHeight / 2;
+
+    for (let i = 0; i < 40; i++) {
+        createConfettiPiece(originX, originY, colors[Math.floor(Math.random() * colors.length)]);
+    }
+};
+
+function createConfettiPiece(x, y, color) {
+    const el = document.createElement('div');
+    el.style.position = 'fixed';
+    el.style.zIndex = '99999';
+    el.style.pointerEvents = 'none';
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.width = `${Math.random() * 7 + 5}px`;
+    el.style.height = `${Math.random() * 10 + 6}px`;
+    el.style.backgroundColor = color;
+    el.style.borderRadius = Math.random() > 0.5 ? '1px' : '50%';
+    el.style.boxShadow = '0 1px 3px rgba(0,0,0,0.06)';
+
+    const angle = Math.random() * Math.PI * 2;
+    const velocity = Math.random() * 12 + 5;
+    const vx = Math.cos(angle) * velocity;
+    let vy = Math.sin(angle) * velocity - 6;
+    let rot = Math.random() * 360;
+    const rotSpeed = (Math.random() - 0.5) * 16;
+
+    document.body.appendChild(el);
+
+    let posX = x;
+    let posY = y;
+    let opacity = 1;
+
+    function animate() {
+        posX += vx;
+        posY += vy;
+        vy += 0.4; // gravity
+        rot += rotSpeed;
+        opacity -= 0.016;
+
+        el.style.transform = `translate3d(${posX - x}px, ${posY - y}px, 0) rotate(${rot}deg)`;
+        el.style.opacity = opacity;
+
+        if (opacity > 0) {
+            requestAnimationFrame(animate);
+        } else {
+            el.remove();
+        }
+    }
+    requestAnimationFrame(animate);
+}
+
+function spawnFlyingParticles(x, y) {
+    for (let i = 0; i < 7; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'flying-particle';
+        particle.innerHTML = '<svg class="svg-icon svg-icon-fill" viewBox="0 0 24 24" width="16" height="16"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+        particle.style.left = `${x + (Math.random() - 0.5) * 45}px`;
+        particle.style.top = `${y + (Math.random() - 0.5) * 20}px`;
+        particle.style.color = Math.random() > 0.5 ? '#C25B74' : '#D996A5';
+        document.body.appendChild(particle);
+
+        setTimeout(() => { particle.remove(); }, 1500);
+    }
+}
+
+// ─── Preview Birthday Mode Toggle ──────────────────────────────────────────
+window.toggleCelebrationPreview = function() {
+    isCelebrationPreviewActive = !isCelebrationPreviewActive;
+    const btn = document.getElementById('btn-toggle-celebrate-preview');
+    if (btn) {
+        btn.innerHTML = isCelebrationPreviewActive 
+            ? '<svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span>Exit Birthday Mode</span>' 
+            : '<svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span>Preview 21 Sept</span>';
+    }
+
+    if (isCelebrationPreviewActive) {
+        window.popBirthdayConfetti();
+        playCuteChime([523.25, 659.25, 783.99, 1046.50]);
+    }
+    updateFatehaCountdown();
+};
+
+// ─── Soft Melodic Web Audio Chime ──────────────────────────────────────────
+function playCuteChime(freqs) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        freqs.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+
+            gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.08);
+            gain.gain.linearRampToValueAtTime(0.09, ctx.currentTime + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.55);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ctx.currentTime + idx * 0.08);
+            osc.stop(ctx.currentTime + idx * 0.08 + 0.6);
+        });
+    } catch (e) {
+        // Audio playback gracefully optional
+    }
+}
+
+// ─── Wishes Pinboard & Floating Stream Logic ─────────────────────────────────
+const DEFAULT_FATEHA_WISHES = [
+    {
+        name: "Sanctuary Keepers",
+        text: "Happy Birthday in advance, dearest Fateha! May your days always be lined with gentle warmth, love, and serene skies.",
+        time: "12 Sept"
+    },
+    {
+        name: "A Wandering Soul",
+        text: "Wishing Fateha Fazal a year as vibrant, sweet, and graceful as a hand-tied pink ribbon.",
+        time: "12 Sept"
+    },
+    {
+        name: "Nocturne & The Well",
+        text: "To Fateha: May all your unspoken wishes and dreams find their way to peaceful fulfillment this 21st of September.",
+        time: "12 Sept"
+    },
+    {
+        name: "Kindred Reader",
+        text: "Happy Birthday Fateha! May your heart find infinite comfort, poetic wonder, and joy in every small moment.",
+        time: "12 Sept"
+    },
+    {
+        name: "Attic of Longing",
+        text: "Warmest birthday blessings to Fateha Fazal. May laughter follow your steps and peace dwell in your soul.",
+        time: "12 Sept"
+    },
+    {
+        name: "Quiet Solitary Crow",
+        text: "Counting down each sweet second to the 21st. The sweetest birthday wishes for a truly special soul.",
+        time: "12 Sept"
+    }
+];
+
+let globalFatehaWishes = null;
+
+function formatWishTime(ts) {
+    if (!ts) return 'Recently';
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return 'Recently';
+    const now = Date.now();
+    const diffMin = Math.floor((now - d.getTime()) / 60000);
+    if (diffMin < 1) return 'Just now';
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function getFatehaWishes() {
+    if (Array.isArray(globalFatehaWishes) && globalFatehaWishes.length > 0) {
+        return globalFatehaWishes;
+    }
+    const raw = localStorage.getItem('fateha_birthday_wishes');
+    if (!raw) return DEFAULT_FATEHA_WISHES;
+    try {
+        const parsed = JSON.parse(raw);
+        return (Array.isArray(parsed) && parsed.length > 0) ? parsed : DEFAULT_FATEHA_WISHES;
+    } catch (e) {
+        return DEFAULT_FATEHA_WISHES;
+    }
+}
+
+async function fetchFatehaWishes() {
+    try {
+        const res = await fetch('/api/wishes');
+        if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.wishes) && data.wishes.length > 0) {
+                const serverWishes = data.wishes.map(w => ({
+                    id: w.id,
+                    name: w.name,
+                    authorUsername: w.authorUsername,
+                    text: w.text,
+                    timestamp: w.timestamp,
+                    time: formatWishTime(w.timestamp)
+                }));
+                // Combine with default wishes if total count is small
+                const combined = [...serverWishes];
+                DEFAULT_FATEHA_WISHES.forEach(def => {
+                    if (!combined.some(c => c.text === def.text)) {
+                        combined.push(def);
+                    }
+                });
+                globalFatehaWishes = combined;
+                localStorage.setItem('fateha_birthday_wishes', JSON.stringify(combined));
+                renderFatehaWishes();
+                renderFloatingWishes();
+                return;
+            }
+        }
+    } catch (e) {
+        // Fall back gracefully to cache or defaults if server unreachable
+    }
+}
+
+function renderFatehaWishes() {
+    const listEl = document.getElementById('fateha-wishes-board');
+    if (!listEl) return;
+    const wishes = getFatehaWishes();
+
+    listEl.innerHTML = wishes.map(w => `
+        <div class="wish-note">
+            <div class="wish-note-author">
+                <span>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="margin-right:4px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                    ${escapeHtml(w.name)}
+                </span>
+                <span class="wish-note-time">${escapeHtml(w.time || 'Recently')}</span>
+            </div>
+            <div class="wish-note-text">${escapeHtml(w.text)}</div>
+        </div>
+    `).join('');
+}
+
+function renderFloatingWishes() {
+    const row1 = document.getElementById('floating-wishes-row-1');
+    const row2 = document.getElementById('floating-wishes-row-2');
+    if (!row1 || !row2) return;
+
+    const wishes = getFatehaWishes();
+    if (!wishes || wishes.length === 0) return;
+
+    // Distribute wishes across row 1 and row 2
+    const set1 = wishes.filter((_, idx) => idx % 2 === 0);
+    const set2 = wishes.filter((_, idx) => idx % 2 !== 0);
+
+    const list1 = set1.length ? set1 : wishes;
+    const list2 = set2.length ? set2 : wishes;
+
+    const createCardHtml = (w, index) => `
+        <div class="floating-wish-card" style="animation-delay: ${(index * 0.4).toFixed(1)}s;">
+            <div class="wish-card-tape"></div>
+            <div class="floating-wish-top">
+                <span class="floating-wish-author">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#C25B74" stroke-width="1.6"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
+                    ${escapeHtml(w.name)}
+                </span>
+                <span class="floating-wish-time">${escapeHtml(w.time || '12 Sept')}</span>
+            </div>
+            <p class="floating-wish-text">“${escapeHtml(w.text)}”</p>
+        </div>
+    `;
+
+    // Repeat items so the horizontal marquee loops smoothly
+    const buildRowHtml = (items) => {
+        let repeated = [...items];
+        while (repeated.length < 6) {
+            repeated = repeated.concat(items);
+        }
+        // Duplicate once more for seamless looping track
+        repeated = repeated.concat(repeated);
+        return repeated.map((w, i) => createCardHtml(w, i)).join('');
+    };
+
+    row1.innerHTML = buildRowHtml(list1);
+    row2.innerHTML = buildRowHtml(list2);
+}
+
+window.openWishModal = function() {
+    const modal = document.getElementById('fateha-wish-modal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        const nameInput = document.getElementById('wish-sender-name');
+        if (nameInput && sessionState.user && !nameInput.value) {
+            nameInput.value = sessionState.user.displayName || sessionState.user.username;
+        }
+        fetchFatehaWishes();
+        renderFatehaWishes();
+    }
+};
+
+window.closeWishModal = function() {
+    const modal = document.getElementById('fateha-wish-modal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.submitFatehaWish = async function(e) {
+    e.preventDefault();
+    const nameInput = document.getElementById('wish-sender-name');
+    const msgInput = document.getElementById('wish-message');
+
+    if (!nameInput || !msgInput) return;
+    const name = nameInput.value.trim() || 'A Kind Soul';
+    const text = msgInput.value.trim();
+    if (!text) return;
+
+    const newWish = {
+        id: 'wish-' + Date.now(),
+        name,
+        text,
+        time: 'Just now',
+        timestamp: Date.now()
+    };
+
+    // Optimistically update local stream and cache immediately
+    const wishes = getFatehaWishes();
+    wishes.unshift(newWish);
+    globalFatehaWishes = wishes;
+    localStorage.setItem('fateha_birthday_wishes', JSON.stringify(wishes));
+
+    nameInput.value = '';
+    msgInput.value = '';
+    renderFatehaWishes();
+    renderFloatingWishes();
+
+    window.closeWishModal();
+    window.popBirthdayConfetti();
+    playCuteChime([523.25, 659.25, 783.99, 1046.50]);
+
+    // Send to Cloudflare D1 SQL backend for global storage
+    try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+        const res = await fetch('/api/wishes', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ name, text })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.wish) {
+                newWish.id = data.wish.id;
+                newWish.timestamp = data.wish.timestamp;
+            }
+        }
+    } catch (err) {
+        console.warn("Could not sync wish to D1 SQL backend:", err);
+    }
+};
+
+// ─── Ticker & Navigation Helpers ───────────────────────────────────────────
+window.scrollToCountdown = function() {
+    const el = document.getElementById('fateha-birthday-celebration');
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+    }
+};
+
+window.dismissTicker = function() {
+    const ticker = document.getElementById('hk-birthday-ticker');
+    if (ticker) ticker.style.display = 'none';
+};
 
 // ─── Ambient Canvas Particle Engine ────────────────────────────────────────
 function initGirlypopCanvas() {
     const canvas = document.getElementById('canvas-mist');
     if (!canvas) return;
 
-    canvas.style.display = 'block';
-    canvas.style.opacity = '0.4';
+    if (document.body.classList.contains('hello-kitty-theme')) {
+        canvas.style.display = 'block';
+        canvas.style.opacity = '0.4';
+    }
 
     const ctx = canvas.getContext('2d');
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
-    let resizeScheduled = false;
     window.addEventListener('resize', () => {
-        if (!resizeScheduled) {
-            resizeScheduled = true;
-            requestAnimationFrame(() => {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
-                resizeScheduled = false;
-            });
-        }
-    }, { passive: true });
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
 
     const particles = [];
     const count = 26;
@@ -4755,24 +5599,18 @@ function initGirlypopCanvas() {
         });
     }
 
-    let isVisible = !document.hidden;
-    document.addEventListener('visibilitychange', () => {
-        const wasHidden = !isVisible;
-        isVisible = !document.hidden;
-        if (wasHidden && isVisible) {
-            requestAnimationFrame(render);
-        }
-    });
-
     function render() {
-        if (!isVisible) {
-            return; // Pause rendering loop completely when tab is hidden
+        if (!document.body.classList.contains('hello-kitty-theme')) {
+            canvas.style.display = 'none';
+            requestAnimationFrame(render);
+            return;
+        } else {
+            canvas.style.display = 'block';
         }
 
         ctx.clearRect(0, 0, width, height);
 
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
+        particles.forEach(p => {
             p.y -= p.speedY;
             p.x += p.speedX;
 
@@ -4809,13 +5647,21 @@ function initGirlypopCanvas() {
                 ctx.fill();
             }
             ctx.restore();
-        }
+        });
 
         requestAnimationFrame(render);
     }
+    render();
+}
 
-    if (isVisible) {
-        requestAnimationFrame(render);
-    }
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[m]));
 }
 
