@@ -1421,11 +1421,11 @@ window.applyDeskSparkToPostcard = function() {
 // ═════════════════════════════════════════════════════════════════════
 
 const STAMP_SVGS = {
-    'raven': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>',
-    'quill': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
-    'moon': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="5" r="0.8"/></svg>',
-    'rose': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4a4 4 0 0 0-4 4c0 1.8 1.2 3.3 2.8 3.8L9 18l3-1 3 1-1.8-6.2C14.8 11.3 16 9.8 16 8a4 4 0 0 0-4-4z"/><circle cx="12" cy="8" r="1.5"/></svg>',
-    'key': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 3-9.5 9.5"/><path d="m15.5 7.5 3 3"/><path d="m18 5 2 2"/></svg>'
+    'raven': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 C8.5 2.5 5.5 5.5 5.5 10 C5.5 13.5 7.5 16.5 10 18.5 L10.5 21.5 L13.5 21.5 L14 18.5 C16.5 16.5 18.5 13.5 18.5 10 C18.5 5.5 15.5 2.5 12 2.5 Z" stroke-dasharray="1.2,1.2" opacity="0.35"/><path d="M7 11.5 C7 7.5 10 4.5 14 5 C14.5 7 14 9.5 12.5 11.5 C10.5 14 8 15 6 15 C6.5 13.8 6.8 12.6 7 11.5 Z" fill="currentColor" fill-opacity="0.18"/><path d="M9 7 C11 5 15 5.5 17 8 C15.5 10 13 10.5 10.5 9.5 Z" fill="currentColor"/><path d="M9.5 9.5 C11.5 11.5 14 12.5 17 11 C15.5 14.5 12 16 9 14.5 Z" fill="currentColor" opacity="0.85"/><circle cx="14" cy="7.5" r="0.75" fill="#FFF"/><path d="M5 20 C8 19 16 19 19 20" stroke="currentColor" stroke-width="1.2"/></svg>',
+    'quill': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 3 C16.5 3.5 12 7 9.5 11.5 L8 16 L12.5 14.5 C17 12 20.5 7.5 21 4.5 Z" fill="currentColor" fill-opacity="0.15"/><path d="M19.5 3 L8 16 L4 21 L9 17 L21 4.5" stroke-width="1.6"/><path d="M12 9 C13.5 8 16 8.5 17.5 10"/><path d="M10 13 C11.5 12 14 12.5 15.5 14"/><ellipse cx="6" cy="20.5" rx="3" ry="1.2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="0.8"/></svg>',
+    'moon': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 3.5 C12 4.5 8 9.5 8 15 C8 17.5 9 19.8 10.5 21.5 C6.5 19.5 4 15.5 4 11 C4 6 7.5 1.8 12.5 1 C14.3 1 16 1.9 17.5 3.5 Z" fill="currentColor" fill-opacity="0.2"/><path d="M17.5 3.5 C12 4.5 8 9.5 8 15 C8 17.5 9 19.8 10.5 21.5 C6.5 19.5 4 15.5 4 11 C4 6 7.5 1.8 12.5 1 C14.3 1 16 1.9 17.5 3.5 Z"/><circle cx="15" cy="8" r="1.2" fill="currentColor"/><circle cx="18" cy="13" r="0.9" fill="currentColor"/><circle cx="14" cy="17" r="1.1" fill="currentColor"/><path d="M19 7 L21 7 M20 6 L20 8" stroke-width="1"/></svg>',
+    'rose': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 C9 4 7 6.5 8 9.5 C9 12.5 12 14 12 14 C12 14 15 12.5 16 9.5 C17 6.5 15 4 12 4 Z" fill="currentColor" fill-opacity="0.2"/><circle cx="12" cy="8" r="2.5" stroke-width="1.2"/><path d="M10 7 C11 5.5 13 5.5 14 7"/><path d="M9.5 9.5 C10.5 11 13.5 11 14.5 9.5"/><path d="M12 14 L12 21 M12 16 L15 14.5 M12 18 L9 16.5" stroke-width="1.4"/></svg>',
+    'key': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5" fill="currentColor" fill-opacity="0.15" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" stroke-width="1.2"/><path d="M11.5 11.5 L20 20 L22 18 L19 15 L20.5 13.5 L18 11 M16 16 L14.5 17.5" stroke-width="1.6"/></svg>'
 };
 
 const WAX_INSIGNIA_SVGS = {
@@ -1775,9 +1775,25 @@ window.openPostcardModal = function(cardId) {
 
     modalTarget.innerHTML = `
         <div class="postcard-canvas theme-${escapeHTML(paperType)} ${escapeHTML(card.font || 'font-calligraphy')}" style="margin: 0 auto; box-shadow: 0 25px 60px rgba(0,0,0,0.45);">
+            <div class="postcard-deckle-edge"></div>
+            <div class="postcard-frame-inner" aria-hidden="true"></div>
+
+            <!-- Classic Antique Postal Header -->
+            <div class="postcard-postal-header" aria-hidden="true">
+                <div class="postal-header-left">
+                    <span class="postal-brand-carte">CARTE POSTALE</span>
+                    <span class="postal-brand-sub">POST CARD · UNION POSTALE UNIVERSELLE</span>
+                </div>
+                <div class="postal-airmail-pill">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>PAR AVION · VIA SANCTUARY</span>
+                </div>
+            </div>
+
             <div class="postcard-grid">
                 <div class="postcard-left-pane">
-                    <div style="font-size: 1.1em; line-height: 1.6; color: inherit; white-space: pre-wrap; font-family: inherit;">${bodyFormatted}</div>
+                    <div class="postcard-pane-caption" aria-hidden="true">CORRESPONDENCE · MESSAGE</div>
+                    <div class="postcard-modal-body-rendered" style="font-size: 1.15em; line-height: 1.6; color: inherit; white-space: pre-wrap; font-family: inherit;">${bodyFormatted}</div>
                 </div>
                 <div class="postcard-divider-column" aria-hidden="true">
                     <span class="postcard-divider-line"></span>
@@ -1787,6 +1803,7 @@ window.openPostcardModal = function(cardId) {
                 <div class="postcard-right-pane">
                     <div class="postcard-stamp-cluster">
                         <div class="vintage-postage-stamp stamp-${escapeHTML(stampType)}">
+                            <div class="stamp-perforations"></div>
                             <div class="stamp-inner-frame">
                                 <div class="stamp-header">RAVEN HOUSE</div>
                                 <div class="stamp-artwork">${stampSvg}</div>
@@ -1797,22 +1814,25 @@ window.openPostcardModal = function(cardId) {
                             </div>
                         </div>
                         <div class="postal-cancellation-mark" aria-hidden="true">
-                            <svg viewBox="0 0 120 70" width="120" height="70" class="cancellation-svg">
-                                <circle cx="36" cy="35" r="28" fill="none" stroke="#2c2725" stroke-width="1.3" opacity="0.65" stroke-dasharray="3,1"/>
-                                <circle cx="36" cy="35" r="22" fill="none" stroke="#2c2725" stroke-width="1" opacity="0.5"/>
-                                <text x="36" y="27" font-size="6.5" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.7" text-anchor="middle">RAVEN HOUSE</text>
-                                <text x="36" y="37" font-size="7" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.75" text-anchor="middle">21 SEPT</text>
-                                <text x="36" y="47" font-size="6" font-family="'Fredoka', sans-serif" font-weight="600" fill="#2c2725" opacity="0.65" text-anchor="middle">EXPRESSED</text>
-                                <path d="M68 25 C80 20, 95 30, 115 25" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
-                                <path d="M68 35 C80 30, 95 40, 115 35" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
-                                <path d="M68 45 C80 40, 95 50, 115 45" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                            <svg viewBox="0 0 130 75" width="130" height="75" class="cancellation-svg">
+                                <circle cx="38" cy="37" r="30" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.68" stroke-dasharray="3,1.5"/>
+                                <circle cx="38" cy="37" r="23" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+                                <text x="38" y="27" font-size="6.8" font-family="'Fredoka', sans-serif" font-weight="700" fill="currentColor" opacity="0.75" text-anchor="middle" letter-spacing="1">RAVEN HOUSE</text>
+                                <text x="38" y="38" font-size="7.5" font-family="'Fredoka', sans-serif" font-weight="700" fill="currentColor" opacity="0.85" text-anchor="middle">21 SEPT</text>
+                                <text x="38" y="48" font-size="6" font-family="'Fredoka', sans-serif" font-weight="600" fill="currentColor" opacity="0.7" text-anchor="middle" letter-spacing="0.5">SANCTUARY</text>
+                                <path d="M72 26 C86 21, 102 31, 126 26" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.62"/>
+                                <path d="M72 37 C86 32, 102 42, 126 37" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.62"/>
+                                <path d="M72 48 C86 43, 102 53, 126 48" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.62"/>
                             </svg>
                         </div>
                     </div>
-                    <div class="postcard-address-lines" style="margin-top: 1.5rem;">
+
+                    <div class="postcard-pane-caption" aria-hidden="true" style="margin-top: 0.2rem;">THE ADDRESS ONLY TO BE WRITTEN HERE</div>
+
+                    <div class="postcard-address-lines">
                         <div class="address-line-row">
                             <span class="address-prefix">From:</span>
-                            <span style="font-family: inherit; font-size: 1.05em;">${escapeHTML(card.author)}</span>
+                            <span style="font-family: inherit; font-size: 1.05em; font-weight: 600;">${escapeHTML(card.author)}</span>
                         </div>
                         <div class="address-line-row">
                             <span class="address-prefix">Date:</span>
@@ -1821,7 +1841,10 @@ window.openPostcardModal = function(cardId) {
                     </div>
                     <div class="postcard-wax-seal-wrapper" style="margin-top: auto; padding-top: 1.2rem;">
                         <div class="wax-seal wax-${escapeHTML(waxColor)}" title="Sealed with hot wax">
-                            <div class="wax-seal-puddle"></div>
+                            <div class="wax-seal-puddle">
+                                <span class="wax-drip drip-1"></span>
+                                <span class="wax-drip drip-2"></span>
+                            </div>
                             <div class="wax-seal-rim">
                                 <div class="wax-seal-inner">${waxSvg}</div>
                             </div>

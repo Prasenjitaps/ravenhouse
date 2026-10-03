@@ -5539,93 +5539,236 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 .postcard-canvas {
   width: 100%;
   max-width: 720px;
-  min-height: 420px;
-  border-radius: 10px;
-  padding: 2.2rem 2.4rem;
+  min-height: 440px;
+  border-radius: 12px;
+  padding: 1.8rem 2.2rem 2.2rem 2.2rem;
   box-sizing: border-box;
   position: relative;
   box-shadow: 
-    0 22px 45px rgba(60, 45, 40, 0.16),
-    0 4px 12px rgba(60, 45, 40, 0.08),
-    inset 0 0 60px rgba(160, 120, 90, 0.08);
-  transition: all 0.3s ease;
+    0 1px 3px rgba(35, 25, 20, 0.08),
+    0 12px 28px -6px rgba(45, 30, 25, 0.18),
+    0 28px 60px -12px rgba(45, 30, 25, 0.12),
+    inset 0 0 80px rgba(160, 120, 90, 0.06);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
+}
+
+/* Inner Gilded / Deckled Frame */
+.postcard-frame-inner {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  right: 9px;
+  bottom: 9px;
+  border: 1px solid rgba(160, 120, 80, 0.26);
+  outline: 1px dashed rgba(160, 120, 80, 0.18);
+  outline-offset: -4px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Classic Antique Postal Header */
+.postcard-postal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(120, 90, 75, 0.18);
+  position: relative;
+  z-index: 2;
+}
+
+.postal-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.postal-brand-carte {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  color: #4A352C;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.postal-brand-sub {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #8C756C;
+  text-transform: uppercase;
+}
+
+.postal-airmail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgba(194, 91, 116, 0.35);
+  border-radius: 4px;
+  background: rgba(194, 91, 116, 0.06);
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #C25B74;
+  text-transform: uppercase;
+}
+
+.postcard-pane-caption {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.66rem;
+  letter-spacing: 0.8px;
+  color: #8C756C;
+  opacity: 0.88;
+  margin-bottom: 0.5rem;
+  user-select: none;
 }
 
 /* Postcard Paper Textures */
 .postcard-canvas.theme-parchment {
   background-color: #FAF4EB;
   background-image: 
-    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(225, 205, 175, 0.25) 100%),
-    repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(160, 120, 80, 0.015) 35px, rgba(160, 120, 80, 0.015) 70px);
-  border: 1px solid #E2D1BE;
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(226, 207, 180, 0.3) 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(160, 120, 80, 0.016) 35px, rgba(160, 120, 80, 0.016) 70px);
+  border: 1px solid #E4D5C5;
   color: #382A22;
 }
 
 .postcard-canvas.theme-rose {
   background-color: #FFF2F4;
   background-image: 
-    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(245, 215, 222, 0.3) 100%),
-    repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(194, 91, 116, 0.02) 40px, rgba(194, 91, 116, 0.02) 80px);
-  border: 1px solid #F0C2CC;
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.6) 0%, rgba(246, 218, 224, 0.35) 100%),
+    repeating-linear-gradient(-45deg, transparent, transparent 38px, rgba(194, 91, 116, 0.022) 38px, rgba(194, 91, 116, 0.022) 76px);
+  border: 1px solid #F2C7D1;
   color: #4A2B33;
+}
+.postcard-canvas.theme-rose .postcard-frame-inner {
+  border-color: rgba(194, 91, 116, 0.28);
+  outline-color: rgba(194, 91, 116, 0.18);
+}
+.postcard-canvas.theme-rose .postal-brand-carte {
+  color: #5C2B38;
 }
 
 .postcard-canvas.theme-midnight {
-  background-color: #1A1D24;
+  background-color: #16181F;
   background-image: 
-    radial-gradient(ellipse at 50% 30%, rgba(45, 52, 70, 0.5) 0%, rgba(15, 17, 22, 0.8) 100%);
-  border: 1px solid #323A4A;
-  color: #E2E8F0;
-  box-shadow: 0 20px 40px rgba(5, 7, 12, 0.4), inset 0 0 40px rgba(0, 0, 0, 0.4);
+    radial-gradient(ellipse at 50% 25%, rgba(42, 48, 64, 0.65) 0%, rgba(12, 14, 18, 0.95) 100%),
+    radial-gradient(circle at 85% 15%, rgba(194, 91, 116, 0.12) 0%, transparent 40%);
+  border: 1px solid #2B3342;
+  color: #E6EDF5;
+  box-shadow: 0 25px 55px rgba(4, 5, 8, 0.55), inset 0 0 50px rgba(0, 0, 0, 0.5);
 }
-
+.postcard-canvas.theme-midnight .postcard-frame-inner {
+  border-color: rgba(226, 232, 240, 0.22);
+  outline-color: rgba(226, 232, 240, 0.12);
+}
+.postcard-canvas.theme-midnight .postcard-postal-header {
+  border-bottom-color: rgba(226, 232, 240, 0.15);
+}
+.postcard-canvas.theme-midnight .postal-brand-carte {
+  color: #F0F4F8;
+}
+.postcard-canvas.theme-midnight .postal-brand-sub,
+.postcard-canvas.theme-midnight .postcard-pane-caption,
+.postcard-canvas.theme-midnight .address-prefix,
+.postcard-canvas.theme-midnight .address-static-date {
+  color: #A0AEC0;
+}
 .postcard-canvas.theme-midnight .postcard-input-inline,
-.postcard-canvas.theme-midnight .postcard-textarea-body {
-  color: #F8F5E9;
+.postcard-canvas.theme-midnight .postcard-textarea-body,
+.postcard-canvas.theme-midnight .postcard-modal-body-rendered {
+  color: #F8FAFC;
 }
-
 .postcard-canvas.theme-midnight .address-line-row {
   border-bottom-color: rgba(226, 232, 240, 0.22);
 }
-
 .postcard-canvas.theme-midnight .postcard-divider-line {
   background: rgba(226, 232, 240, 0.2);
 }
-
-.postcard-canvas.theme-midnight .postal-cancellation-mark svg circle,
-.postcard-canvas.theme-midnight .postal-cancellation-mark svg text,
-.postcard-canvas.theme-midnight .postal-cancellation-mark svg path {
-  stroke: #E2E8F0 !important;
-  fill: #E2E8F0 !important;
-  opacity: 0.55 !important;
+.postcard-canvas.theme-midnight .postal-cancellation-mark svg {
+  color: #E2E8F0;
 }
 
 .postcard-canvas.theme-sage {
-  background-color: #F3F7F4;
+  background-color: #F2F7F4;
   background-image: 
-    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(215, 232, 220, 0.3) 100%),
-    repeating-linear-gradient(30deg, transparent, transparent 30px, rgba(40, 100, 60, 0.015) 30px, rgba(40, 100, 60, 0.015) 60px);
-  border: 1px solid #C8DDD0;
-  color: #26382C;
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(216, 234, 222, 0.35) 100%),
+    repeating-linear-gradient(30deg, transparent, transparent 32px, rgba(40, 100, 60, 0.016) 32px, rgba(40, 100, 60, 0.016) 64px);
+  border: 1px solid #C6DDD0;
+  color: #24382C;
+}
+.postcard-canvas.theme-sage .postcard-frame-inner {
+  border-color: rgba(65, 115, 85, 0.25);
+  outline-color: rgba(65, 115, 85, 0.16);
+}
+.postcard-canvas.theme-sage .postal-brand-carte {
+  color: #213B2A;
 }
 
 /* Postcard Typography Options */
-.font-calligraphy,
-.font-calligraphy .postcard-input-inline,
-.font-calligraphy .postcard-textarea-body {
-  font-family: 'Alex Brush', cursive !important;
-  font-size: 1.55rem !important;
-  line-height: 1.5 !important;
-  letter-spacing: 0.5px;
+/* 1. Calligraphy / Fountain Pen Handwriting */
+.postcard-canvas.font-calligraphy,
+.postcard-canvas.font-calligraphy .postcard-input-inline,
+.postcard-canvas.font-calligraphy .postcard-textarea-body,
+.postcard-canvas.font-calligraphy .postcard-modal-body-rendered {
+  font-family: 'Pinyon Script', 'Alex Brush', cursive !important;
+  font-size: 1.68rem !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.35px;
+}
+
+/* 2. Antique Typewriter */
+.postcard-canvas.font-typewriter,
+.postcard-canvas.font-typewriter .postcard-input-inline,
+.postcard-canvas.font-typewriter .postcard-textarea-body,
+.postcard-canvas.font-typewriter .postcard-modal-body-rendered {
+  font-family: 'Special Elite', 'Courier New', monospace !important;
+  font-size: 1.05rem !important;
+  line-height: 1.65 !important;
+  letter-spacing: 0.25px;
+}
+
+/* 3. Classical Literary Garamond */
+.postcard-canvas.font-serif,
+.postcard-canvas.font-serif .postcard-input-inline,
+.postcard-canvas.font-serif .postcard-textarea-body,
+.postcard-canvas.font-serif .postcard-modal-body-rendered {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+  font-size: 1.25rem !important;
+  line-height: 1.65 !important;
+  letter-spacing: 0.2px;
+}
+
+/* 4. Gentle Sans */
+.postcard-canvas.font-sans,
+.postcard-canvas.font-sans .postcard-input-inline,
+.postcard-canvas.font-sans .postcard-textarea-body,
+.postcard-canvas.font-sans .postcard-modal-body-rendered {
+  font-family: 'Quicksand', -apple-system, sans-serif !important;
+  font-size: 1.02rem !important;
+  font-weight: 500;
+  line-height: 1.65 !important;
+  letter-spacing: 0.2px;
 }
 
 .postcard-canvas .postcard-grid {
   display: grid;
-  grid-template-columns: 1.18fr 20px 0.95fr;
-  gap: 1.4rem;
+  grid-template-columns: 1.2fr 24px 0.95fr;
+  gap: 1.5rem;
   min-height: 380px;
   height: 100%;
+  position: relative;
+  z-index: 2;
 }
 
 /* Left Pane: Letter message */
@@ -5637,7 +5780,7 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 }
 
 .postcard-salutation-row {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 
 .postcard-input-inline {
@@ -5650,10 +5793,11 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   outline: none;
   padding: 0;
   margin: 0;
+  transition: opacity var(--t-fast);
 }
 
 .postcard-input-inline::placeholder {
-  opacity: 0.45;
+  opacity: 0.42;
   color: inherit;
 }
 
@@ -5673,16 +5817,33 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   background: transparent;
   font-family: inherit;
   font-size: inherit;
-  line-height: 1.55;
   color: inherit;
   outline: none;
   resize: none;
   padding: 0;
   margin: 0;
+  /* Faint antique French ruled guide lines for authentic handwriting */
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 34px,
+    rgba(160, 130, 110, 0.11) 34px,
+    rgba(160, 130, 110, 0.11) 35px
+  );
+  background-attachment: local;
+  line-height: 35px !important;
+}
+
+.postcard-canvas.theme-midnight .postcard-textarea-body {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 34px,
+    rgba(226, 232, 240, 0.08) 34px,
+    rgba(226, 232, 240, 0.08) 35px
+  );
 }
 
 .postcard-textarea-body::placeholder {
-  opacity: 0.45;
+  opacity: 0.42;
   color: inherit;
 }
 
@@ -5714,10 +5875,11 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 }
 
 .postcard-divider-rosette {
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   color: #C25B74;
-  padding: 0.4rem 0;
+  padding: 0.5rem 0;
   user-select: none;
+  text-shadow: 0 1px 2px rgba(194, 91, 116, 0.2);
 }
 
 /* Right Pane: Stamp, Address, Wax Seal */
@@ -5734,48 +5896,56 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   display: flex;
   justify-content: flex-end;
   position: relative;
-  margin-bottom: 1.2rem;
-  min-height: 96px;
+  margin-bottom: 1.1rem;
+  min-height: 98px;
 }
 
 .vintage-postage-stamp {
-  width: 72px;
-  height: 92px;
+  width: 78px;
+  height: 98px;
   background: #FFFDF9;
-  padding: 4px;
+  padding: 5px;
   box-sizing: border-box;
   position: relative;
-  border: 1px dashed rgba(104, 79, 87, 0.45);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-  transform: rotate(2deg);
-  transition: transform 0.25s ease;
+  border: 2px dashed rgba(120, 85, 70, 0.45);
+  border-radius: 4px;
+  box-shadow: 
+    0 4px 14px rgba(45, 30, 25, 0.16),
+    0 1px 3px rgba(45, 30, 25, 0.08);
+  transform: rotate(2.5deg);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
   user-select: none;
   flex-shrink: 0;
+  background-clip: padding-box;
 }
 
 .vintage-postage-stamp:hover {
-  transform: rotate(0deg) scale(1.04);
+  transform: rotate(0deg) scale(1.05);
+  box-shadow: 0 8px 22px rgba(45, 30, 25, 0.22);
 }
 
 .stamp-inner-frame {
   width: 100%;
   height: 100%;
   border: 1px solid #785A62;
+  outline: 1px solid rgba(120, 90, 98, 0.35);
+  outline-offset: -3px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 3px 2px;
-  background: #FAF7F2;
+  padding: 4px 3px;
+  background: linear-gradient(135deg, #FAF7F2 0%, #F5EFEB 100%);
+  position: relative;
 }
 
 .stamp-header {
-  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-family: 'Playfair Display', serif;
   font-size: 0.52rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #785A62;
+  letter-spacing: 0.8px;
+  color: #684852;
   text-transform: uppercase;
 }
 
@@ -5785,6 +5955,11 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   align-items: center;
   justify-content: center;
   flex: 1;
+  transition: transform 0.2s ease;
+}
+
+.vintage-postage-stamp:hover .stamp-artwork {
+  transform: scale(1.08);
 }
 
 .stamp-footer {
@@ -5792,51 +5967,58 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 3px;
-  font-family: 'Fredoka', sans-serif;
+  padding: 0 4px;
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
   font-size: 0.52rem;
   font-weight: 700;
-  color: #785A62;
+  color: #684852;
 }
 
 /* Ink Cancellation Mark */
 .postal-cancellation-mark {
   position: absolute;
   top: 10px;
-  right: -8px;
+  right: -10px;
   pointer-events: none;
   transform: rotate(-10deg);
   z-index: 2;
+  color: #2C2725;
 }
 
 /* Recipient Address Lines */
 .postcard-address-lines {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.15rem;
 }
 
 .address-line-row {
   display: flex;
   align-items: flex-end;
-  gap: 0.5rem;
-  border-bottom: 1px solid rgba(104, 79, 87, 0.35);
-  padding-bottom: 3px;
+  gap: 0.6rem;
+  border-bottom: 1px solid rgba(120, 90, 75, 0.32);
+  padding-bottom: 4px;
+  transition: border-color var(--t-fast);
+}
+
+.address-line-row:focus-within {
+  border-bottom-color: #C25B74;
 }
 
 .address-prefix {
   font-family: 'Playfair Display', serif;
   font-style: italic;
-  font-size: 0.88rem;
-  color: #8C757D;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #7D655E;
   user-select: none;
 }
 
 .address-static-date {
   font-family: 'Quicksand', sans-serif;
-  font-size: 0.82rem;
-  color: #8C757D;
+  font-size: 0.84rem;
+  color: #7D655E;
   font-weight: 600;
 }
 
@@ -5854,20 +6036,22 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 }
 
 .wax-seal {
-  width: 64px;
-  height: 64px;
+  width: 66px;
+  height: 66px;
   position: relative;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
   user-select: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
 }
 
 .wax-seal:hover {
-  transform: scale(1.08) rotate(3deg);
+  transform: scale(1.1) rotate(4deg);
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.35));
 }
 
 .wax-seal:active,
@@ -5878,28 +6062,49 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 @keyframes waxSquish {
   0% { transform: scale(1); }
   35% { transform: scale(0.9) rotate(-4deg); }
-  60% { transform: scale(1.12) rotate(2deg); }
+  60% { transform: scale(1.14) rotate(2deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
 
 .wax-seal-puddle {
   position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
+  top: -6px;
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
   border-radius: 46% 54% 52% 48% / 48% 52% 48% 52%;
   box-shadow: 
-    0 10px 22px rgba(0, 0, 0, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.18),
-    inset 0 2px 4px rgba(255, 255, 255, 0.35),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.4);
+    inset 0 3px 6px rgba(255, 255, 255, 0.38),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease;
 }
 
+.wax-drip {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.95;
+}
+.wax-drip.drip-1 {
+  width: 10px;
+  height: 12px;
+  bottom: -7px;
+  right: 12px;
+  background: inherit;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.3), inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+}
+.wax-drip.drip-2 {
+  width: 7px;
+  height: 8px;
+  bottom: -4px;
+  left: 10px;
+  background: inherit;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.3), inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+}
+
 .wax-seal-rim {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   position: relative;
   display: flex;
@@ -5913,8 +6118,8 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 }
 
 .wax-seal-inner {
-  width: 38px;
-  height: 38px;
+  width: 39px;
+  height: 39px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -5926,73 +6131,83 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 }
 
 .wax-seal .wax-svg {
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
 
 /* Wax Colors */
 /* Burgundy Red */
-.wax-seal.wax-burgundy .wax-seal-puddle {
-  background: radial-gradient(circle at 35% 35%, #A6243A, #751424 75%, #4A0B16 100%);
+.wax-seal.wax-burgundy .wax-seal-puddle,
+.wax-seal.wax-burgundy .wax-drip {
+  background: radial-gradient(circle at 35% 35%, #B8243C, #7A1224 70%, #480914 100%);
 }
 .wax-seal.wax-burgundy .wax-seal-rim {
-  background: radial-gradient(circle at 40% 40%, #B82B43, #751424 85%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: radial-gradient(circle at 35% 35%, #C82B45, #7A1224 85%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .wax-seal.wax-burgundy .wax-seal-inner {
-  background: #610E1C;
-  color: #F8CAD2;
+  background: #5E0C1A;
+  color: #FFCCD5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 /* Imperial Gold */
-.wax-seal.wax-gold .wax-seal-puddle {
-  background: radial-gradient(circle at 35% 35%, #E5C158, #B88E28 75%, #7D5D12 100%);
+.wax-seal.wax-gold .wax-seal-puddle,
+.wax-seal.wax-gold .wax-drip {
+  background: radial-gradient(circle at 35% 35%, #F0D068, #B88E28 65%, #6B4E0B 100%);
 }
 .wax-seal.wax-gold .wax-seal-rim {
-  background: radial-gradient(circle at 40% 40%, #F5D77F, #B88E28 85%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 35% 35%, #FFE082, #B88E28 85%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
 }
 .wax-seal.wax-gold .wax-seal-inner {
-  background: #8F6D19;
-  color: #FFF2C6;
+  background: #805E12;
+  color: #FFF6D6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 /* Antique Rose */
-.wax-seal.wax-rose .wax-seal-puddle {
-  background: radial-gradient(circle at 35% 35%, #D4738A, #A6475D 75%, #6B2736 100%);
+.wax-seal.wax-rose .wax-seal-puddle,
+.wax-seal.wax-rose .wax-drip {
+  background: radial-gradient(circle at 35% 35%, #E28299, #AB465E 70%, #682333 100%);
 }
 .wax-seal.wax-rose .wax-seal-rim {
-  background: radial-gradient(circle at 40% 40%, #E2889D, #A6475D 85%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: radial-gradient(circle at 35% 35%, #EF94AA, #AB465E 85%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 .wax-seal.wax-rose .wax-seal-inner {
-  background: #823243;
-  color: #FFE6EC;
+  background: #782C3D;
+  color: #FFE6ED;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 /* Midnight Onyx */
-.wax-seal.wax-onyx .wax-seal-puddle {
-  background: radial-gradient(circle at 35% 35%, #383B47, #1E2028 75%, #0F1014 100%);
+.wax-seal.wax-onyx .wax-seal-puddle,
+.wax-seal.wax-onyx .wax-drip {
+  background: radial-gradient(circle at 35% 35%, #424654, #1E2029 70%, #0D0E13 100%);
 }
 .wax-seal.wax-onyx .wax-seal-rim {
-  background: radial-gradient(circle at 40% 40%, #464A58, #1E2028 85%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: radial-gradient(circle at 35% 35%, #525666, #1E2029 85%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .wax-seal.wax-onyx .wax-seal-inner {
-  background: #14151B;
-  color: #CBD5E1;
+  background: #121319;
+  color: #E2E8F0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 /* Botanical Sage */
-.wax-seal.wax-sage .wax-seal-puddle {
-  background: radial-gradient(circle at 35% 35%, #4E7C62, #315842 75%, #1D3627 100%);
+.wax-seal.wax-sage .wax-seal-puddle,
+.wax-seal.wax-sage .wax-drip {
+  background: radial-gradient(circle at 35% 35%, #5E9475, #336147 70%, #1A3927 100%);
 }
 .wax-seal.wax-sage .wax-seal-rim {
-  background: radial-gradient(circle at 40% 40%, #5E9275, #315842 85%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: radial-gradient(circle at 35% 35%, #6FA886, #336147 85%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 .wax-seal.wax-sage .wax-seal-inner {
-  background: #244331;
-  color: #DCF2E4;
+  background: #20412E;
+  color: #E2F5EA;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .wax-press-hint {
@@ -6243,12 +6458,40 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
   
   /* Postcard canvas adapts to full-width portrait format on phones */
   .postcard-canvas {
-    padding: 1.25rem 1.15rem 4.8rem 1.15rem;
+    padding: 1.15rem 1rem 4.6rem 1rem;
     min-height: auto;
     border-radius: 8px;
     box-shadow: 
       0 12px 28px rgba(60, 45, 40, 0.15),
       0 2px 6px rgba(60, 45, 40, 0.08);
+  }
+
+  .postcard-frame-inner {
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+  }
+
+  .postcard-postal-header {
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .postal-brand-carte {
+    font-size: 0.92rem;
+    letter-spacing: 2.2px;
+  }
+
+  .postal-brand-sub {
+    font-size: 0.52rem;
+    letter-spacing: 1px;
+  }
+
+  .postal-airmail-pill {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.8px;
   }
 
   .postcard-canvas .postcard-grid {
