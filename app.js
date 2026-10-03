@@ -1850,6 +1850,140 @@ window.copyActiveModalPostcard = function() {
     });
 };
 
+// ═════════════════════════════════════════════════════════════════════
+// POSTCARD EXPORT: HIGH-RES PNG & PRINT-READY PDF KEEPSAKE
+// ═════════════════════════════════════════════════════════════════════
+
+async function exportPostcardElementToCanvas(element) {
+    if (typeof html2canvas === 'undefined') {
+        alert("Preparing image rendering engine. Please click again in 2 seconds...");
+        return null;
+    }
+
+    return await html2canvas(element, {
+        scale: 2.5, // Crisp 300+ DPI retina export
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        logging: false,
+        onclone: (clonedDoc) => {
+            // Replace form inputs and textareas with clean rendered spans
+            const inputs = clonedDoc.querySelectorAll('input.postcard-input-inline, textarea.postcard-textarea-body');
+            inputs.forEach(inp => {
+                const textContent = inp.value || inp.placeholder || '';
+                const div = clonedDoc.createElement('div');
+                div.textContent = textContent;
+                
+                // Copy typography styles
+                div.style.fontFamily = window.getComputedStyle(inp).fontFamily;
+                div.style.fontSize = window.getComputedStyle(inp).fontSize;
+                div.style.lineHeight = window.getComputedStyle(inp).lineHeight;
+                div.style.letterSpacing = window.getComputedStyle(inp).letterSpacing;
+                div.style.color = window.getComputedStyle(inp).color;
+                div.style.whiteSpace = 'pre-wrap';
+                div.style.wordBreak = 'break-word';
+                div.style.width = '100%';
+                
+                if (inp.tagName.toLowerCase() === 'textarea') {
+                    div.style.minHeight = '180px';
+                }
+                if (inp.classList.contains('postcard-signature')) {
+                    div.style.fontWeight = '600';
+                }
+                
+                inp.parentNode.replaceChild(div, inp);
+            });
+
+            // Ensure deckle drop shadows look gorgeous on clean background
+            const clonedCanvas = clonedDoc.querySelector('.postcard-canvas');
+            if (clonedCanvas) {
+                clonedCanvas.style.transform = 'none';
+                clonedCanvas.style.margin = '0 auto';
+            }
+        }
+    });
+}
+
+async function triggerPostcardDownload(element, format, filenamePrefix, triggerBtn) {
+    if (!element) return;
+
+    let originalBtnHtml = '';
+    if (triggerBtn) {
+        originalBtnHtml = triggerBtn.innerHTML;
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = `<span>Preparing ${format.toUpperCase()}...</span>`;
+    }
+
+    try {
+        const canvas = await exportPostcardElementToCanvas(element);
+        if (!canvas) {
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.innerHTML = originalBtnHtml;
+            }
+            return;
+        }
+
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const filename = `${filenamePrefix}-${dateStr}`;
+
+        if (format === 'png') {
+            const dataUrl = canvas.toDataURL('image/png', 1.0);
+            const downloadLink = document.createElement('a');
+            downloadLink.download = `${filename}.png`;
+            downloadLink.href = dataUrl;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+
+            if (window.triggerHaptic) window.triggerHaptic('success');
+        } else if (format === 'pdf') {
+            if (window.jspdf && window.jspdf.jsPDF) {
+                const { jsPDF } = window.jspdf;
+                // Authentic 6" x 4" landscape postcard proportions (152.4mm x 101.6mm)
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: [152.4, 101.6]
+                });
+                
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                pdf.addImage(imgData, 'PNG', 0, 0, 152.4, 101.6, undefined, 'FAST');
+                pdf.save(`${filename}.pdf`);
+
+                if (window.triggerHaptic) window.triggerHaptic('success');
+            } else {
+                // Fallback to print
+                window.print();
+            }
+        }
+    } catch (err) {
+        console.error("Postcard download failed:", err);
+        alert("Could not complete download. Please try again.");
+    } finally {
+        if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = originalBtnHtml;
+        }
+    }
+}
+
+window.downloadPostcardLive = async function(format) {
+    const canvasEl = document.getElementById('postcard-canvas-live');
+    if (!canvasEl) return;
+    const btn = event?.currentTarget || null;
+    await triggerPostcardDownload(canvasEl, format, 'raven-house-postcard', btn);
+};
+
+window.downloadModalPostcard = async function(format) {
+    const targetEl = document.querySelector('#postcard-modal-render-target .postcard-canvas');
+    if (!targetEl) return;
+    const btn = event?.currentTarget || null;
+    const authorName = activeModalPostcardData ? (activeModalPostcardData.author || 'card').replace(/\s+/g, '-').toLowerCase() : 'keepsake';
+    await triggerPostcardDownload(targetEl, format, `postcard-${authorName}`, btn);
+};
+
+
 
 // --- Sanctuary Layout Grid Rendering ---
 const sanctuaryGrid = document.getElementById('sanctuary-grid');
