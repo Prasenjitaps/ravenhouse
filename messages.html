@@ -200,12 +200,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <button class="btn-header-action btn-danger-action" onclick="confirmClearChat()" aria-label="Clear conversation" title="Clear Whisper History">
-                                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        </svg>
-                                    </button>
                                 </div>
                             </div>
 
@@ -446,6 +440,42 @@
             </div>
             <div class="new-whisper-results-list" id="new-whisper-results-el">
                 <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    <!-- Modal: Partner Soul Dossier Modal -->
+    <div class="modal" id="partner-dossier-modal">
+        <div class="glass modal-content font-serif partner-dossier-modal-content">
+            <div class="modal-header">
+                <h3>Soul Dossier</h3>
+                <button class="btn-close-modal" onclick="closePartnerDossierModal()" aria-label="Close modal">✕</button>
+            </div>
+            <div class="partner-dossier-body" id="partner-dossier-body-el">
+                <div class="partner-dossier-hero">
+                    <div class="partner-dossier-avatar" id="partner-dossier-avatar-el"></div>
+                    <div class="partner-dossier-names">
+                        <h4 id="partner-dossier-name-el">Soul</h4>
+                        <p id="partner-dossier-handle-el">@username</p>
+                        <span class="partner-dossier-title" id="partner-dossier-title-el">Solitary Wanderer</span>
+                    </div>
+                </div>
+                <div class="partner-dossier-stats-grid">
+                    <div class="partner-dossier-stat-item">
+                        <span class="stat-number" id="partner-dossier-posts-el">0</span>
+                        <span class="stat-label">Expressions</span>
+                    </div>
+                    <div class="partner-dossier-stat-item">
+                        <span class="stat-number" id="partner-dossier-followers-el">0</span>
+                        <span class="stat-label">Followers</span>
+                    </div>
+                    <div class="partner-dossier-stat-item">
+                        <span class="stat-number" id="partner-dossier-following-el">0</span>
+                        <span class="stat-label">Following</span>
+                    </div>
+                </div>
+                <div class="partner-dossier-actions">
+                    <button class="btn-partner-follow" id="partner-dossier-follow-btn" onclick="togglePartnerDossierFollow()">Join Wind</button>
+                    <a class="btn-partner-view-room" id="partner-dossier-room-link" href="#" target="_self">View Sanctuary Expressions</a>
+                </div>
             </div>
         </div>
     </div>

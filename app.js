@@ -5362,33 +5362,121 @@ window.closeActiveChat = function() {
     window.loadInbox();
 };
 
-window.viewPartnerProfile = function() {
+window.viewPartnerProfile = async function() {
     if (!window.activeChatPartner) return;
-    if (typeof loadMemoryRoom === 'function' && document.getElementById('memory-room-modal')) {
-        loadMemoryRoom(window.activeChatPartner);
-    } else {
-        window.location.href = `index.html?soul=${encodeURIComponent(window.activeChatPartner)}`;
+    const targetUsername = window.activeChatPartner;
+    const modal = document.getElementById('partner-dossier-modal');
+    if (!modal) {
+        window.location.href = `index.html#profile/${encodeURIComponent(targetUsername)}`;
+        return;
+    }
+
+    modal.classList.add('active');
+    
+    const nameEl = document.getElementById('partner-dossier-name-el');
+    const handleEl = document.getElementById('partner-dossier-handle-el');
+    const avatarEl = document.getElementById('partner-dossier-avatar-el');
+    const titleEl = document.getElementById('partner-dossier-title-el');
+    const postsEl = document.getElementById('partner-dossier-posts-el');
+    const followersEl = document.getElementById('partner-dossier-followers-el');
+    const followingEl = document.getElementById('partner-dossier-following-el');
+    const followBtn = document.getElementById('partner-dossier-follow-btn');
+    const roomLink = document.getElementById('partner-dossier-room-link');
+
+    if (nameEl) nameEl.innerText = "Gleaning dossier...";
+    if (handleEl) handleEl.innerText = `@${targetUsername}`;
+    if (avatarEl) avatarEl.innerHTML = `<div style="font-size:1.1rem;font-weight:bold;color:var(--peach);">${targetUsername.substring(0, 2).toUpperCase()}</div>`;
+    if (titleEl) titleEl.innerText = "Wandering Soul";
+    if (postsEl) postsEl.innerText = "...";
+    if (followersEl) followersEl.innerText = "...";
+    if (followingEl) followingEl.innerText = "...";
+    if (roomLink) roomLink.href = `index.html#profile/${encodeURIComponent(targetUsername)}`;
+
+    try {
+        const headers = {};
+        if (sessionState.user) {
+            headers['X-Auth-Username'] = sessionState.user.username;
+            headers['X-Auth-Password-Hash'] = sessionState.user.passwordHash;
+        }
+        const resp = await fetch(`/api/users?username=${encodeURIComponent(targetUsername)}`, { headers });
+        if (resp.ok) {
+            const data = await resp.json();
+            const u = data.user;
+            window.activePartnerDossierUser = u;
+
+            if (nameEl) nameEl.innerHTML = `${escapeHTML(u.displayName || u.username)}${typeof getVerifiedBadgeHtml === 'function' ? getVerifiedBadgeHtml(u.username) : ''}`;
+            if (handleEl) handleEl.innerText = `@${u.username}`;
+            if (avatarEl) {
+                avatarEl.innerHTML = (typeof getAvatarHtml === 'function') 
+                    ? getAvatarHtml(u.avatarId) 
+                    : `<div style="font-size:1.2rem;font-weight:bold;color:var(--peach);">${u.username.substring(0, 2).toUpperCase()}</div>`;
+            }
+            if (titleEl && typeof getPoeticTitle === 'function') {
+                titleEl.innerText = getPoeticTitle(u.postsCount);
+            }
+            if (postsEl) postsEl.innerText = u.postsCount || 0;
+            if (followersEl) followersEl.innerText = u.followersCount || 0;
+            if (followingEl) followingEl.innerText = u.followingCount || 0;
+
+            if (followBtn) {
+                if (sessionState.user && sessionState.user.username === u.username) {
+                    followBtn.style.display = 'none';
+                } else {
+                    followBtn.style.display = 'block';
+                    followBtn.innerText = u.isFollowing ? 'Wind Joined' : 'Join Wind';
+                    if (u.isFollowing) followBtn.classList.add('active');
+                    else followBtn.classList.remove('active');
+                }
+            }
+        }
+    } catch(err) {
+        console.error("Error loading partner dossier:", err);
     }
 };
 
-window.confirmClearChat = async function() {
-    if (!sessionState.user || !window.activeChatPartner) return;
-    if (!confirm(`Erase all whispers with @${window.activeChatPartner} from the sanctuary? This cannot be undone.`)) return;
+window.closePartnerDossierModal = function() {
+    const modal = document.getElementById('partner-dossier-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.togglePartnerDossierFollow = async function() {
+    if (!sessionState.user) {
+        alert("Please enter the house (login) before joining a wind.");
+        openAuthModal();
+        return;
+    }
+    const u = window.activePartnerDossierUser;
+    if (!u) return;
+
+    const followBtn = document.getElementById('partner-dossier-follow-btn');
+    if (followBtn) followBtn.disabled = true;
+
     try {
-        const headers = {
-            'X-Auth-Username': sessionState.user.username,
-            'X-Auth-Password-Hash': sessionState.user.passwordHash
-        };
-        const resp = await fetch(`/api/messages?target=${encodeURIComponent(window.activeChatPartner)}`, {
-            method: 'DELETE',
-            headers
+        const resp = await fetch('/api/follows', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ username: u.username })
         });
         if (resp.ok) {
-            await fetchChatMessages();
-            window.loadInbox();
+            const data = await resp.json();
+            u.isFollowing = data.followed;
+            u.followersCount = data.followersCount;
+            const followersEl = document.getElementById('partner-dossier-followers-el');
+            if (followersEl) followersEl.innerText = data.followersCount;
+            if (followBtn) {
+                followBtn.innerText = data.followed ? 'Wind Joined' : 'Join Wind';
+                if (data.followed) followBtn.classList.add('active');
+                else followBtn.classList.remove('active');
+            }
         }
-    } catch(e) {
-        console.error("Clear conversation error:", e);
+    } catch(err) {
+        console.error("Error toggling follow from dossier:", err);
+    } finally {
+        if (followBtn) followBtn.disabled = false;
     }
 };
 
@@ -5517,11 +5605,7 @@ function renderChatMessages(messages) {
         }
 
         const escapedForParam = (parsed.text || 'heart').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const unsendBtnHtml = isSent ? `
-            <button class="btn-bubble-action btn-bubble-unsend" onclick="window.unsendMessage('${msg.id}')" title="Unsend Whisper" aria-label="Unsend">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-            </button>
-        ` : '';
+        
 
         const isLastMsg = idx === messages.length - 1;
         let seenStatusHtml = '';
@@ -5539,7 +5623,7 @@ function renderChatMessages(messages) {
                     <button class="btn-bubble-action" onclick="window.setReplyTarget('${msg.id}', '${escapeHTML(msg.senderUsername)}', '${escapedForParam}')" title="Reply" aria-label="Reply">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
                     </button>
-                    ${unsendBtnHtml}
+                    
                 </div>
                 <div class="chat-bubble" ondblclick="window.handleBubbleDoubleClick('${msg.id}', this)" title="${timeStr}">
                     ${bubbleContent}
@@ -5767,30 +5851,6 @@ window.sendDirectMessage = async function() {
         console.error("Error sending direct message:", err);
     } finally {
         if (sendBtn) sendBtn.disabled = false;
-    }
-};
-
-window.unsendMessage = async function(msgId) {
-    if (!sessionState.user) return;
-    if (!confirm("Unsend whisper? It will be removed for everyone in the conversation.")) return;
-    try {
-        const headers = {
-            'X-Auth-Username': sessionState.user.username,
-            'X-Auth-Password-Hash': sessionState.user.passwordHash
-        };
-        const resp = await fetch(`/api/messages?messageId=${encodeURIComponent(msgId)}`, {
-            method: 'DELETE',
-            headers
-        });
-        if (resp.ok) {
-            if (window.triggerHaptic) window.triggerHaptic('light');
-            await fetchChatMessages();
-            window.loadInbox();
-        } else {
-            alert("Could not unsend whisper.");
-        }
-    } catch(e) {
-        console.error("Unsend error:", e);
     }
 };
 
