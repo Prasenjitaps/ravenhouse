@@ -36,19 +36,14 @@ async function verifySessionToken(username, token, secret) {
     }
 }
 
-async function getAuthUser(request, db, env) {
+async function getAuthUsername(request, env) {
     const username = request.headers.get('X-Auth-Username');
     const token = request.headers.get('X-Auth-Password-Hash');
     if (!username || !token) return null;
     
     const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
     const isValid = await verifySessionToken(username, token, secret);
-    if (!isValid) return null;
-    
-    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
-        .bind(username.trim().toLowerCase())
-        .first();
-    return user;
+    return isValid ? username.trim().toLowerCase() : null;
 }
 
 export async function onRequestGet(context) {
@@ -63,15 +58,13 @@ export async function onRequestGet(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db, env);
-        if (!user) {
+        const usernameLower = await getAuthUsername(request, env);
+        if (!usernameLower) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
-
-        const usernameLower = user.username.trim().toLowerCase();
 
         // Get notifications for recipient, joined with sender's details, post title, or birthday wish message
         const query = `
@@ -130,8 +123,8 @@ export async function onRequestPost(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db, env);
-        if (!user) {
+        const usernameLower = await getAuthUsername(request, env);
+        if (!usernameLower) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
                 headers: { 'Content-Type': 'application/json' }
@@ -140,7 +133,6 @@ export async function onRequestPost(context) {
 
         const body = await request.json();
         const { action, id } = body;
-        const usernameLower = user.username.trim().toLowerCase();
 
         if (action === 'mark_read') {
             if (!id) {

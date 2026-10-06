@@ -106,7 +106,29 @@
                 <div class="glass chat-layout">
                     <!-- Left sidebar: active inbox logs -->
                     <div class="chat-inbox">
-                        <div class="chat-inbox-header">Whispers</div>
+                        <div class="chat-inbox-header">
+                            <h2 class="chat-inbox-title">
+                                <span>Whispers</span>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                            </h2>
+                            <button class="btn-new-chat-trigger" onclick="openNewWhisperModal()" aria-label="New Whisper" title="New Whisper">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Inbox Search Bar -->
+                        <div class="chat-search-wrap">
+                            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" class="chat-search-input" id="chat-search-input-el" placeholder="Search whispers..." oninput="handleInboxSearch(this.value)" autocomplete="off">
+                            <button class="chat-search-clear" id="chat-search-clear-el" style="display:none;" onclick="clearInboxSearch()" aria-label="Clear search">✕</button>
+                        </div>
+
                         <div class="chat-inbox-list" id="chat-inbox-list-el">
                             <!-- Filled dynamically via JS -->
                         </div>
@@ -115,10 +137,14 @@
                     <!-- Right chat feed -->
                     <div class="chat-pane">
                         <div class="chat-empty-state" id="chat-empty-state-el">
-                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                            <p>Select a soul to exchange whispers.</p>
+                            <div class="chat-empty-icon-ring">
+                                <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                            </div>
+                            <h3>Your Whispers</h3>
+                            <p>Send quiet notes, shared reveries, and private thoughts to another soul.</p>
+                            <button class="btn-primary-whisper" onclick="openNewWhisperModal()">Send Whisper</button>
                         </div>
 
                         <div class="hidden" id="chat-active-pane-el" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
@@ -129,35 +155,57 @@
                                         <polyline points="12 19 5 12 12 5"></polyline>
                                     </svg>
                                 </button>
-                                <div class="chat-partner-avatar" id="chat-partner-avatar-el">SO</div>
-                                <div class="chat-partner-info" style="flex: 1;">
-                                    <h4 id="chat-partner-name-el">Soul</h4>
-                                    <p id="chat-partner-username-el">@username</p>
-                                </div>
-                                <div class="chat-mood-selector-container">
-                                    <button class="btn-chat-mood" id="btn-chat-mood-el" onclick="toggleChatMoodDropdown(event)" aria-label="Choose atmosphere">
-                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-                                        </svg>
-                                    </button>
-                                    <div class="chat-mood-dropdown hidden" id="chat-mood-dropdown">
-                                        <div class="chat-mood-option" data-mood="mist" onclick="changeChatMood('mist')">
-                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
-                                            <span>Mist</span>
-                                        </div>
-                                        <div class="chat-mood-option" data-mood="raven" onclick="changeChatMood('raven')">
-                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
-                                            <span>Raven</span>
-                                        </div>
-                                        <div class="chat-mood-option" data-mood="twilight" onclick="changeChatMood('twilight')">
-                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
-                                            <span>Twilight</span>
-                                        </div>
-                                        <div class="chat-mood-option" data-mood="crimson" onclick="changeChatMood('crimson')">
-                                            <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
-                                            <span>Crimson</span>
+                                <div class="chat-partner-profile-trigger" onclick="viewPartnerProfile()" title="View Soul Dossier">
+                                    <div class="chat-partner-avatar-wrap">
+                                        <div class="chat-partner-avatar" id="chat-partner-avatar-el">SO</div>
+                                        <span class="chat-online-status-dot" id="chat-online-status-dot-el" title="Present in House"></span>
+                                    </div>
+                                    <div class="chat-partner-info">
+                                        <h4 id="chat-partner-name-el">Soul</h4>
+                                        <div class="chat-partner-sub">
+                                            <span id="chat-partner-username-el">@username</span>
+                                            <span class="chat-partner-status-tag" id="chat-partner-status-tag-el">· Whispering</span>
                                         </div>
                                     </div>
+                                </div>
+                                <div class="chat-header-actions">
+                                    <button class="btn-header-action" onclick="viewPartnerProfile()" aria-label="Soul Dossier" title="Soul Dossier">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </button>
+                                    <div class="chat-mood-selector-container">
+                                        <button class="btn-chat-mood btn-header-action" id="btn-chat-mood-el" onclick="toggleChatMoodDropdown(event)" aria-label="Choose atmosphere" title="Atmospheric Mood">
+                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                            </svg>
+                                        </button>
+                                        <div class="chat-mood-dropdown hidden" id="chat-mood-dropdown">
+                                            <div class="chat-mood-option" data-mood="mist" onclick="changeChatMood('mist')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                                <span>Mist</span>
+                                            </div>
+                                            <div class="chat-mood-option" data-mood="raven" onclick="changeChatMood('raven')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                                <span>Raven</span>
+                                            </div>
+                                            <div class="chat-mood-option" data-mood="twilight" onclick="changeChatMood('twilight')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                                <span>Twilight</span>
+                                            </div>
+                                            <div class="chat-mood-option" data-mood="crimson" onclick="changeChatMood('crimson')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                                <span>Crimson</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="btn-header-action btn-danger-action" onclick="confirmClearChat()" aria-label="Clear conversation" title="Clear Whisper History">
+                                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
 
@@ -167,21 +215,29 @@
 
                             <!-- Chat Reply Preview Bar -->
                             <div class="chat-reply-preview-bar hidden" id="chat-reply-preview-bar-el">
-                                <div class="chat-reply-info">
-                                    <span class="chat-reply-title" id="chat-reply-title-el">Replying to</span>
+                                <div class="chat-reply-bar-left">
+                                    <span class="chat-reply-pill">
+                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                                        Replying to <strong id="chat-reply-title-el">Soul</strong>
+                                    </span>
                                     <span class="chat-reply-body" id="chat-reply-body-el"></span>
                                 </div>
-                                <button class="chat-reply-cancel" onclick="window.clearReplyTarget()" aria-label="Cancel reply">×</button>
+                                <button class="chat-reply-cancel" onclick="window.clearReplyTarget()" aria-label="Cancel reply">✕</button>
                             </div>
 
+                            <!-- Instagram-style Composer Pill -->
                             <div class="chat-input-bar">
-                                <textarea id="chat-input-textarea" class="chat-input-textarea" placeholder="Type a whisper..."></textarea>
-                                <button class="btn-chat-send" onclick="sendDirectMessage()" aria-label="Send message">
-                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                    </svg>
-                                </button>
+                                <div class="chat-composer-pill">
+                                    <textarea id="chat-input-textarea" class="chat-input-textarea" placeholder="Message..." rows="1" oninput="handleComposerInput(this)" onkeydown="handleComposerKey(event)"></textarea>
+                                    <div class="chat-composer-actions">
+                                        <button type="button" class="btn-composer-heart" id="btn-composer-heart" onclick="sendQuickHeart()" aria-label="Send heart whisper" title="Send Heart">
+                                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="btn-chat-send" id="btn-chat-send" onclick="sendDirectMessage()" style="display:none;" aria-label="Send message">Send</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -375,6 +431,21 @@
                 <div style="margin-top: 1.5rem; text-align: center;">
                     <button class="btn-nav-auth" onclick="logout()" style="color: var(--error); border-color: var(--error);">Leave the House (Sign Out)</button>
                 </div>
+            </div>
+        </div>
+    <!-- Modal: New Whisper Modal -->
+    <div class="modal" id="new-whisper-modal">
+        <div class="glass modal-content new-whisper-modal-content">
+            <div class="modal-header">
+                <h3>New Whisper</h3>
+                <button class="btn-close-modal" onclick="closeNewWhisperModal()" aria-label="Close modal">✕</button>
+            </div>
+            <div class="new-whisper-search-wrap">
+                <span class="new-whisper-to-label">To:</span>
+                <input type="text" id="new-whisper-search-input" class="new-whisper-input" placeholder="Search souls by pen name or username..." oninput="handleNewWhisperSearch(this.value)" autocomplete="off">
+            </div>
+            <div class="new-whisper-results-list" id="new-whisper-results-el">
+                <!-- Populated dynamically via JS -->
             </div>
         </div>
     </div>

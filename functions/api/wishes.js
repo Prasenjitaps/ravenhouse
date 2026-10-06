@@ -62,39 +62,6 @@ async function ensureFatehaAndNotification(db, env, wish) {
     }
 }
 
-async function backfillUnnotifiedWishes(db) {
-    try {
-        await db.prepare(`
-            INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
-            VALUES ('fateha_fate', ?, 'Fateha Fazal', 'avatar-moon', 1718812800000)
-        `).bind('UNCLAIMED_RESERVED_' + crypto.randomUUID()).run();
-        await db.prepare(`
-            INSERT OR IGNORE INTO users (username, password_hash, display_name, avatar_id, created_at)
-            VALUES ('guest_soul', ?, 'A Kind Soul', 'avatar-raven', 1718812800000)
-        `).bind('SYSTEM_LOCKED_' + crypto.randomUUID()).run();
-
-        const unnotified = await db.prepare(`
-            SELECT w.id, w.author_name, w.author_username, w.message, w.created_at
-            FROM birthday_wishes w
-            LEFT JOIN notifications n ON (n.type = 'wish' AND n.post_id = w.id)
-            WHERE n.id IS NULL
-        `).all();
-
-        if (unnotified && unnotified.results && unnotified.results.length > 0) {
-            for (const row of unnotified.results) {
-                const notifId = crypto.randomUUID();
-                const sender = row.author_username || 'guest_soul';
-                await db.prepare(`
-                    INSERT INTO notifications (id, recipient_username, sender_username, type, post_id, is_read, created_at)
-                    VALUES (?, 'fateha_fate', ?, 'wish', ?, 0, ?)
-                `).bind(notifId, sender, row.id, row.created_at).run();
-            }
-        }
-    } catch (err) {
-        console.warn("Backfill notification error:", err);
-    }
-}
-
 export async function onRequestGet(context) {
     const { env } = context;
     const db = env.DB;
@@ -107,15 +74,26 @@ export async function onRequestGet(context) {
     }
 
     try {
-        await ensureWishesTable(db);
-        await backfillUnnotifiedWishes(db);
-
-        const { results } = await db.prepare(`
-            SELECT id, author_name, author_username, message, created_at
-            FROM birthday_wishes
-            ORDER BY created_at DESC
-            LIMIT 100
-        `).all();
+        let results;
+        try {
+            const queryRes = await db.prepare(`
+                SELECT id, author_name, author_username, message, created_at
+                FROM birthday_wishes
+                ORDER BY created_at DESC
+                LIMIT 100
+            `).all();
+            results = queryRes ? queryRes.results : [];
+        } catch (dbErr) {
+            // Self-heal table if not yet created, without incurring DDL latency on normal reads
+            await ensureWishesTable(db);
+            const retryRes = await db.prepare(`
+                SELECT id, author_name, author_username, message, created_at
+                FROM birthday_wishes
+                ORDER BY created_at DESC
+                LIMIT 100
+            `).all();
+            results = retryRes ? retryRes.results : [];
+        }
 
         const wishes = (results || []).map(row => ({
             id: row.id,
@@ -129,7 +107,7 @@ export async function onRequestGet(context) {
             status: 200,
             headers: {
                 'Content-Type': 'application/json',
-                'Cache-Control': 'public, max-age=10'
+                'Cache-Control': 'public, max-age=15, stale-while-revalidate=45'
             }
         });
     } catch (err) {
@@ -152,8 +130,6 @@ export async function onRequestPost(context) {
     }
 
     try {
-        await ensureWishesTable(db);
-
         const body = await request.json();
         let rawName = (body.name || '').trim();
         let rawText = (body.text || body.message || '').trim();
@@ -171,11 +147,16 @@ export async function onRequestPost(context) {
         }
 
         // Anti-spam protection: prevent rapid identical duplicate submissions within 20s
-        const duplicate = await db.prepare(`
-            SELECT id FROM birthday_wishes 
-            WHERE message = ? AND created_at > ?
-            LIMIT 1
-        `).bind(text, Date.now() - 20000).first();
+        let duplicate = null;
+        try {
+            duplicate = await db.prepare(`
+                SELECT id FROM birthday_wishes 
+                WHERE message = ? AND created_at > ?
+                LIMIT 1
+            `).bind(text, Date.now() - 20000).first();
+        } catch (dbErr) {
+            await ensureWishesTable(db);
+        }
 
         if (duplicate) {
             return new Response(JSON.stringify({ error: "A similar wish was recently received. Please wait a moment." }), {
@@ -190,10 +171,18 @@ export async function onRequestPost(context) {
         const id = crypto.randomUUID();
         const now = Date.now();
 
-        await db.prepare(`
-            INSERT INTO birthday_wishes (id, author_name, author_username, message, created_at)
-            VALUES (?, ?, ?, ?, ?)
-        `).bind(id, name, authorUsername, text, now).run();
+        try {
+            await db.prepare(`
+                INSERT INTO birthday_wishes (id, author_name, author_username, message, created_at)
+                VALUES (?, ?, ?, ?, ?)
+            `).bind(id, name, authorUsername, text, now).run();
+        } catch (insertErr) {
+            await ensureWishesTable(db);
+            await db.prepare(`
+                INSERT INTO birthday_wishes (id, author_name, author_username, message, created_at)
+                VALUES (?, ?, ?, ?, ?)
+            `).bind(id, name, authorUsername, text, now).run();
+        }
 
         const newWish = {
             id,

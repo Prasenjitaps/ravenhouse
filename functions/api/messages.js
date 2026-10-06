@@ -38,17 +38,22 @@ async function verifySessionToken(username, token, secret) {
     }
 }
 
-async function getAuthUser(request, db, env) {
+async function getAuthUsername(request, env) {
     const username = request.headers.get('X-Auth-Username');
     const token = request.headers.get('X-Auth-Password-Hash');
     if (!username || !token) return null;
     
     const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
     const isValid = await verifySessionToken(username, token, secret);
-    if (!isValid) return null;
+    return isValid ? username.trim().toLowerCase() : null;
+}
+
+async function getAuthUser(request, db, env) {
+    const username = await getAuthUsername(request, env);
+    if (!username) return null;
     
     const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
-        .bind(username.trim().toLowerCase())
+        .bind(username)
         .first();
     return user;
 }
@@ -241,16 +246,13 @@ export async function onRequestPost(context) {
 
         // Send Web Push notification to recipient
         try {
-            const senderUser = await db.prepare("SELECT display_name FROM users WHERE username = ?")
-                .bind(selfLower)
-                .first();
-            const senderName = senderUser ? senderUser.display_name : selfLower;
+            const senderName = user.display_name || selfLower;
             
             await sendWebPushNotification(
                 db,
                 env,
                 targetLower,
-                'New whisper received ✉️',
+                'New whisper received',
                 `${senderName} whispered: "${messageText.trim().substring(0, 40)}${messageText.trim().length > 40 ? '...' : ''}"`,
                 { type: 'message', sender: selfLower }
             );
@@ -290,8 +292,8 @@ export async function onRequestPatch(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db, env);
-        if (!user) {
+        const usernameLower = await getAuthUsername(request, env);
+        if (!usernameLower) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
                 headers: { 'Content-Type': 'application/json' }
@@ -299,20 +301,18 @@ export async function onRequestPatch(context) {
         }
 
         const body = await request.json();
-        const { messageId, newBody } = body;
+        const { messageId, newBody, reaction } = body;
 
-        if (!messageId || newBody === undefined) {
-            return new Response(JSON.stringify({ error: "Message ID and new body are required." }), {
+        if (!messageId) {
+            return new Response(JSON.stringify({ error: "Message ID is required." }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
 
-        const selfLower = user.username.trim().toLowerCase();
-
         // Verify user is either sender or receiver of the message
         const message = await db.prepare("SELECT * FROM direct_messages WHERE id = ? AND (sender_username = ? OR recipient_username = ?)")
-            .bind(messageId, selfLower, selfLower)
+            .bind(messageId, usernameLower, usernameLower)
             .first();
 
         if (!message) {
@@ -322,13 +322,101 @@ export async function onRequestPatch(context) {
             });
         }
 
-        // Update body (which stores serialized JSON containing text, replyTo, and reaction)
+        let updatedBodyStr = newBody;
+        if (reaction !== undefined) {
+            let parsed = { text: message.body, replyTo: null, reaction: null };
+            try {
+                parsed = JSON.parse(message.body);
+            } catch (_) {}
+            parsed.reaction = reaction || null;
+            updatedBodyStr = JSON.stringify(parsed);
+        }
+
+        if (updatedBodyStr === undefined) {
+            return new Response(JSON.stringify({ error: "No changes specified." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
         await db.prepare("UPDATE direct_messages SET body = ? WHERE id = ?")
-            .bind(newBody.trim(), messageId)
+            .bind(updatedBodyStr.trim(), messageId)
             .run();
 
-        return new Response(JSON.stringify({ success: true }), {
+        return new Response(JSON.stringify({ success: true, body: updatedBodyStr }), {
             status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+    } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}
+
+// DELETE /api/messages - Unsend own message or clear conversation
+export async function onRequestDelete(context) {
+    const { env, request } = context;
+    const db = env.DB;
+
+    if (!db) {
+        return new Response(JSON.stringify({ error: "Database binding 'DB' is missing." }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
+    try {
+        const usernameLower = await getAuthUsername(request, env);
+        if (!usernameLower) {
+            return new Response(JSON.stringify({ error: "Unauthorized." }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const url = new URL(request.url);
+        const messageId = url.searchParams.get("messageId");
+        const targetUsername = url.searchParams.get("target");
+
+        if (messageId) {
+            // Unsend own message (only sender can unsend)
+            const result = await db.prepare("DELETE FROM direct_messages WHERE id = ? AND sender_username = ?")
+                .bind(messageId, usernameLower)
+                .run();
+
+            if (!result || result.meta?.changes === 0) {
+                return new Response(JSON.stringify({ error: "Message not found or you cannot unsend this message." }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            return new Response(JSON.stringify({ success: true, unsentId: messageId }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        if (targetUsername) {
+            // Clear entire conversation between the two users
+            const targetLower = targetUsername.trim().toLowerCase();
+            await db.prepare(`
+                DELETE FROM direct_messages 
+                WHERE (sender_username = ? AND recipient_username = ?)
+                   OR (sender_username = ? AND recipient_username = ?)
+            `).bind(usernameLower, targetLower, targetLower, usernameLower).run();
+
+            return new Response(JSON.stringify({ success: true, clearedWith: targetLower }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        return new Response(JSON.stringify({ error: "Specify messageId to unsend or target to clear conversation." }), {
+            status: 400,
             headers: { 'Content-Type': 'application/json' }
         });
 

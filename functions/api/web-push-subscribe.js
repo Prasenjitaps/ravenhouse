@@ -36,21 +36,17 @@ async function verifySessionToken(username, token, secret) {
     }
 }
 
-async function getAuthUser(request, db, env) {
+async function getAuthUsername(request, env) {
     const username = request.headers.get('X-Auth-Username');
     const token = request.headers.get('X-Auth-Password-Hash');
     if (!username || !token) return null;
     
     const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
     const isValid = await verifySessionToken(username, token, secret);
-    if (!isValid) return null;
-    
-    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
-        .bind(username.trim().toLowerCase())
-        .first();
-    return user;
+    return isValid ? username.trim().toLowerCase() : null;
 }
 
+// POST /api/web-push-subscribe - Save or update web push subscription
 export async function onRequestPost(context) {
     const { env, request } = context;
     const db = env.DB;
@@ -63,8 +59,8 @@ export async function onRequestPost(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db, env);
-        if (!user) {
+        const username = await getAuthUsername(request, env);
+        if (!username) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
                 headers: { 'Content-Type': 'application/json' }
@@ -74,7 +70,7 @@ export async function onRequestPost(context) {
         const body = await request.json();
         const { subscription } = body;
 
-        if (!subscription || !subscription.endpoint || !subscription.keys || !subscription.keys.p256dh || !subscription.keys.auth) {
+        if (!subscription || !subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
             return new Response(JSON.stringify({ error: "Invalid subscription payload." }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
@@ -82,13 +78,12 @@ export async function onRequestPost(context) {
         }
 
         const { endpoint, keys } = subscription;
-        const { p256dh, auth } = keys;
         const timestamp = Date.now();
 
         await db.prepare(`
             INSERT OR REPLACE INTO web_subscriptions (username, endpoint, p256dh, auth, created_at)
             VALUES (?, ?, ?, ?, ?)
-        `).bind(user.username, endpoint, p256dh, auth, timestamp).run();
+        `).bind(username, endpoint, keys.p256dh, keys.auth, timestamp).run();
 
         return new Response(JSON.stringify({ success: true }), {
             status: 200,
@@ -103,12 +98,61 @@ export async function onRequestPost(context) {
     }
 }
 
+// DELETE /api/web-push-subscribe - Unsubscribe device
+export async function onRequestDelete(context) {
+    const { env, request } = context;
+    const db = env.DB;
+
+    if (!db) {
+        return new Response(JSON.stringify({ error: "Database binding 'DB' is missing." }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
+    try {
+        const username = await getAuthUsername(request, env);
+        if (!username) {
+            return new Response(JSON.stringify({ error: "Unauthorized." }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const body = await request.json().catch(() => ({}));
+        const endpoint = body?.endpoint || new URL(request.url).searchParams.get('endpoint');
+
+        if (endpoint) {
+            await db.prepare("DELETE FROM web_subscriptions WHERE endpoint = ? AND username = ?")
+                .bind(endpoint, username)
+                .run();
+        } else {
+            await db.prepare("DELETE FROM web_subscriptions WHERE username = ?")
+                .bind(username)
+                .run();
+        }
+
+        return new Response(JSON.stringify({ success: true }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}
+
 // GET /api/web-push-subscribe - Retrieve VAPID public key
 export async function onRequestGet(context) {
     const { env } = context;
     const publicKey = env.VAPID_PUBLIC_KEY || "";
     return new Response(JSON.stringify({ publicKey }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' }
+        headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=3600'
+        }
     });
 }

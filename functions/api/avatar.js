@@ -36,19 +36,14 @@ async function verifySessionToken(username, token, secret) {
     }
 }
 
-async function getAuthUser(request, db, env) {
+async function getAuthUsername(request, env) {
     const username = request.headers.get('X-Auth-Username');
     const token = request.headers.get('X-Auth-Password-Hash');
     if (!username || !token) return null;
     
     const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
     const isValid = await verifySessionToken(username, token, secret);
-    if (!isValid) return null;
-    
-    const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
-        .bind(username.trim().toLowerCase())
-        .first();
-    return user;
+    return isValid ? username.trim().toLowerCase() : null;
 }
 
 // GET /api/avatar?key=<key> - Retrieve avatar from R2
@@ -56,8 +51,10 @@ export async function onRequestGet(context) {
     const { env, request } = context;
     const url = new URL(request.url);
     const key = url.searchParams.get('key');
-    if (!key) {
-        return new Response(JSON.stringify({ error: "Missing avatar key." }), {
+    
+    // Security: Validate key format to prevent path traversal or malformed keys
+    if (!key || !/^[a-zA-Z0-9_\-\.]+$/.test(key) || key.includes('..')) {
+        return new Response(JSON.stringify({ error: "Invalid or missing avatar key." }), {
             status: 400,
             headers: { 'Content-Type': 'application/json' }
         });
@@ -81,7 +78,7 @@ export async function onRequestGet(context) {
         object.writeHttpMetadata(headers);
         headers.set('etag', object.httpEtag);
         headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg');
-        headers.set('Cache-Control', 'public, max-age=31536000'); // Cache for 1 year
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
 
         return new Response(object.body, { headers });
     } catch (err) {
@@ -113,8 +110,8 @@ export async function onRequestPost(context) {
     }
 
     try {
-        const currentUser = await getAuthUser(request, db, env);
-        if (!currentUser) {
+        const username = await getAuthUsername(request, env);
+        if (!username) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
                 headers: { 'Content-Type': 'application/json' }
@@ -131,26 +128,35 @@ export async function onRequestPost(context) {
             });
         }
 
-        // Parse Base64 Data URL
         const commaIdx = image.indexOf(',');
-        const contentType = image.substring(5, commaIdx).split(';')[0];
-        const base64Data = image.substring(commaIdx + 1);
-        
-        // Convert base64 to binary buffer
-        const binaryString = atob(base64Data);
-        const len = binaryString.length;
-        const bytes = new Uint8Array(len);
-        for (let i = 0; i < len; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
+        if (commaIdx === -1) {
+            return new Response(JSON.stringify({ error: "Malformed base64 image data." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
         }
 
-        const username = currentUser.username.trim().toLowerCase();
-        const fileExt = contentType.split('/')[1] || 'jpeg';
+        const contentType = image.substring(5, commaIdx).split(';')[0];
+        const base64Data = image.substring(commaIdx + 1);
+
+        // Payload size protection: limit raw base64 data to ~4MB (~3MB binary)
+        if (base64Data.length > 4 * 1024 * 1024) {
+            return new Response(JSON.stringify({ error: "Avatar image exceeds 3MB limit." }), {
+                status: 413,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+        
+        // Fast, clean conversion from base64 to binary Uint8Array
+        const binaryBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+
+        const rawExt = contentType.split('/')[1] || 'jpeg';
+        const fileExt = rawExt.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5) || 'jpeg';
         const key = `avatar-${username}-${Date.now()}.${fileExt}`;
 
         // Save binary array to R2
-        await bucket.put(key, bytes.buffer, {
-            httpMetadata: { contentType: contentType }
+        await bucket.put(key, binaryBytes.buffer, {
+            httpMetadata: { contentType }
         });
 
         // Update user avatar_id in D1

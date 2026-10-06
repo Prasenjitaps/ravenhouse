@@ -918,8 +918,30 @@ function mapVictorianImages(posts) {
     });
 }
 
-/// Fetch posts from backend
-async function fetchPosts() {
+// ═══ INSTANT SWR CACHE FOR SANCTUARY POSTS (ZERO-LATENCY RENDER) ═══
+function loadCachedPosts() {
+    try {
+        const cached = localStorage.getItem('raven_cached_posts');
+        if (cached) {
+            const posts = JSON.parse(cached);
+            if (Array.isArray(posts) && posts.length > 0) {
+                db.creations = mapVictorianImages(posts);
+                renderSanctuaryCards();
+                return true;
+            }
+        }
+    } catch (e) {
+        console.warn("Could not read cached posts:", e);
+    }
+    return false;
+}
+
+/// Fetch posts from backend with Stale-While-Revalidate & Instant local cache
+async function fetchPosts(skipCacheRender = false) {
+    if (!skipCacheRender && (!db.creations || db.creations.length <= 4)) {
+        loadCachedPosts();
+    }
+
     try {
         const headers = {};
         if (sessionState.user) {
@@ -930,14 +952,19 @@ async function fetchPosts() {
         const response = await fetch('/api/posts', { headers });
         if (response.ok) {
             const data = await response.json();
-            db.creations = mapVictorianImages(data.posts);
-            renderSanctuaryCards();
+            if (data && Array.isArray(data.posts)) {
+                db.creations = mapVictorianImages(data.posts);
+                try {
+                    localStorage.setItem('raven_cached_posts', JSON.stringify(data.posts));
+                } catch (e) {}
+                renderSanctuaryCards();
+            }
         } else {
-            console.error("Failed to fetch posts:", await response.text());
+            console.warn("Posts API response not OK. Preserving local cards.");
             renderSanctuaryCards();
         }
     } catch (err) {
-        console.warn("Posts API unavailable (local mode). Rendering default seed cards.");
+        console.warn("Posts API fetch failed (offline or local server). Preserving cards.");
         renderSanctuaryCards();
     }
 }
@@ -4603,8 +4630,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     initCanvas();
     if (sanctuaryGrid) {
-        await fetchPosts();
+        loadCachedPosts();
         setupFilterHooks();
+        // Background revalidation without blocking DOMContentLoaded or user interface
+        fetchPosts(true);
     }
     setupEditorHooks();
     setupPostcardStudioHooks();
@@ -4737,7 +4766,23 @@ window.fetchCircles = async function(filterType = currentCirclesFilter) {
         }
     }
 
-    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Seeking circles...</div>';
+    // Render cached circles immediately if available for zero latency
+    let hasRenderedCache = false;
+    const cacheKey = `raven_cached_circles_${filterType}`;
+    try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                renderCirclesGrid(parsed);
+                hasRenderedCache = true;
+            }
+        }
+    } catch (e) {}
+
+    if (!hasRenderedCache) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-style: italic;">Seeking circles...</div>';
+    }
 
     try {
         const headers = {};
@@ -4750,6 +4795,9 @@ window.fetchCircles = async function(filterType = currentCirclesFilter) {
         const response = await fetch(url, { headers });
         if (response.ok) {
             const data = await response.json();
+            try {
+                sessionStorage.setItem(cacheKey, JSON.stringify(data.circles));
+            } catch (e) {}
             renderCirclesGrid(data.circles);
         } else {
             grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--color-accent-crimson);">Failed to load circles: ${await parseErrorResponse(response, "Load failed.")}</div>`;
@@ -5102,34 +5150,50 @@ function renderCirclePosts(posts) {
     });
 }
 
-// --- DIRECT MESSAGES CONTROLLER ---
+// --- DIRECT MESSAGES CONTROLLER (INSTAGRAM-CALIBRE UX) ---
 window.activeChatPartner = null;
 let dmInterval = null;
 window.activeChatReplyTarget = null;
+window.cachedInboxList = [];
+let newWhisperSearchTimer = null;
 
 function parseMessageBody(body) {
     try {
-        if (body.startsWith('{') && body.endsWith('}')) {
+        if (typeof body === 'string' && body.startsWith('{') && body.endsWith('}')) {
             const data = JSON.parse(body);
             if (data && (data.text !== undefined || data.body !== undefined)) {
                 return {
                     text: data.text || data.body || '',
                     replyTo: data.replyTo || null,
-                    reaction: data.reaction || null
+                    reaction: (data.reaction === 'heart' || (typeof data.reaction === 'string' && data.reaction.includes('\u2764'))) ? 'heart' : (data.reaction || null),
+                    isHeart: !!data.isHeart || (data.text === 'heart' && !!data.isHeart)
                 };
             }
         }
     } catch (e) {}
     return {
-        text: body,
+        text: body || '',
         replyTo: null,
-        reaction: null
+        reaction: null,
+        isHeart: false
     };
+}
+
+function formatChatDateSeparator(date) {
+    const today = new Date();
+    const isToday = date.toDateString() === today.toDateString();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const isYesterday = date.toDateString() === yesterday.toDateString();
+
+    const timeStr = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    if (isToday) return `Today · ${timeStr}`;
+    if (isYesterday) return `Yesterday · ${timeStr}`;
+    return `${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${timeStr}`;
 }
 
 window.loadInbox = async function() {
     if (!sessionState.user) return;
-    
     const inboxList = document.getElementById('chat-inbox-list-el');
     if (!inboxList) return;
 
@@ -5141,46 +5205,83 @@ window.loadInbox = async function() {
         const response = await fetch('/api/messages?list=true', { headers });
         if (response.ok) {
             const data = await response.json();
-            const sanitizedInbox = data.inbox.map(item => {
+            window.cachedInboxList = (data.inbox || []).map(item => {
                 const parsed = parseMessageBody(item.body);
-                return { ...item, body: parsed.text };
+                return { ...item, body: parsed.text, isHeart: parsed.isHeart };
             });
-            renderInboxList(sanitizedInbox);
+            const searchInput = document.getElementById('chat-search-input-el');
+            if (searchInput && searchInput.value.trim().length > 0) {
+                window.handleInboxSearch(searchInput.value);
+            } else {
+                renderInboxList(window.cachedInboxList);
+            }
         }
     } catch (err) {
         console.error("Error loading chat inbox:", err);
     }
 };
 
+window.handleInboxSearch = function(val) {
+    const clearBtn = document.getElementById('chat-search-clear-el');
+    if (clearBtn) clearBtn.style.display = val && val.trim().length > 0 ? 'block' : 'none';
+
+    if (!val || !val.trim()) {
+        renderInboxList(window.cachedInboxList);
+        return;
+    }
+    const q = val.trim().toLowerCase();
+    const filtered = window.cachedInboxList.filter(conv => {
+        return (conv.displayName && conv.displayName.toLowerCase().includes(q)) ||
+               (conv.username && conv.username.toLowerCase().includes(q)) ||
+               (conv.body && conv.body.toLowerCase().includes(q));
+    });
+    renderInboxList(filtered);
+};
+
+window.clearInboxSearch = function() {
+    const input = document.getElementById('chat-search-input-el');
+    const clearBtn = document.getElementById('chat-search-clear-el');
+    if (input) input.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+    renderInboxList(window.cachedInboxList);
+};
+
 function renderInboxList(inbox) {
     const inboxList = document.getElementById('chat-inbox-list-el');
+    if (!inboxList) return;
     inboxList.innerHTML = '';
 
-    if (inbox.length === 0) {
-        inboxList.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-style: italic; font-size: 0.85rem; padding: 2rem 1rem;">No correspondence yet.</div>';
+    if (!inbox || inbox.length === 0) {
+        inboxList.innerHTML = '<div style="text-align: center; color: var(--ink-faded); font-style: italic; font-size: 0.85rem; padding: 2.5rem 1rem;">No correspondence yet. Seek a soul above to whisper.</div>';
         return;
     }
 
     inbox.forEach(conv => {
         const item = document.createElement('div');
         const isActive = window.activeChatPartner === conv.username;
-        item.className = `chat-inbox-item ${isActive ? 'active' : ''}`;
+        const isUnread = conv.unreadCount > 0;
+        item.className = `chat-inbox-item ${isActive ? 'active' : ''} ${isUnread ? 'unread' : ''}`;
         item.onclick = () => window.openChat(conv.username);
 
         const initials = (conv.displayName || conv.username).substring(0, 2).toUpperCase();
         const avatarHtml = (typeof getAvatarHtml === 'function') ? getAvatarHtml(conv.avatarId) : `<div class="inbox-avatar-fallback">${initials}</div>`;
         const timeStr = timeAgo(conv.sentAt);
-        const unreadBadge = conv.unreadCount > 0 ? `<span class="inbox-unread-count">${conv.unreadCount}</span>` : '';
+        const unreadBadge = isUnread ? `<span class="inbox-unread-count">${conv.unreadCount}</span>` : '';
+
+        const previewText = conv.isHeart || conv.body === 'heart' ? 'Sent a heart' : (conv.body || '');
 
         item.innerHTML = `
-            <div class="inbox-avatar">${avatarHtml}</div>
+            <div class="inbox-avatar-wrap">
+                <div class="inbox-avatar">${avatarHtml}</div>
+                <span class="chat-presence-dot"></span>
+            </div>
             <div class="inbox-info">
                 <div class="inbox-name-row">
-                    <span class="inbox-name">${escapeHTML(conv.displayName)}</span>
+                    <span class="inbox-name">${escapeHTML(conv.displayName || conv.username)}</span>
                     <span class="inbox-time">${timeStr}</span>
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                    <span class="inbox-preview">${escapeHTML(conv.body)}</span>
+                <div class="inbox-preview-row">
+                    <span class="inbox-preview">${escapeHTML(previewText)}</span>
                     ${unreadBadge}
                 </div>
             </div>
@@ -5207,6 +5308,13 @@ window.openChat = async function(targetUsername) {
         chatLayout.classList.add('has-active-chat');
     }
 
+    const textarea = document.getElementById('chat-input-textarea');
+    if (textarea) {
+        textarea.value = '';
+        textarea.style.height = '24px';
+        window.handleComposerInput(textarea);
+    }
+
     let savedMood = 'mist';
     try {
         const stored = localStorage.getItem('ravenhouse_chat_moods');
@@ -5229,6 +5337,8 @@ window.openChat = async function(targetUsername) {
     document.getElementById('chat-partner-name-el').innerText = "Loading...";
     document.getElementById('chat-partner-username-el').innerText = `@${targetUsername}`;
     document.getElementById('chat-partner-avatar-el').innerText = targetUsername.substring(0, 2).toUpperCase();
+    const dot = document.getElementById('chat-online-status-dot-el');
+    if (dot) dot.style.display = 'block';
 
     await fetchChatMessages();
     window.loadInbox();
@@ -5250,6 +5360,36 @@ window.closeActiveChat = function() {
     }
 
     window.loadInbox();
+};
+
+window.viewPartnerProfile = function() {
+    if (!window.activeChatPartner) return;
+    if (typeof loadMemoryRoom === 'function' && document.getElementById('memory-room-modal')) {
+        loadMemoryRoom(window.activeChatPartner);
+    } else {
+        window.location.href = `index.html?soul=${encodeURIComponent(window.activeChatPartner)}`;
+    }
+};
+
+window.confirmClearChat = async function() {
+    if (!sessionState.user || !window.activeChatPartner) return;
+    if (!confirm(`Erase all whispers with @${window.activeChatPartner} from the sanctuary? This cannot be undone.`)) return;
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const resp = await fetch(`/api/messages?target=${encodeURIComponent(window.activeChatPartner)}`, {
+            method: 'DELETE',
+            headers
+        });
+        if (resp.ok) {
+            await fetchChatMessages();
+            window.loadInbox();
+        }
+    } catch(e) {
+        console.error("Clear conversation error:", e);
+    }
 };
 
 async function fetchChatMessages() {
@@ -5274,7 +5414,7 @@ async function fetchChatMessages() {
                 document.getElementById('chat-partner-avatar-el').innerHTML = partnerAvatarHtml;
             }
 
-            renderChatMessages(data.messages);
+            renderChatMessages(data.messages || []);
         }
     } catch (err) {
         console.error("Error fetching chat messages:", err);
@@ -5287,21 +5427,60 @@ function renderChatMessages(messages) {
     const isAtBottom = feed.scrollHeight - feed.clientHeight <= feed.scrollTop + 60;
     
     feed.innerHTML = '';
-    if (messages.length === 0) {
-        feed.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-style: italic; font-size: 0.95rem; padding: 3rem 0;">A silence hangs between you. Write a word to break it.</div>';
+    if (!messages || messages.length === 0) {
+        feed.innerHTML = `
+            <div style="text-align: center; color: var(--ink-faded); font-style: italic; font-size: 0.95rem; padding: 4rem 1rem;">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--peach);margin-bottom:0.75rem;">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>
+                </svg>
+                <div>A silence hangs between you. Send a quiet word or a heart to begin.</div>
+            </div>
+        `;
         return;
     }
 
-    messages.forEach(msg => {
+    let lastDate = null;
+
+    messages.forEach((msg, idx) => {
+        const msgDate = new Date(msg.sentAt);
+        const isSent = msg.senderUsername === sessionState.user.username;
+
+        if (!lastDate || (msgDate - lastDate > 4 * 3600 * 1000) || msgDate.toDateString() !== lastDate.toDateString()) {
+            const sep = document.createElement('div');
+            sep.className = 'chat-date-separator';
+            sep.innerHTML = `<span class="chat-date-badge">${formatChatDateSeparator(msgDate)}</span>`;
+            feed.appendChild(sep);
+        }
+        lastDate = msgDate;
+
+        const prevMsg = idx > 0 ? messages[idx - 1] : null;
+        const nextMsg = idx < messages.length - 1 ? messages[idx + 1] : null;
+
+        const sameSenderPrev = prevMsg && prevMsg.senderUsername === msg.senderUsername && (msgDate - new Date(prevMsg.sentAt) < 300000);
+        const sameSenderNext = nextMsg && nextMsg.senderUsername === msg.senderUsername && (new Date(nextMsg.sentAt) - msgDate < 300000);
+
+        let groupClass = '';
+        if (!sameSenderPrev && sameSenderNext) groupClass = 'group-top';
+        else if (sameSenderPrev && sameSenderNext) groupClass = 'group-mid';
+        else if (sameSenderPrev && !sameSenderNext) groupClass = 'group-end';
+        else groupClass = 'group-end';
+
         const row = document.createElement('div');
         row.id = `msg-${msg.id}`;
-        const isSent = msg.senderUsername === sessionState.user.username;
-        row.className = `chat-msg-row ${isSent ? 'sent' : 'received'}`;
-
-        const date = new Date(msg.sentAt);
-        const timeStr = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+        row.className = `chat-msg-row ${isSent ? 'sent' : 'received'} ${groupClass}`;
 
         const parsed = parseMessageBody(msg.body);
+        const timeStr = msgDate.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+        let avatarElHtml = '';
+        if (!isSent) {
+            const showAvatar = !sameSenderNext;
+            const partnerAvatar = (typeof getAvatarHtml === 'function') 
+                ? getAvatarHtml(msg.senderAvatarId) 
+                : `<div class="inbox-avatar-fallback">${msg.senderUsername.substring(0, 2).toUpperCase()}</div>`;
+            avatarElHtml = `<div class="chat-msg-avatar ${showAvatar ? '' : 'avatar-hidden'}">${partnerAvatar}</div>`;
+        }
+
         let replyHtml = '';
         if (parsed.replyTo) {
             replyHtml = `
@@ -5311,54 +5490,86 @@ function renderChatMessages(messages) {
                 </div>
             `;
         }
-        const reactionHtml = parsed.reaction 
-            ? `<div class="chat-bubble-reaction-badge" onclick="event.stopPropagation(); window.toggleMessageReaction('${msg.id}')">${parsed.reaction}</div>`
-            : '';
-        const escapedTextForParam = parsed.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+        let bubbleContent = '';
+        if (parsed.isHeart || parsed.text === 'heart') {
+            bubbleContent = `
+                <div style="display:flex; align-items:center; justify-content:center; padding: 0.2rem 0;">
+                    <svg viewBox="0 0 24 24" width="42" height="42" fill="var(--peach)" style="filter: drop-shadow(0 2px 8px rgba(194,91,116,0.35));">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            `;
+        } else {
+            bubbleContent = `
+                ${replyHtml}
+                <div class="chat-bubble-text">${escapeHTML(parsed.text)}</div>
+            `;
+        }
+
+        let reactionBadgeHtml = '';
+        if (parsed.reaction === 'heart') {
+            reactionBadgeHtml = `
+                <div class="chat-bubble-reaction-badge" onclick="event.stopPropagation(); window.toggleMessageReaction('${msg.id}')" title="Heart reaction">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="var(--peach)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+            `;
+        }
+
+        const escapedForParam = (parsed.text || 'heart').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const unsendBtnHtml = isSent ? `
+            <button class="btn-bubble-action btn-bubble-unsend" onclick="window.unsendMessage('${msg.id}')" title="Unsend Whisper" aria-label="Unsend">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+        ` : '';
+
+        const isLastMsg = idx === messages.length - 1;
+        let seenStatusHtml = '';
+        if (isSent && isLastMsg) {
+            seenStatusHtml = `<div class="chat-msg-seen-status ${msg.isRead ? 'seen' : ''}">${msg.isRead ? 'Seen' : 'Delivered'}</div>`;
+        }
 
         row.innerHTML = `
-            <div class="chat-bubble" ondblclick="window.toggleMessageReaction('${msg.id}')">
-                ${replyHtml}
-                <div class="chat-bubble-text" style="word-break: break-word; font-family: inherit;">${escapeHTML(parsed.text)}</div>
-                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem; margin-top: 0.15rem;">
-                    <span class="chat-msg-time">${timeStr}</span>
-                    ${isSent ? `<span class="chat-msg-status ${msg.isRead ? 'read' : 'unread'}" title="${msg.isRead ? 'Read' : 'Sent'}">${msg.isRead ? '✦' : '✧'}</span>` : ''}
+            ${avatarElHtml}
+            <div class="chat-bubble-container">
+                <div class="chat-bubble-actions">
+                    <button class="btn-bubble-action" onclick="window.toggleMessageReaction('${msg.id}')" title="Heart" aria-label="Heart reaction">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    </button>
+                    <button class="btn-bubble-action" onclick="window.setReplyTarget('${msg.id}', '${escapeHTML(msg.senderUsername)}', '${escapedForParam}')" title="Reply" aria-label="Reply">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
+                    </button>
+                    ${unsendBtnHtml}
                 </div>
-                ${reactionHtml}
+                <div class="chat-bubble" ondblclick="window.handleBubbleDoubleClick('${msg.id}', this)" title="${timeStr}">
+                    ${bubbleContent}
+                    ${reactionBadgeHtml}
+                </div>
+                ${seenStatusHtml}
             </div>
-            <button class="chat-msg-reply-trigger" onclick="window.setReplyTarget('${msg.id}', '${escapeHTML(msg.senderUsername)}', '${escapedTextForParam}')" title="Reply">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="9 17 4 12 9 7"></polyline>
-                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
-                </svg>
-            </button>
         `;
+
         feed.appendChild(row);
 
         const bubble = row.querySelector('.chat-bubble');
         if (bubble) {
-            let startX = 0;
-            let currentX = 0;
-            let isSwiping = false;
-
+            let startX = 0, currentX = 0, isSwiping = false;
             bubble.addEventListener('touchstart', (e) => {
                 startX = e.touches[0].clientX;
                 bubble.style.transition = 'none';
             }, { passive: true });
-
             bubble.addEventListener('touchmove', (e) => {
                 currentX = e.touches[0].clientX;
                 const diffX = currentX - startX;
                 if (diffX > 0) {
                     isSwiping = true;
-                    bubble.style.transform = `translateX(${Math.min(diffX, 60)}px)`;
+                    bubble.style.transform = `translateX(${Math.min(diffX, 55)}px)`;
                 }
             }, { passive: true });
-
             bubble.addEventListener('touchend', () => {
                 bubble.style.transition = 'transform 0.25s cubic-bezier(0.1, 0.8, 0.2, 1)';
                 const diffX = currentX - startX;
-                if (isSwiping && diffX > 45) {
+                if (isSwiping && diffX > 40) {
                     window.setReplyTarget(msg.id, msg.senderUsername, parsed.text);
                     if (window.triggerHaptic) window.triggerHaptic('light');
                 }
@@ -5374,6 +5585,20 @@ function renderChatMessages(messages) {
         feed.scrollTop = feed.scrollHeight;
     }
 }
+
+window.popHeartOnBubble = function(bubbleEl) {
+    if (!bubbleEl) return;
+    const pop = document.createElement('div');
+    pop.className = 'chat-heart-pop-anim';
+    pop.innerHTML = `<svg viewBox="0 0 24 24" width="48" height="48" fill="var(--peach)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    bubbleEl.appendChild(pop);
+    setTimeout(() => pop.remove(), 750);
+};
+
+window.handleBubbleDoubleClick = function(msgId, bubbleEl) {
+    window.popHeartOnBubble(bubbleEl);
+    window.toggleMessageReaction(msgId, 'heart');
+};
 
 window.clearReplyTarget = function() {
     window.activeChatReplyTarget = null;
@@ -5404,8 +5629,8 @@ window.scrollToParentMessage = function(msgId) {
     }
 };
 
-window.toggleMessageReaction = async function(msgId) {
-    if (!sessionState.user) return;
+window.toggleMessageReaction = async function(msgId, forceReaction) {
+    if (!sessionState.user || !window.activeChatPartner) return;
     try {
         const headers = {
             'X-Auth-Username': sessionState.user.username,
@@ -5416,18 +5641,24 @@ window.toggleMessageReaction = async function(msgId) {
             const data = await response.json();
             const msg = data.messages.find(m => m.id === msgId);
             if (msg) {
-                let parsedText = '', replyTo = null, reaction = null;
-                try {
-                    const b = JSON.parse(msg.body);
-                    parsedText = b.text || ''; replyTo = b.replyTo || null; reaction = b.reaction || null;
-                } catch(e) { parsedText = msg.body; }
-                const newReaction = (reaction === '❤️') ? null : '❤️';
-                const updatedBody = JSON.stringify({ text: parsedText, replyTo, reaction: newReaction });
+                const parsed = parseMessageBody(msg.body);
+                let newReaction = null;
+                if (forceReaction) {
+                    newReaction = forceReaction;
+                } else {
+                    newReaction = parsed.reaction === 'heart' ? null : 'heart';
+                }
+                const updatedBody = JSON.stringify({
+                    text: parsed.text,
+                    replyTo: parsed.replyTo,
+                    reaction: newReaction,
+                    isHeart: parsed.isHeart
+                });
                 
                 const patchResp = await fetch('/api/messages', {
                     method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json', 'X-Auth-Username': sessionState.user.username, 'X-Auth-Password-Hash': sessionState.user.passwordHash },
-                    body: JSON.stringify({ messageId: msgId, newBody: updatedBody })
+                    headers: { 'Content-Type': 'application/json', ...headers },
+                    body: JSON.stringify({ messageId: msgId, newBody: updatedBody, reaction: newReaction })
                 });
                 if (patchResp.ok) {
                     if (window.triggerHaptic) window.triggerHaptic('selection');
@@ -5438,13 +5669,72 @@ window.toggleMessageReaction = async function(msgId) {
     } catch (err) { console.error("Error toggling reaction:", err); }
 };
 
+window.handleComposerInput = function(textarea) {
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+
+    const hasText = textarea.value.trim().length > 0;
+    const heartBtn = document.getElementById('btn-composer-heart');
+    const sendBtn = document.getElementById('btn-chat-send');
+    if (heartBtn && sendBtn) {
+        if (hasText) {
+            heartBtn.style.display = 'none';
+            sendBtn.style.display = 'block';
+        } else {
+            heartBtn.style.display = 'flex';
+            sendBtn.style.display = 'none';
+        }
+    }
+};
+
+window.handleComposerKey = function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        window.sendDirectMessage();
+    }
+};
+
+window.sendQuickHeart = async function() {
+    if (!sessionState.user || !window.activeChatPartner) return;
+    const heartBtn = document.getElementById('btn-composer-heart');
+    if (heartBtn) heartBtn.style.transform = 'scale(1.35)';
+    setTimeout(() => { if (heartBtn) heartBtn.style.transform = ''; }, 200);
+
+    const heartPayload = JSON.stringify({
+        text: 'heart',
+        isHeart: true,
+        replyTo: window.activeChatReplyTarget || null
+    });
+    window.clearReplyTarget();
+
+    try {
+        const response = await fetch('/api/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Auth-Username': sessionState.user.username,
+                'X-Auth-Password-Hash': sessionState.user.passwordHash
+            },
+            body: JSON.stringify({ recipientUsername: window.activeChatPartner, messageText: heartPayload })
+        });
+        if (response.ok) {
+            if (window.triggerHaptic) window.triggerHaptic('light');
+            await fetchChatMessages();
+            window.loadInbox();
+        }
+    } catch(err) {
+        console.error("Error sending quick heart:", err);
+    }
+};
+
 window.sendDirectMessage = async function() {
     if (!sessionState.user || !window.activeChatPartner) return;
     const textarea = document.getElementById('chat-input-textarea');
     if (!textarea) return;
     const text = textarea.value.trim();
     if (!text) return;
-    const sendBtn = document.querySelector('.btn-chat-send');
+    const sendBtn = document.getElementById('btn-chat-send');
     if (sendBtn) sendBtn.disabled = true;
 
     let finalBody = text;
@@ -5465,6 +5755,8 @@ window.sendDirectMessage = async function() {
         if (response.ok) {
             window.clearReplyTarget();
             textarea.value = '';
+            textarea.style.height = '24px';
+            window.handleComposerInput(textarea);
             if (window.triggerHaptic) window.triggerHaptic('light');
             await fetchChatMessages();
             window.loadInbox();
@@ -5476,6 +5768,91 @@ window.sendDirectMessage = async function() {
     } finally {
         if (sendBtn) sendBtn.disabled = false;
     }
+};
+
+window.unsendMessage = async function(msgId) {
+    if (!sessionState.user) return;
+    if (!confirm("Unsend whisper? It will be removed for everyone in the conversation.")) return;
+    try {
+        const headers = {
+            'X-Auth-Username': sessionState.user.username,
+            'X-Auth-Password-Hash': sessionState.user.passwordHash
+        };
+        const resp = await fetch(`/api/messages?messageId=${encodeURIComponent(msgId)}`, {
+            method: 'DELETE',
+            headers
+        });
+        if (resp.ok) {
+            if (window.triggerHaptic) window.triggerHaptic('light');
+            await fetchChatMessages();
+            window.loadInbox();
+        } else {
+            alert("Could not unsend whisper.");
+        }
+    } catch(e) {
+        console.error("Unsend error:", e);
+    }
+};
+
+window.openNewWhisperModal = function() {
+    const modal = document.getElementById('new-whisper-modal');
+    const input = document.getElementById('new-whisper-search-input');
+    const results = document.getElementById('new-whisper-results-el');
+    if (modal) {
+        modal.classList.add('active');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
+        if (results) results.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--ink-faded); font-size:0.85rem; font-style:italic;">Type a pen name or username to seek a soul...</div>';
+    }
+};
+
+window.closeNewWhisperModal = function() {
+    const modal = document.getElementById('new-whisper-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.handleNewWhisperSearch = function(query) {
+    if (newWhisperSearchTimer) clearTimeout(newWhisperSearchTimer);
+    const results = document.getElementById('new-whisper-results-el');
+    if (!query || query.trim().length === 0) {
+        if (results) results.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--ink-faded); font-size:0.85rem; font-style:italic;">Type a pen name or username to seek a soul...</div>';
+        return;
+    }
+
+    newWhisperSearchTimer = setTimeout(async () => {
+        try {
+            const resp = await fetch(`/api/users?q=${encodeURIComponent(query.trim())}`);
+            if (resp.ok) {
+                const data = await resp.json();
+                const users = (data.users || []).filter(u => !sessionState.user || u.username !== sessionState.user.username);
+                if (users.length === 0) {
+                    results.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--ink-faded); font-size:0.85rem; font-style:italic;">No wandering soul found with that name.</div>';
+                    return;
+                }
+                results.innerHTML = users.map(u => {
+                    const avatarHtml = (typeof getAvatarHtml === 'function') ? getAvatarHtml(u.avatarId) : `<div class="inbox-avatar-fallback">${(u.displayName || u.username).substring(0, 2).toUpperCase()}</div>`;
+                    return `
+                        <div class="new-whisper-user-item" onclick="window.selectNewWhisperUser('${escapeHTML(u.username)}')">
+                            <div class="inbox-avatar">${avatarHtml}</div>
+                            <div style="flex:1; min-width:0;">
+                                <div style="font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:600; color:var(--ink); line-height:1.2;">${escapeHTML(u.displayName || u.username)}</div>
+                                <div style="font-size:0.78rem; color:var(--ink-faded);">@${escapeHTML(u.username)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        } catch(e) {
+            console.error("Error searching souls for whisper:", e);
+        }
+    }, 250);
+};
+
+window.selectNewWhisperUser = function(username) {
+    window.closeNewWhisperModal();
+    window.openChat(username);
 };
 
 window.startChatFromProfile = function() {
@@ -5497,13 +5874,10 @@ window.initiatePrivateChat = function() {
     window.startChatFromProfile();
 };
 
-// DM Real-time Notifications Polling
 window.startDMPolling = function() {
     window.stopDMPolling();
-    
-    // Poll unread badge counts & inbox lists
     pollDMUpdates();
-    dmInterval = setInterval(pollDMUpdates, 12000); // Poll every 12 seconds
+    dmInterval = setInterval(pollDMUpdates, 12000);
 };
 
 window.stopDMPolling = function() {
@@ -5521,15 +5895,11 @@ async function pollDMUpdates() {
             'X-Auth-Username': sessionState.user.username,
             'X-Auth-Password-Hash': sessionState.user.passwordHash
         };
-        
-        // 1. Fetch Inbox list to check for any unread counts
         const response = await fetch('/api/messages?list=true', { headers });
         if (response.ok) {
             const data = await response.json();
-            
-            // Calculate total unread DMs
             let totalUnread = 0;
-            data.inbox.forEach(conv => {
+            (data.inbox || []).forEach(conv => {
                 totalUnread += conv.unreadCount || 0;
             });
 
@@ -5543,11 +5913,15 @@ async function pollDMUpdates() {
                 }
             }
 
-            // If we are currently inside the Direct Messages view, update active feeds
             if (window.location.pathname.includes('messages.html') || location.hash === '#messages') {
-                renderInboxList(data.inbox);
-                
-                // If active chat partner is loaded, fetch messages stream as well
+                window.cachedInboxList = (data.inbox || []).map(item => {
+                    const parsed = parseMessageBody(item.body);
+                    return { ...item, body: parsed.text, isHeart: parsed.isHeart };
+                });
+                const searchInput = document.getElementById('chat-search-input-el');
+                if (!searchInput || !searchInput.value.trim()) {
+                    renderInboxList(window.cachedInboxList);
+                }
                 if (window.activeChatPartner) {
                     await fetchChatMessages();
                 }
@@ -5557,7 +5931,6 @@ async function pollDMUpdates() {
         console.error("Error polling DMs:", err);
     }
 }
-
 
 // --- Web Push Notifications Subscription ---
 function urlBase64ToUint8Array(base64String) {

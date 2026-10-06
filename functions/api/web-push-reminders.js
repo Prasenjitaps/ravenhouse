@@ -55,7 +55,7 @@ export async function onRequestPost(context) {
                     db,
                     env,
                     row.username,
-                    "The Writing Desk Call 📜",
+                    "The Writing Desk Call",
                     randomPrompt,
                     { type: 'writing_reminder' }
                 );

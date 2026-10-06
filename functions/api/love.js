@@ -32,11 +32,17 @@ export async function onRequestGet(context) {
     }
 
     try {
-        await ensureCountersTable(db);
-
-        const row = await db.prepare(`
-            SELECT count FROM site_counters WHERE key = 'fateha_love'
-        `).first();
+        let row;
+        try {
+            row = await db.prepare(`
+                SELECT count FROM site_counters WHERE key = 'fateha_love'
+            `).first();
+        } catch (dbErr) {
+            await ensureCountersTable(db);
+            row = await db.prepare(`
+                SELECT count FROM site_counters WHERE key = 'fateha_love'
+            `).first();
+        }
 
         const count = row && typeof row.count === 'number' ? row.count : 136;
 
@@ -44,7 +50,7 @@ export async function onRequestGet(context) {
             status: 200,
             headers: {
                 'Content-Type': 'application/json',
-                'Cache-Control': 'public, max-age=5'
+                'Cache-Control': 'public, max-age=10, stale-while-revalidate=30'
             }
         });
     } catch (err) {
@@ -67,8 +73,6 @@ export async function onRequestPost(context) {
     }
 
     try {
-        await ensureCountersTable(db);
-
         let amount = 1;
         try {
             const body = await request.json();
@@ -77,18 +81,33 @@ export async function onRequestPost(context) {
             }
         } catch (_) {}
 
-        // Atomically increment the global counter
-        await db.prepare(`
-            UPDATE site_counters
-            SET count = count + ?
-            WHERE key = 'fateha_love'
-        `).bind(amount).run();
+        // Atomically increment the global counter; self-heal table only if missing
+        let row = null;
+        try {
+            row = await db.prepare(`
+                UPDATE site_counters
+                SET count = count + ?
+                WHERE key = 'fateha_love'
+                RETURNING count
+            `).bind(amount).first();
+        } catch (dbErr) {
+            await ensureCountersTable(db);
+            row = await db.prepare(`
+                UPDATE site_counters
+                SET count = count + ?
+                WHERE key = 'fateha_love'
+                RETURNING count
+            `).bind(amount).first();
+        }
 
-        const row = await db.prepare(`
-            SELECT count FROM site_counters WHERE key = 'fateha_love'
-        `).first();
-
-        const count = row && typeof row.count === 'number' ? row.count : 136;
+        // Fallback fetch if RETURNING was unsupported or yielded empty
+        let count = row && typeof row.count === 'number' ? row.count : null;
+        if (count === null) {
+            const fallbackRow = await db.prepare(`
+                SELECT count FROM site_counters WHERE key = 'fateha_love'
+            `).first();
+            count = fallbackRow && typeof fallbackRow.count === 'number' ? fallbackRow.count : 136;
+        }
 
         return new Response(JSON.stringify({ success: true, count }), {
             status: 200,

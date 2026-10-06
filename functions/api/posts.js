@@ -36,17 +36,22 @@ async function verifySessionToken(username, token, secret) {
     }
 }
 
-async function getAuthUser(request, db, env) {
+async function getAuthUsername(request, env) {
     const username = request.headers.get('X-Auth-Username');
     const token = request.headers.get('X-Auth-Password-Hash');
     if (!username || !token) return null;
     
     const secret = (env && env.SESSION_SECRET) || "the_quiet_raven_secret_key_2026";
     const isValid = await verifySessionToken(username, token, secret);
-    if (!isValid) return null;
+    return isValid ? username.trim().toLowerCase() : null;
+}
+
+async function getAuthUser(request, db, env) {
+    const username = await getAuthUsername(request, env);
+    if (!username) return null;
     
     const user = await db.prepare("SELECT username, display_name FROM users WHERE username = ?")
-        .bind(username.trim().toLowerCase())
+        .bind(username)
         .first();
     return user;
 }
@@ -63,8 +68,7 @@ export async function onRequestGet(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db, env);
-        const viewerUsername = user ? user.username : null;
+        const viewerUsername = await getAuthUsername(request, env);
 
         const url = new URL(request.url);
         const authorFilter = url.searchParams.get("author");
@@ -143,9 +147,16 @@ export async function onRequestGet(context) {
             timestamp: row.created_at
         }));
 
+        const cacheHeader = viewerUsername || bookmarkedFilter
+            ? 'private, max-age=5, stale-while-revalidate=30'
+            : 'public, max-age=20, stale-while-revalidate=60';
+
         return new Response(JSON.stringify({ posts }), {
             status: 200,
-            headers: { 'Content-Type': 'application/json' }
+            headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': cacheHeader
+            }
         });
 
     } catch (err) {
