@@ -1,0 +1,108 @@
+# Raven House — Modern Architecture Roadmap
+
+A phased, zero-downtime evolution plan transitioning Raven House from a monolithic HTML/JS structure into a high-performance, modular modern frontend stack while preserving its bespoke literary identity, Cloudflare edge backend, and zero-emoji aesthetic.
+
+---
+
+## Architectural Evolution Overview
+
+| Aspect | Legacy State (Monolith) | Target Architecture |
+| :--- | :--- | :--- |
+| **Build & Bundler** | None (direct static file serving) | **Vite** (HMR, tree-shaking, minified production assets) |
+| **Markup Structure** | 1,750+ line `index.html` + duplicate `messages.html` | Clean entry layouts + reusable components/islands |
+| **JavaScript** | Single 7,200+ line `app.js` with global functions | Modular ES6 feature modules (`src/core/`, `src/features/`) |
+| **Styling** | 8,000+ line monolithic `style.css` | Design token system + scoped component stylesheets |
+| **State Management** | Ad-hoc globals & manual DOM class toggling | Centralized reactive state store |
+| **Hosting & Backend** | Cloudflare Pages + D1 (SQL) + R2 Storage | Cloudflare Pages (`dist/`) + D1 + R2 + Edge Caching |
+
+---
+
+## Phase 1: Vite + Modular ES6 Architecture *(Completed)*
+
+### Objectives
+* Establish a modern, lightning-fast developer toolchain without altering user-facing features or breaking Cloudflare Pages deployments.
+* Decouple core runtime services (API client, theme engine, Substack features) from monolithic global script scope into organized ES6 modules.
+* Support multi-page bundling (`index.html` and `messages.html`) while keeping full backward compatibility with existing HTML `onclick` handlers.
+
+### Key Deliverables
+* **Vite Toolchain:** Configured [`vite.config.js`](file:///e:/Raven%20House/vite.config.js) and added development/production scripts in [`package.json`](file:///e:/Raven%20House/package.json).
+* **Modular Core (`src/`):**
+  * [`src/core/api.js`](file:///e:/Raven%20House/src/core/api.js): Centralized API client with automatic session authentication headers and error handling.
+  * [`src/core/theme.js`](file:///e:/Raven%20House/src/core/theme.js): Celestial Day/Night theme switcher with micro-sound cues and responsive pill button syncing.
+  * [`src/features/substack.js`](file:///e:/Raven%20House/src/features/substack.js): Publication Dispatches newsletter subscription, Reading Time calculation, Restack with note, and Author Subscribe suite.
+  * [`src/main.js`](file:///e:/Raven%20House/src/main.js): Unified application entry point.
+* **Developer Workflow Commands:**
+  * `npm run dev`: Instant local development server with Hot Module Replacement.
+  * `npm run build`: Production build with tree-shaking and minification (`dist/`).
+  * `npm run preview`: Local preview of the production bundle.
+  * `npm run pages:dev`: Local Cloudflare Pages preview with Wrangler.
+
+---
+
+## Phase 2: Feature De-Monolithization & Shared UI Components
+
+### Objectives
+* Dismantle the remaining 7,000+ lines in `app.js` into focused, single-responsibility feature directories.
+* Eliminate HTML code duplication between `index.html` and `messages.html` (shared header navbar, auth modal, profile modal, ticker ribbon).
+* Extract reusable DOM component templates to prevent markup drift.
+
+### Detailed Scope & Milestones
+1. **Feature Module Extraction:**
+   * `src/features/feed/`: Feed fetching, category filtering (`poetry`, `journal`, `creation`, `postcard`), bookmarking, liking.
+   * `src/features/writer/`: Writing Desk parchment editor, daily spark prompt application, vintage postcard crafter with wax seal.
+   * `src/features/whispers/`: Direct messages feed, inbox polling, conversations list, soul dossier modal.
+   * `src/features/circles/`: Reading room directory, circle creation modal, member management.
+   * `src/features/celebration/`: Birthday countdown ticker, floating wishes canvas, ambient petal animation.
+2. **Component Templates & Deduplication:**
+   * Create template partials for the two-tier navigation bar, user authentication modal, profile settings modal, and notification dropdown.
+   * Unify `index.html` and `messages.html` so changes to the navigation or theme toggle propagate everywhere automatically.
+
+---
+
+## Phase 3: Interactive Islands (React / Preact Migration)
+
+### Objectives
+* Introduce component-driven UI for high-interaction views that suffer from manual DOM state mutation.
+* Retain ultra-fast static HTML for content-heavy reading rooms and editorial feeds to maintain optimal First Contentful Paint (FCP).
+
+### Detailed Scope & Milestones
+1. **Adopting Preact / React for Heavy Interactive Islands:**
+   * **Island 1: Whispers Direct Messaging:** Convert conversation feed, live input bar, reply quote state, and soul dossier into reactive components.
+   * **Island 2: Writing Desk & Postcard Crafter:** Replace manual DOM element lookups with reactive form state, live character/word count, typography selector, and preview rendering.
+   * **Island 3: Comments & Echoes Thread:** Reactive echo submission, optimistic updates, and instant deletion without full feed reload.
+2. **Unified Reactive Store:**
+   * Centralize current user session, unread whispers count, unread breeze notifications, and active draft state.
+
+---
+
+## Phase 4: Design System & Styling Modernization (Tailwind / CSS Tokens)
+
+### Objectives
+* Modularize the 8,000-line `style.css` without compromising Raven House’s bespoke literary, warm parchment, and velvet midnight identity.
+* Prevent generic "cookie-cutter" utility styling by enforcing custom design tokens.
+
+### Detailed Scope & Milestones
+1. **Design Token Hierarchy:**
+   * `src/styles/tokens.css`: Core variables for `--bg-base`, `--bg-surface`, `--peach`, `--ink`, typography stacks (`Cormorant Garamond`, `EB Garamond`, `Inter`), and elevation shadows.
+   * Scoped stylesheets: `feed.css`, `reader.css`, `writer.css`, `whispers.css`, `modals.css`.
+2. **Tailwind Migration Strategy:**
+   * Configure Tailwind v4 with a custom `@theme` mapped directly to Raven House tokens:
+     * Colors: `parchment`, `velvet-deep`, `peach`, `peach-pale`, `rose-border`.
+     * Fonts: `font-serif` (`EB Garamond`), `font-display` (`Cormorant Garamond`), `font-mono` (`Special Elite`).
+   * Migrate utility classes gradually, ensuring all literary textures, grain overlays, and micro-animations remain intact.
+
+---
+
+## Phase 5: Edge Optimization, Testing & CI/CD Pipeline
+
+### Objectives
+* Ensure rock-solid stability, zero regressions on Cloudflare D1/R2, and automated deployment verification.
+
+### Detailed Scope & Milestones
+1. **Automated Testing Suite:**
+   * Unit tests (Vitest) for token validation, session HMAC verification, and Substack reading-time calculators.
+   * Integration tests for D1 API endpoints (`posts`, `auth`, `messages`, `notifications`).
+2. **CI/CD & Cloudflare Deployment:**
+   * Automated build check on Git push (`npm run build`).
+   * Cloudflare Pages GitHub integration deploying `dist/` with attached D1 database bindings.
+   * Automated edge caching headers (`stale-while-revalidate`) tuned for sub-50ms global response times.
