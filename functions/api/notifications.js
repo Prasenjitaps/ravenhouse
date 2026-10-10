@@ -74,11 +74,11 @@ export async function onRequestGet(context) {
                    p.title as post_title,
                    w.message as wish_text
             FROM notifications n
-            LEFT JOIN users u ON n.sender_username = u.username
+            LEFT JOIN users u ON LOWER(n.sender_username) = LOWER(u.username)
             LEFT JOIN posts p ON n.post_id = p.id
             LEFT JOIN birthday_wishes w ON (n.type = 'wish' AND n.post_id = w.id)
-            WHERE n.recipient_username = ?
-               OR (n.recipient_username IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
+            WHERE LOWER(n.recipient_username) = ?
+               OR (LOWER(n.recipient_username) IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
             ORDER BY n.created_at DESC
             LIMIT 50
         `;
@@ -141,12 +141,22 @@ export async function onRequestPost(context) {
                     headers: { 'Content-Type': 'application/json' }
                 });
             }
-            await db.prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND recipient_username = ?")
-                .bind(id, usernameLower)
+            await db.prepare(`
+                UPDATE notifications 
+                SET is_read = 1 
+                WHERE id = ? 
+                  AND (LOWER(recipient_username) = ? OR (LOWER(recipient_username) IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore')))
+            `)
+                .bind(id, usernameLower, usernameLower)
                 .run();
         } else if (action === 'mark_all_read') {
-            await db.prepare("UPDATE notifications SET is_read = 1 WHERE recipient_username = ?")
-                .bind(usernameLower)
+            await db.prepare(`
+                UPDATE notifications 
+                SET is_read = 1 
+                WHERE LOWER(recipient_username) = ? 
+                   OR (LOWER(recipient_username) IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
+            `)
+                .bind(usernameLower, usernameLower)
                 .run();
         } else {
             return new Response(JSON.stringify({ error: "Invalid action." }), {
@@ -180,17 +190,20 @@ export async function onRequestDelete(context) {
     }
 
     try {
-        const user = await getAuthUser(request, db, env);
-        if (!user) {
+        const usernameLower = await getAuthUsername(request, env);
+        if (!usernameLower) {
             return new Response(JSON.stringify({ error: "Unauthorized." }), {
                 status: 401,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
 
-        const usernameLower = user.username.trim().toLowerCase();
-        await db.prepare("DELETE FROM notifications WHERE recipient_username = ?")
-            .bind(usernameLower)
+        await db.prepare(`
+            DELETE FROM notifications 
+            WHERE LOWER(recipient_username) = ?
+               OR (LOWER(recipient_username) IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
+        `)
+            .bind(usernameLower, usernameLower)
             .run();
 
         return new Response(JSON.stringify({ success: true }), {

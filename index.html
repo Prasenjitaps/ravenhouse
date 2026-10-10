@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raven House | A Place to Rest, Read, and Write</title>
     <meta name="description" content="Raven House is a quiet home for people who write, read, and need somewhere to be still. Come in.">
-    <link rel="stylesheet" href="style.css?v=20261003_night">
+    <link rel="stylesheet" href="style.css?v=20261010_audit">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,14 @@
                 var s = localStorage.getItem('raven_night_mode');
                 if (s === 'true' || (s === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark-mode');
+                    var obs = new MutationObserver(function() {
+                        if (document.body) {
+                            document.body.classList.remove('light-mode');
+                            document.body.classList.add('dark-mode');
+                            obs.disconnect();
+                        }
+                    });
+                    obs.observe(document.documentElement, { childList: true });
                 }
             } catch(e) {}
         })();
@@ -1716,6 +1724,6 @@ And the smell of damp pine.</div>
         </div>
     </footer>
 
-    <script src="app.js?v=20261003_night"></script>
+    <script src="app.js?v=20261010_audit"></script>
 </body>
 </html>

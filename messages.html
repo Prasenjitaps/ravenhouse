@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raven House · Whispers & Direct Messages</title>
     <meta name="description" content="Exchange quiet whispers and private correspondence in Raven House.">
-    <link rel="stylesheet" href="style.css?v=20261003_night">
+    <link rel="stylesheet" href="style.css?v=20261010_audit">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
@@ -15,6 +15,14 @@
                 var s = localStorage.getItem('raven_night_mode');
                 if (s === 'true' || (s === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark-mode');
+                    var obs = new MutationObserver(function() {
+                        if (document.body) {
+                            document.body.classList.remove('light-mode');
+                            document.body.classList.add('dark-mode');
+                            obs.disconnect();
+                        }
+                    });
+                    obs.observe(document.documentElement, { childList: true });
                 }
             } catch(e) {}
         })();
@@ -413,7 +421,7 @@
                 <div class="profile-hero-card">
                     <div class="profile-hero-avatar-wrapper">
                         <div class="profile-avatar-icon-large" id="profile-modal-avatar-el"></div>
-                        <button class="btn-change-avatar" onclick="toggleAvatarEditor()" title="Change Representation">
+                        <button class="btn-change-avatar" onclick="window.location.href='index.html#profile'" title="Change Representation in Sanctuary">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                         </button>
                     </div>
@@ -423,10 +431,12 @@
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: center;">
-                    <button class="btn-nav-auth" onclick="logout()" style="color: var(--error); border-color: var(--error);">Leave the House (Sign Out)</button>
+                    <button class="btn-nav-auth" onclick="performLogout()" style="color: var(--error); border-color: var(--error);">Leave the House (Sign Out)</button>
                 </div>
             </div>
         </div>
+    </div>
+
     <!-- Modal: New Whisper Modal -->
     <div class="modal" id="new-whisper-modal">
         <div class="glass modal-content new-whisper-modal-content">
@@ -442,6 +452,8 @@
                 <!-- Populated dynamically via JS -->
             </div>
         </div>
+    </div>
+
     <!-- Modal: Partner Soul Dossier Modal -->
     <div class="modal" id="partner-dossier-modal">
         <div class="glass modal-content font-serif partner-dossier-modal-content">
@@ -481,6 +493,6 @@
     </div>
 
     <!-- Application Script -->
-    <script src="app.js?v=20261003_night"></script>
+    <script src="app.js?v=20261010_audit"></script>
 </body>
 </html>

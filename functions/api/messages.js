@@ -93,22 +93,25 @@ export async function onRequestGet(context) {
                     u.avatar_id,
                     m.body AS last_message,
                     m.created_at AS last_message_timestamp,
-                    (SELECT COUNT(*) FROM direct_messages WHERE sender_username = u.username AND recipient_username = ? AND is_read = 0) AS unread_count
-                FROM users u
-                JOIN (
+                    (SELECT COUNT(*) FROM direct_messages WHERE LOWER(sender_username) = LOWER(u.username) AND LOWER(recipient_username) = ? AND is_read = 0) AS unread_count
+                FROM (
                     SELECT 
-                        CASE WHEN sender_username = ? THEN recipient_username ELSE sender_username END AS chat_partner,
+                        CASE WHEN LOWER(sender_username) = ? THEN LOWER(recipient_username) ELSE LOWER(sender_username) END AS chat_partner,
                         MAX(created_at) AS max_time
                     FROM direct_messages
-                    WHERE sender_username = ? OR recipient_username = ?
+                    WHERE LOWER(sender_username) = ? OR LOWER(recipient_username) = ?
                     GROUP BY chat_partner
-                ) active_chats ON u.username = active_chats.chat_partner
+                ) active_chats
+                JOIN users u ON LOWER(u.username) = active_chats.chat_partner
                 JOIN direct_messages m ON m.created_at = active_chats.max_time
+                   AND ((LOWER(m.sender_username) = ? AND LOWER(m.recipient_username) = active_chats.chat_partner)
+                     OR (LOWER(m.sender_username) = active_chats.chat_partner AND LOWER(m.recipient_username) = ?))
+                GROUP BY u.username
                 ORDER BY m.created_at DESC
             `;
             
             const { results } = await db.prepare(query)
-                .bind(selfLower, selfLower, selfLower, selfLower)
+                .bind(selfLower, selfLower, selfLower, selfLower, selfLower, selfLower)
                 .all();
 
             const inbox = results.map(row => ({
@@ -131,15 +134,17 @@ export async function onRequestGet(context) {
             const targetLower = targetUsername.trim().toLowerCase();
 
             // Mark messages from target to self as read
-            await db.prepare("UPDATE direct_messages SET is_read = 1 WHERE sender_username = ? AND recipient_username = ? AND is_read = 0")
+            await db.prepare("UPDATE direct_messages SET is_read = 1 WHERE LOWER(sender_username) = ? AND LOWER(recipient_username) = ? AND is_read = 0")
                 .bind(targetLower, selfLower)
                 .run();
 
             const query = `
-                SELECT * FROM direct_messages
-                WHERE (sender_username = ? AND recipient_username = ?)
-                   OR (sender_username = ? AND recipient_username = ?)
-                ORDER BY created_at ASC
+                SELECT m.*, u.avatar_id AS sender_avatar_id
+                FROM direct_messages m
+                LEFT JOIN users u ON LOWER(m.sender_username) = LOWER(u.username)
+                WHERE (LOWER(m.sender_username) = ? AND LOWER(m.recipient_username) = ?)
+                   OR (LOWER(m.sender_username) = ? AND LOWER(m.recipient_username) = ?)
+                ORDER BY m.created_at ASC
             `;
 
             const { results } = await db.prepare(query)
@@ -150,13 +155,14 @@ export async function onRequestGet(context) {
                 id: row.id,
                 senderUsername: row.sender_username,
                 recipientUsername: row.recipient_username,
+                senderAvatarId: row.sender_avatar_id,
                 body: row.body,
                 sentAt: row.created_at,
                 isRead: row.is_read === 1
             }));
 
             // Fetch partner details
-            const partner = await db.prepare("SELECT username, display_name, avatar_id FROM users WHERE username = ?")
+            const partner = await db.prepare("SELECT username, display_name, avatar_id FROM users WHERE LOWER(username) = ?")
                 .bind(targetLower)
                 .first();
 
@@ -247,13 +253,28 @@ export async function onRequestPost(context) {
         // Send Web Push notification to recipient
         try {
             const senderName = user.display_name || selfLower;
+            let previewText = messageText.trim();
+            try {
+                if (previewText.startsWith('{') && previewText.endsWith('}')) {
+                    const parsed = JSON.parse(previewText);
+                    if (parsed.isHeart || parsed.text === 'heart') {
+                        previewText = 'sent a gentle heart.';
+                    } else if (parsed.text) {
+                        previewText = `whispered: "${parsed.text.substring(0, 40)}${parsed.text.length > 40 ? '...' : ''}"`;
+                    }
+                } else {
+                    previewText = `whispered: "${previewText.substring(0, 40)}${previewText.length > 40 ? '...' : ''}"`;
+                }
+            } catch (_) {
+                previewText = `whispered a quiet note.`;
+            }
             
             await sendWebPushNotification(
                 db,
                 env,
                 targetLower,
                 'New whisper received',
-                `${senderName} whispered: "${messageText.trim().substring(0, 40)}${messageText.trim().length > 40 ? '...' : ''}"`,
+                `${senderName} ${previewText}`,
                 { type: 'message', sender: selfLower }
             );
         } catch (e) { /* Non-blocking */ }
@@ -311,13 +332,21 @@ export async function onRequestPatch(context) {
         }
 
         // Verify user is either sender or receiver of the message
-        const message = await db.prepare("SELECT * FROM direct_messages WHERE id = ? AND (sender_username = ? OR recipient_username = ?)")
+        const message = await db.prepare("SELECT * FROM direct_messages WHERE id = ? AND (LOWER(sender_username) = ? OR LOWER(recipient_username) = ?)")
             .bind(messageId, usernameLower, usernameLower)
             .first();
 
         if (!message) {
             return new Response(JSON.stringify({ error: "Message not found or access denied." }), {
                 status: 404,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        // Only the sender can rewrite message text (newBody without reaction change)
+        if (newBody !== undefined && reaction === undefined && message.sender_username.toLowerCase() !== usernameLower) {
+            return new Response(JSON.stringify({ error: "You can only edit your own whispers." }), {
+                status: 403,
                 headers: { 'Content-Type': 'application/json' }
             });
         }

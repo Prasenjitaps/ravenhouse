@@ -7692,10 +7692,58 @@ body.dark-mode .new-whisper-modal-content {
   border-color: rgba(229, 117, 151, 0.3) !important;
 }
 body.dark-mode .new-whisper-input {
+  background: #120F1A !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
   color: #F7F3F6 !important;
 }
 body.dark-mode .new-whisper-user-item:hover {
   background: rgba(229, 117, 151, 0.15) !important;
+}
+body.dark-mode .chat-reply-preview-bar {
+  background: rgba(229, 117, 151, 0.14) !important;
+  border-left-color: #E57597 !important;
+}
+body.dark-mode .chat-reply-body {
+  color: #D5CAD1 !important;
+}
+body.dark-mode .partner-dossier-modal-content {
+  background: #171420 !important;
+  border-color: rgba(229, 117, 151, 0.35) !important;
+}
+body.dark-mode .partner-dossier-avatar {
+  background: #120F1A !important;
+  border-color: rgba(229, 117, 151, 0.4) !important;
+}
+body.dark-mode .partner-dossier-names h4 {
+  color: #F7F3F6 !important;
+}
+body.dark-mode .partner-dossier-names p {
+  color: #BDB0B8 !important;
+}
+body.dark-mode .partner-dossier-stats-grid {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.dark-mode .partner-dossier-stat-item .stat-number {
+  color: #F7F3F6 !important;
+}
+body.dark-mode .partner-dossier-stat-item .stat-label {
+  color: #A396A0 !important;
+}
+body.dark-mode .btn-partner-view-room {
+  background: #1C1826 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #F7F3F6 !important;
+}
+body.dark-mode .btn-partner-view-room:hover {
+  background: rgba(229, 117, 151, 0.16) !important;
+  border-color: #E57597 !important;
+  color: #E57597 !important;
+}
+body.dark-mode .btn-partner-follow.active {
+  background: #1C1826 !important;
+  border-color: rgba(229, 117, 151, 0.45) !important;
+  color: #E57597 !important;
 }
 
 /* 10. Modals & Overlays */

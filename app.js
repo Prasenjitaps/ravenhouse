@@ -3090,9 +3090,17 @@ window.submitPasswordReset = async function() {
 window.openProfileModal = async function() {
     if (!sessionState.user) return;
     
-    // Set fields with artistic names
-    document.getElementById('profile-display-name-el').innerHTML = `${escapeHTML(sessionState.user.displayName)}${getVerifiedBadgeHtml(sessionState.user.username)}`;
-    document.getElementById('profile-username-el').innerText = sessionState.user.username;
+    // Set fields with artistic names (supports both index.html and messages.html element IDs)
+    const displayNameEl = document.getElementById('profile-display-name-el') || document.getElementById('profile-modal-display-name');
+    if (displayNameEl) {
+        displayNameEl.innerHTML = `${escapeHTML(sessionState.user.displayName)}${typeof getVerifiedBadgeHtml === 'function' ? getVerifiedBadgeHtml(sessionState.user.username) : ''}`;
+    }
+    
+    const usernameEl = document.getElementById('profile-username-el') || document.getElementById('profile-modal-username');
+    if (usernameEl) {
+        const uName = sessionState.user.username;
+        usernameEl.innerText = uName.startsWith('@') ? uName : `@${uName}`;
+    }
     
     // Set recovery key in profile settings
     const recoveryTextEl = document.getElementById('profile-recovery-key-text');
@@ -3116,12 +3124,15 @@ window.openProfileModal = async function() {
         'avatar-moth': 'Moth'
     };
     const avatarName = avatarNames[sessionState.user.avatarId] || 'Custom Representation';
-    document.getElementById('profile-avatar-name-el').innerText = avatarName;
+    const avatarNameEl = document.getElementById('profile-avatar-name-el');
+    if (avatarNameEl) {
+        avatarNameEl.innerText = avatarName;
+    }
     
     // Load avatar
-    const avatarDisplay = document.getElementById('profile-avatar-display-el');
+    const avatarDisplay = document.getElementById('profile-avatar-display-el') || document.getElementById('profile-modal-avatar-el');
     if (avatarDisplay) {
-        avatarDisplay.innerHTML = getAvatarHtml(sessionState.user.avatarId);
+        avatarDisplay.innerHTML = typeof getAvatarHtml === 'function' ? getAvatarHtml(sessionState.user.avatarId) : '';
     }
 
     // Populate name input
@@ -3361,9 +3372,17 @@ window.performLogout = function() {
         saveSession();
         updateNavProfileUI();
         closeProfileModal();
-        location.hash = '#hero';
-        fetchPosts();
+        if (window.location.pathname.includes('messages.html')) {
+            window.location.href = 'index.html#hero';
+        } else {
+            location.hash = '#hero';
+            if (typeof fetchPosts === 'function') fetchPosts();
+        }
     }
+};
+window.logout = window.performLogout;
+window.toggleAvatarEditor = function() {
+    window.location.href = 'index.html#profile';
 };
 
 // Close modal by clicking outside
@@ -5307,6 +5326,13 @@ window.openChat = async function(targetUsername) {
     if (chatLayout) {
         chatLayout.classList.add('has-active-chat');
     }
+    document.body.classList.add('in-active-chat');
+
+    try {
+        if (!history.state || history.state.chatWith !== targetUsername) {
+            history.pushState({ chatWith: targetUsername }, '', window.location.href);
+        }
+    } catch (_) {}
 
     const textarea = document.getElementById('chat-input-textarea');
     if (textarea) {
@@ -5358,9 +5384,16 @@ window.closeActiveChat = function() {
     if (chatLayout) {
         chatLayout.classList.remove('has-active-chat');
     }
+    document.body.classList.remove('in-active-chat');
 
     window.loadInbox();
 };
+
+window.addEventListener('popstate', (e) => {
+    if (window.activeChatPartner && (!e.state || !e.state.chatWith)) {
+        window.closeActiveChat();
+    }
+});
 
 window.viewPartnerProfile = async function() {
     if (!window.activeChatPartner) return;
@@ -5514,6 +5547,7 @@ function renderChatMessages(messages) {
     if (!feed) return;
     const isAtBottom = feed.scrollHeight - feed.clientHeight <= feed.scrollTop + 60;
     
+    window.currentChatMessages = messages || [];
     feed.innerHTML = '';
     if (!messages || messages.length === 0) {
         feed.innerHTML = `
@@ -5531,7 +5565,7 @@ function renderChatMessages(messages) {
 
     messages.forEach((msg, idx) => {
         const msgDate = new Date(msg.sentAt);
-        const isSent = msg.senderUsername === sessionState.user.username;
+        const isSent = (msg.senderUsername || '').toLowerCase() === (sessionState.user.username || '').toLowerCase();
 
         if (!lastDate || (msgDate - lastDate > 4 * 3600 * 1000) || msgDate.toDateString() !== lastDate.toDateString()) {
             const sep = document.createElement('div');
@@ -5544,8 +5578,8 @@ function renderChatMessages(messages) {
         const prevMsg = idx > 0 ? messages[idx - 1] : null;
         const nextMsg = idx < messages.length - 1 ? messages[idx + 1] : null;
 
-        const sameSenderPrev = prevMsg && prevMsg.senderUsername === msg.senderUsername && (msgDate - new Date(prevMsg.sentAt) < 300000);
-        const sameSenderNext = nextMsg && nextMsg.senderUsername === msg.senderUsername && (new Date(nextMsg.sentAt) - msgDate < 300000);
+        const sameSenderPrev = prevMsg && (prevMsg.senderUsername || '').toLowerCase() === (msg.senderUsername || '').toLowerCase() && (msgDate - new Date(prevMsg.sentAt) < 300000);
+        const sameSenderNext = nextMsg && (nextMsg.senderUsername || '').toLowerCase() === (msg.senderUsername || '').toLowerCase() && (new Date(nextMsg.sentAt) - msgDate < 300000);
 
         let groupClass = '';
         if (!sameSenderPrev && sameSenderNext) groupClass = 'group-top';
@@ -5565,7 +5599,7 @@ function renderChatMessages(messages) {
             const showAvatar = !sameSenderNext;
             const partnerAvatar = (typeof getAvatarHtml === 'function') 
                 ? getAvatarHtml(msg.senderAvatarId) 
-                : `<div class="inbox-avatar-fallback">${msg.senderUsername.substring(0, 2).toUpperCase()}</div>`;
+                : `<div class="inbox-avatar-fallback">${(msg.senderUsername || 'SO').substring(0, 2).toUpperCase()}</div>`;
             avatarElHtml = `<div class="chat-msg-avatar ${showAvatar ? '' : 'avatar-hidden'}">${partnerAvatar}</div>`;
         }
 
@@ -5604,9 +5638,6 @@ function renderChatMessages(messages) {
             `;
         }
 
-        const escapedForParam = (parsed.text || 'heart').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        
-
         const isLastMsg = idx === messages.length - 1;
         let seenStatusHtml = '';
         if (isSent && isLastMsg) {
@@ -5620,10 +5651,9 @@ function renderChatMessages(messages) {
                     <button class="btn-bubble-action" onclick="window.toggleMessageReaction('${msg.id}')" title="Heart" aria-label="Heart reaction">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                     </button>
-                    <button class="btn-bubble-action" onclick="window.setReplyTarget('${msg.id}', '${escapeHTML(msg.senderUsername)}', '${escapedForParam}')" title="Reply" aria-label="Reply">
+                    <button class="btn-bubble-action" onclick="window.setReplyTarget('${msg.id}')" title="Reply" aria-label="Reply">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
                     </button>
-                    
                 </div>
                 <div class="chat-bubble" ondblclick="window.handleBubbleDoubleClick('${msg.id}', this)" title="${timeStr}">
                     ${bubbleContent}
@@ -5691,13 +5721,24 @@ window.clearReplyTarget = function() {
 };
 
 window.setReplyTarget = function(msgId, senderUsername, messageText) {
-    window.activeChatReplyTarget = { id: msgId, sender: senderUsername, text: messageText };
+    let sender = senderUsername;
+    let text = messageText;
+    if ((!sender || !text) && window.currentChatMessages) {
+        const found = window.currentChatMessages.find(m => m.id === msgId);
+        if (found) {
+            sender = found.senderUsername;
+            const parsed = parseMessageBody(found.body);
+            text = parsed.isHeart ? 'Sent a heart' : parsed.text;
+        }
+    }
+    if (!sender) return;
+    window.activeChatReplyTarget = { id: msgId, sender: sender, text: text || 'whisper' };
     const bar = document.getElementById('chat-reply-preview-bar-el');
     const bodyEl = document.getElementById('chat-reply-body-el');
     const titleEl = document.getElementById('chat-reply-title-el');
     if (bar && bodyEl && titleEl) {
-        titleEl.innerText = `Replying to @${senderUsername}`;
-        bodyEl.innerText = messageText;
+        titleEl.innerText = `Replying to @${sender}`;
+        bodyEl.innerText = text || 'whisper';
         bar.classList.remove('hidden');
     }
     const textarea = document.getElementById('chat-input-textarea');
