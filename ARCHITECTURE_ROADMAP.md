@@ -88,14 +88,13 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 * Prevent generic "cookie-cutter" utility styling by enforcing custom design tokens.
 
 ### Detailed Scope & Milestones
-1. **Design Token Hierarchy:**
-   * `src/styles/tokens.css`: Core variables for `--bg-base`, `--bg-surface`, `--peach`, `--ink`, typography stacks (`Cormorant Garamond`, `EB Garamond`, `Inter`), and elevation shadows.
-   * Scoped stylesheets: `feed.css`, `reader.css`, `writer.css`, `whispers.css`, `modals.css`.
-2. **Tailwind Migration Strategy:**
-   * Configure Tailwind v4 with a custom `@theme` mapped directly to Raven House tokens:
-     * Colors: `parchment`, `velvet-deep`, `peach`, `peach-pale`, `rose-border`.
-     * Fonts: `font-serif` (`EB Garamond`), `font-display` (`Cormorant Garamond`), `font-mono` (`Special Elite`).
-   * Migrate utility classes gradually, ensuring all literary textures, grain overlays, and micro-animations remain intact.
+1. **Design Token Hierarchy (Completed in `86fa639`):**
+   * `src/styles/tokens.css`: Core design tokens for `--bg-base`, `--bg-surface`, `--peach`, `--ink`, typography stacks (`Cormorant Garamond`, `EB Garamond`, `Inter`, `Special Elite`), elevation shadows, radii, and transitions.
+   * `src/styles/base.css`: Reset, authentic grain overlay, canvas mist surface, and literary scrollbars.
+   * `src/styles/islands.css`: Scoped component styling for Whispers, Writer Desk, Postcard Atelier, and Echoes.
+   * `src/styles/index.css`: Master aggregator imported directly into the application pipeline.
+2. **Tailwind & Semantic Token Strategy (Completed in `86fa639`):**
+   * Established semantic variables on `:root` (`--color-parchment`, `--color-peach`, `--color-ink`) ensuring full interoperability with Tailwind utility classes without relying on unvalidated CSS rules.
 
 ---
 
