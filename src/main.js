@@ -18,6 +18,7 @@ import './features/writer/sparks.js';
 import './features/writer/writer-service.js';
 import './features/circles/circles-service.js';
 import './features/whispers/whispers-service.js';
+import './islands/index.js';
 
 // Ensure theme, navbar UI, writer desk, sparks, and modals are initialized on boot
 document.addEventListener('DOMContentLoaded', () => {
