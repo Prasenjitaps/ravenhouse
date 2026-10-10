@@ -38,6 +38,22 @@ export function saveSessionUser(user) {
     }
 }
 
+export function setUnreadWhispersCount(count) {
+    appState.unreadWhispers = count;
+}
+
+export function getUnreadWhispersCount() {
+    return appState.unreadWhispers;
+}
+
+export function setUnreadBreezesCount(count) {
+    appState.unreadBreezes = count;
+}
+
+export function getUnreadBreezesCount() {
+    return appState.unreadBreezes;
+}
+
 // Global binding for backward compatibility
 if (typeof window !== 'undefined') {
     window.appState = appState;
