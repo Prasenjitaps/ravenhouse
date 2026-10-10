@@ -1741,7 +1741,7 @@ window.copyPostcardWhisper = function() {
     const recipient = (document.getElementById('postcard-recipient-input')?.value || 'A Kindred Soul').trim();
     const locationStr = (document.getElementById('postcard-location-input')?.value || 'Raven House').trim();
 
-    const formattedLetter = `💌 A VINTAGE POSTCARD FROM RAVEN HOUSE\nTo: ${recipient} · At: ${locationStr}\n─────────────────────────────────\n${salutation}\n\n${body || '(A blank page filled only with gentle silence...)'}\n\n${signoff}\n${sender}\n─────────────────────────────────\n[Sealed with ${postcardState.waxColor} ${postcardState.waxInsignia} wax · Raven House Post 21 Sept]`;
+    const formattedLetter = `✦ A VINTAGE POSTCARD FROM RAVEN HOUSE\nTo: ${recipient} · At: ${locationStr}\n─────────────────────────────────\n${salutation}\n\n${body || '(A blank page filled only with gentle silence...)'}\n\n${signoff}\n${sender}\n─────────────────────────────────\n[Sealed with ${postcardState.waxColor} ${postcardState.waxInsignia} wax · Raven House Post 21 Sept]`;
 
     navigator.clipboard.writeText(formattedLetter).then(() => {
         if (window.triggerHaptic) window.triggerHaptic('light');
@@ -1871,7 +1871,7 @@ window.closePostcardModal = function() {
 
 window.copyActiveModalPostcard = function() {
     if (!activeModalPostcardData) return;
-    const text = `💌 VINTAGE POSTCARD FROM RAVEN HOUSE\nBy ${activeModalPostcardData.author}\n─────────────────────────────────\n${activeModalPostcardData.body}\n─────────────────────────────────`;
+    const text = `✦ VINTAGE POSTCARD FROM RAVEN HOUSE\nBy ${activeModalPostcardData.author}\n─────────────────────────────────\n${activeModalPostcardData.body}\n─────────────────────────────────`;
     navigator.clipboard.writeText(text).then(() => {
         alert("✦ Postcard letter copied to clipboard!");
     });
@@ -2105,7 +2105,7 @@ function renderSanctuaryCards() {
             <div class="card-footer">
                 <div class="card-category-footer">
                     <span class="card-footer-category">${escapeHTML(card.category)}</span>
-                    ${isPostcard ? '<span class="postcard-feed-seal-badge">💌 Sealed with Wax</span>' : ''}
+                    ${isPostcard ? '<span class="postcard-feed-seal-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg> Wax Sealed</span>' : ''}
                     ${moodBadgeHtml}
                     ${privateBadgeHtml}
                 </div>
