@@ -2482,6 +2482,11 @@ window.loadPostDetailView = async function(postId) {
             proseStyle = `font-size: ${fontSize} !important; line-height: ${lineHeight} !important; color: var(--ink) !important;`;
         }
 
+        // Substack Reading Time calculation
+        const wordCount = (card.body || '').trim().split(/\s+/).filter(Boolean).length;
+        const readingMinutes = Math.max(1, Math.ceil(wordCount / 180));
+        const readingTimeStr = card.category === 'poetry' ? '1 min poem' : `${readingMinutes} min read`;
+
         // ── Render ──
         container.innerHTML = `
 
@@ -2512,6 +2517,8 @@ window.loadPostDetailView = async function(postId) {
                                 <span class="gallery-card-level">${escapeHTML(authorLevelTitle)}</span>
                                 <span class="gallery-card-separator">·</span>
                                 <span class="gallery-card-date">${dateStr}</span>
+                                <span class="gallery-card-separator">·</span>
+                                <span class="pd-reading-time">${readingTimeStr}</span>
                             </div>
                         </div>
                     </div>
@@ -2532,16 +2539,47 @@ window.loadPostDetailView = async function(postId) {
                     <div class="modal-body-prose" style="${proseStyle}">
                         ${bodyHtml}
                     </div>
+
+                    <!-- Substack Author Byline & Subscribe Callout -->
+                    <div class="substack-author-sub-card">
+                        <div class="substack-author-sub-avatar">
+                            ${authorAvatar}
+                        </div>
+                        <div class="substack-author-sub-info">
+                            <h4 class="substack-author-name">${escapeHTML(card.author)}</h4>
+                            <p class="substack-author-bio">Dispatches in Raven House · ${escapeHTML(authorLevelTitle)}</p>
+                        </div>
+                        <button class="btn-substack-author-sub" id="btn-author-sub-${card.authorUsername}" onclick="window.toggleAuthorSubscription('${escapeHTML(card.authorUsername)}', '${escapeHTML(card.author)}')">
+                            ${window.isAuthorSubscribed(card.authorUsername) ? 'Subscribed' : 'Subscribe'}
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <!-- Action bar (Positioned at bottom of card, compact vertical space) -->
-            <div class="pd-action-bar" style="display: flex; align-items: center; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--ink-rule); border-bottom: 1px solid var(--ink-rule); margin-bottom: 2rem; margin-top: 0.5rem;">
+            <div class="pd-action-bar" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0; border-top: 1px solid var(--ink-rule); border-bottom: 1px solid var(--ink-rule); margin-bottom: 2rem; margin-top: 0.5rem; flex-wrap: wrap;">
                 <button class="btn-card-action btn-like ${isLiked ? 'liked' : ''}" onclick="window.toggleDetailPostLike('${card.id}')" aria-label="Resonate" style="font-size: 0.95rem; padding: 0.4rem 0.7rem; cursor: pointer;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                     </svg>
                     <span id="detail-likes-count">${resonancesCount} ${resonancesCount === 1 ? 'resonance' : 'resonances'}</span>
+                </button>
+                <button class="btn-card-action btn-restack" onclick="window.restackDetailPost('${card.id}', '${escapeHTML(card.title)}', '${escapeHTML(card.author)}')" aria-label="Restack" title="Restack with quote">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 1l4 4-4 4"/>
+                        <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                        <path d="M7 23l-4-4 4-4"/>
+                        <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                    </svg>
+                    <span>Restack</span>
+                </button>
+                <button class="btn-card-action btn-share-post" onclick="window.shareDetailPost('${card.id}', '${escapeHTML(card.title)}')" aria-label="Share" title="Share Piece">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                        <polyline points="16 6 12 2 8 6"/>
+                        <line x1="12" y1="2" x2="12" y2="15"/>
+                    </svg>
+                    <span>Share</span>
                 </button>
                 <span class="pd-comment-count" style="font-family: 'EB Garamond', serif; font-size: 0.95rem; color: var(--ink-faded); font-style: italic; display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -7161,4 +7199,105 @@ function escapeHtml(str) {
         "'": '&#39;'
     }[m]));
 }
+
+// ═════════════════════════════════════════════════════════════════════
+// SUBSTACK PUBLICATION & READER SUITE (DISPATCHES, RESTACK, SUBSCRIBE)
+// ═════════════════════════════════════════════════════════════════════
+
+window.handleSubstackSubscribe = function(event) {
+    if (event) event.preventDefault();
+    const input = document.getElementById('substack-email-input');
+    const email = (input ? input.value : '').trim().toLowerCase();
+    const footnote = document.getElementById('substack-footnote');
+
+    if (!email || !email.includes('@') || !email.includes('.')) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    try {
+        const subs = JSON.parse(localStorage.getItem('raven_dispatches_subscribers') || '[]');
+        if (!subs.includes(email)) {
+            subs.push(email);
+            localStorage.setItem('raven_dispatches_subscribers', JSON.stringify(subs));
+        }
+    } catch(e) {}
+
+    if (input) input.value = '';
+    if (footnote) {
+        footnote.innerHTML = '<span style="color:var(--success);font-weight:600;">✦ You are subscribed to Letters from Raven House. Welcome to the quiet parlour.</span>';
+    } else {
+        alert("✦ You are subscribed to Letters from Raven House!");
+    }
+};
+
+window.isAuthorSubscribed = function(authorUsername) {
+    if (!authorUsername) return false;
+    try {
+        const subs = JSON.parse(localStorage.getItem('raven_author_subscriptions') || '[]');
+        return subs.includes(authorUsername.toLowerCase());
+    } catch(e) {
+        return false;
+    }
+};
+
+window.toggleAuthorSubscription = function(authorUsername, authorName) {
+    if (!authorUsername) return;
+    const key = authorUsername.toLowerCase();
+    try {
+        let subs = JSON.parse(localStorage.getItem('raven_author_subscriptions') || '[]');
+        const isSubbed = subs.includes(key);
+        if (isSubbed) {
+            subs = subs.filter(u => u !== key);
+            localStorage.setItem('raven_author_subscriptions', JSON.stringify(subs));
+        } else {
+            subs.push(key);
+            localStorage.setItem('raven_author_subscriptions', JSON.stringify(subs));
+        }
+
+        const btn = document.getElementById(`btn-author-sub-${authorUsername}`);
+        if (btn) {
+            const nextSubbed = !isSubbed;
+            btn.textContent = nextSubbed ? 'Subscribed' : 'Subscribe';
+            btn.classList.toggle('subscribed', nextSubbed);
+        }
+
+        alert(isSubbed 
+            ? `✦ Unsubscribed from ${authorName || authorUsername}'s dispatches.` 
+            : `✦ Subscribed to ${authorName || authorUsername}'s dispatches in Raven House.`);
+    } catch(e) {}
+};
+
+window.restackDetailPost = function(postId, title, author) {
+    const postUrl = window.location.origin + window.location.pathname + `?post=${encodeURIComponent(postId)}`;
+    const restackText = `✦ RESTACK FROM RAVEN HOUSE\n"${title}" by ${author}\nRead piece: ${postUrl}`;
+
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(restackText).then(() => {
+            alert("✦ Restacked! Quote & link copied to clipboard. You can paste it into Whispers or pen it on your Writing Desk.");
+        }).catch(() => {
+            alert(`✦ Restacked: "${title}" by ${author}`);
+        });
+    } else {
+        alert(`✦ Restacked: "${title}" by ${author}`);
+    }
+};
+
+window.shareDetailPost = function(postId, title) {
+    const postUrl = window.location.origin + window.location.pathname + `?post=${encodeURIComponent(postId)}`;
+    if (navigator.share) {
+        navigator.share({
+            title: title || 'Raven House',
+            text: `Read "${title}" on Raven House`,
+            url: postUrl
+        }).catch(() => {});
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(postUrl).then(() => {
+            alert("✦ Link to piece copied to clipboard!");
+        });
+    } else {
+        prompt("Copy link:", postUrl);
+    }
+};
+
 

@@ -103,28 +103,29 @@ export async function onRequestGet(context) {
                     u.avatar_id,
                     m.body AS last_message,
                     m.created_at AS last_message_timestamp,
-                    (SELECT COUNT(*) FROM direct_messages WHERE LOWER(sender_username) = LOWER(u.username) AND LOWER(recipient_username) = ? AND is_read = 0) AS unread_count
+                    (SELECT COUNT(*) FROM direct_messages WHERE sender_username = u.username AND recipient_username = ? AND is_read = 0) AS unread_count
                 FROM (
                     SELECT 
-                        CASE WHEN LOWER(sender_username) = ? THEN LOWER(recipient_username) ELSE LOWER(sender_username) END AS chat_partner,
+                        CASE WHEN sender_username = ? THEN recipient_username ELSE sender_username END AS chat_partner,
                         MAX(created_at) AS max_time
                     FROM direct_messages
-                    WHERE LOWER(sender_username) = ? OR LOWER(recipient_username) = ?
+                    WHERE sender_username = ? OR recipient_username = ?
                     GROUP BY chat_partner
                 ) active_chats
-                JOIN users u ON LOWER(u.username) = active_chats.chat_partner
+                JOIN users u ON u.username = active_chats.chat_partner
                 JOIN direct_messages m ON m.created_at = active_chats.max_time
-                   AND ((LOWER(m.sender_username) = ? AND LOWER(m.recipient_username) = active_chats.chat_partner)
-                     OR (LOWER(m.sender_username) = active_chats.chat_partner AND LOWER(m.recipient_username) = ?))
+                   AND ((m.sender_username = ? AND m.recipient_username = active_chats.chat_partner)
+                     OR (m.sender_username = active_chats.chat_partner AND m.recipient_username = ?))
                 GROUP BY u.username
                 ORDER BY m.created_at DESC
+                LIMIT 50
             `;
             
             const { results } = await db.prepare(query)
                 .bind(selfLower, selfLower, selfLower, selfLower, selfLower, selfLower)
                 .all();
 
-            const inbox = results.map(row => ({
+            const inbox = (results || []).map(row => ({
                 username: row.username,
                 displayName: row.display_name,
                 avatarId: row.avatar_id,
@@ -143,25 +144,26 @@ export async function onRequestGet(context) {
             // Get conversation history with target user
             const targetLower = targetUsername.trim().toLowerCase();
 
-            // Mark messages from target to self as read
-            await db.prepare("UPDATE direct_messages SET is_read = 1 WHERE LOWER(sender_username) = ? AND LOWER(recipient_username) = ? AND is_read = 0")
+            // Mark messages from target to self as read (fast indexed update)
+            await db.prepare("UPDATE direct_messages SET is_read = 1 WHERE sender_username = ? AND recipient_username = ? AND is_read = 0")
                 .bind(targetLower, selfLower)
                 .run();
 
             const query = `
                 SELECT m.*, u.avatar_id AS sender_avatar_id
                 FROM direct_messages m
-                LEFT JOIN users u ON LOWER(m.sender_username) = LOWER(u.username)
-                WHERE (LOWER(m.sender_username) = ? AND LOWER(m.recipient_username) = ?)
-                   OR (LOWER(m.sender_username) = ? AND LOWER(m.recipient_username) = ?)
+                LEFT JOIN users u ON m.sender_username = u.username
+                WHERE (m.sender_username = ? AND m.recipient_username = ?)
+                   OR (m.sender_username = ? AND m.recipient_username = ?)
                 ORDER BY m.created_at ASC
+                LIMIT 100
             `;
 
             const { results } = await db.prepare(query)
                 .bind(selfLower, targetLower, targetLower, selfLower)
                 .all();
 
-            const messages = results.map(row => ({
+            const messages = (results || []).map(row => ({
                 id: row.id,
                 senderUsername: row.sender_username,
                 recipientUsername: row.recipient_username,
@@ -172,7 +174,7 @@ export async function onRequestGet(context) {
             }));
 
             // Fetch partner details
-            const partner = await db.prepare("SELECT username, display_name, avatar_id FROM users WHERE LOWER(username) = ?")
+            const partner = await db.prepare("SELECT username, display_name, avatar_id FROM users WHERE username = ?")
                 .bind(targetLower)
                 .first();
 

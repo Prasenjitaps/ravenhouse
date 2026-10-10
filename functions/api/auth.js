@@ -129,20 +129,8 @@ export async function onRequestPost(context) {
         });
     }
 
-    // Self-healing database migrations
-    try {
-        await db.prepare("ALTER TABLE users ADD COLUMN recovery_key_hash TEXT").run();
-    } catch (e) { /* Column already exists */ }
-    try {
-        await db.prepare("ALTER TABLE users ADD COLUMN push_token TEXT").run();
-    } catch (e) { /* Column already exists */ }
-    try {
-        await db.prepare(`CREATE TABLE IF NOT EXISTS login_attempts (
-            key TEXT PRIMARY KEY,
-            attempts INTEGER NOT NULL,
-            last_attempt INTEGER NOT NULL
-        )`).run();
-    } catch (e) { /* Table already exists */ }
+    // Schema migrations are managed via schema.sql and migrations.sql.
+    // Avoid running DDL on every request to prevent D1 table locks and query latency.
 
     // --- Mobile push-token registration (uses URL param ?action=push-token) ---
     const urlAction = new URL(request.url).searchParams.get('action');

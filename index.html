@@ -368,8 +368,8 @@
                 <div class="glass poetic-spark-sanctuary-card reveal" id="sanctuary-spark-banner">
                     <div class="spark-card-top-row">
                         <div class="spark-badge">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                            <span>Daily Poetic Spark</span>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"/></svg>
+                            <span>Daily Poetic Prompt</span>
                         </div>
                         <span class="spark-calendar-tag" id="sanctuary-spark-date">Prompt of the Day</span>
                     </div>
@@ -497,6 +497,27 @@ And the smell of damp pine.</div>
                         </div>
                     </div>
 
+                </div>
+
+                <!-- Substack Publication Dispatches (Letters from Raven House) -->
+                <div class="glass substack-dispatch-card reveal" id="substack-dispatch-card" style="margin-top: 3.5rem;">
+                    <div class="substack-dispatch-inner">
+                        <div class="substack-brand-mark">
+                            <span class="substack-mark-glyph">❦</span>
+                            <span class="substack-brand-kicker">Raven House Dispatches</span>
+                        </div>
+                        <h3 class="substack-dispatch-title">Letters from the House</h3>
+                        <p class="substack-dispatch-tagline">
+                            A quiet publication of classical poetry, intimate journals, and sealed postcards delivered to your inbox whenever kindred spirits write.
+                        </p>
+                        <form class="substack-subscribe-form" onsubmit="window.handleSubstackSubscribe(event)">
+                            <div class="substack-input-group">
+                                <input type="email" id="substack-email-input" class="substack-email-input" placeholder="Type your email…" required autocomplete="email" aria-label="Email address for Raven House newsletter">
+                                <button type="submit" class="btn-substack-subscribe" id="btn-substack-sub">Subscribe</button>
+                            </div>
+                            <p class="substack-form-footnote" id="substack-footnote">Free to read. No noise, no algorithmic rush — only gentle words.</p>
+                        </form>
+                    </div>
                 </div>
             </div>
         </section>
@@ -809,8 +830,8 @@ And the smell of damp pine.</div>
                     <div class="glass poetic-spark-desk-banner" id="desk-spark-banner">
                         <div class="spark-desk-left">
                             <div class="spark-badge">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                                <span>Poetic Spark of the Day</span>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"/></svg>
+                                <span>Poetic Prompt of the Day</span>
                             </div>
                             <h3 class="spark-desk-title" id="desk-spark-title">Loading literary spark...</h3>
                             <p class="spark-desk-prompt" id="desk-spark-prompt">Pouring yesterday's embers into fresh ink.</p>

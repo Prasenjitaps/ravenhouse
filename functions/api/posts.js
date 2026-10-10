@@ -86,25 +86,45 @@ export async function onRequestGet(context) {
         const circleFilter = url.searchParams.get("circle");
         const idFilter = url.searchParams.get("id");
 
-        let query = `
-            SELECT p.*, 
-                   u.avatar_id AS author_avatar_id,
-                   (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked,
-                   (CASE WHEN b.username IS NOT NULL THEN 1 ELSE 0 END) AS bookmarked,
-                   (SELECT COUNT(*) FROM posts WHERE author_username = p.author_username) AS author_post_count
-            FROM posts p
-            LEFT JOIN users u ON p.author_username = u.username
-            LEFT JOIN likes l ON p.id = l.post_id AND l.username = ?
-            LEFT JOIN bookmarks b ON p.id = b.post_id AND b.username = ?
-        `;
-        let params = [viewerUsername, viewerUsername];
+        let query = '';
+        let params = [];
+
+        if (viewerUsername) {
+            query = `
+                SELECT p.*, 
+                       u.avatar_id AS author_avatar_id,
+                       (CASE WHEN l.username IS NOT NULL THEN 1 ELSE 0 END) AS liked,
+                       (CASE WHEN b.username IS NOT NULL THEN 1 ELSE 0 END) AS bookmarked,
+                       0 AS author_post_count
+                FROM posts p
+                LEFT JOIN users u ON p.author_username = u.username
+                LEFT JOIN likes l ON p.id = l.post_id AND l.username = ?
+                LEFT JOIN bookmarks b ON p.id = b.post_id AND b.username = ?
+            `;
+            params = [viewerUsername, viewerUsername];
+        } else {
+            query = `
+                SELECT p.*, 
+                       u.avatar_id AS author_avatar_id,
+                       0 AS liked,
+                       0 AS bookmarked,
+                       0 AS author_post_count
+                FROM posts p
+                LEFT JOIN users u ON p.author_username = u.username
+            `;
+            params = [];
+        }
 
         let conditions = [];
         // Privacy filter: only show public posts, or posts owned by the viewer
-        conditions.push(`(p.is_private = 0 OR p.author_username = ?)`);
-        params.push(viewerUsername);
+        if (viewerUsername) {
+            conditions.push(`(p.is_private = 0 OR p.author_username = ?)`);
+            params.push(viewerUsername);
+        } else {
+            conditions.push(`p.is_private = 0`);
+        }
 
-        if (bookmarkedFilter === 'true') {
+        if (bookmarkedFilter === 'true' && viewerUsername) {
             conditions.push(`b.username = ?`);
             params.push(viewerUsername);
         }
@@ -131,7 +151,9 @@ export async function onRequestGet(context) {
             query += ` WHERE ` + conditions.join(' AND ');
         }
 
-        query += ` ORDER BY p.created_at DESC`;
+        const limitVal = Math.min(parseInt(url.searchParams.get("limit") || "60", 10), 100);
+        query += ` ORDER BY p.created_at DESC LIMIT ?`;
+        params.push(limitVal);
 
         const { results } = await db.prepare(query).bind(...params).all();
 

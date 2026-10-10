@@ -146,15 +146,26 @@ CREATE TABLE IF NOT EXISTS site_counters (
 );
 INSERT OR IGNORE INTO site_counters (key, count) VALUES ('fateha_love', 136);
 
+CREATE TABLE IF NOT EXISTS login_attempts (
+    key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL,
+    last_attempt INTEGER NOT NULL
+);
+
 -- ═══ PERFORMANCE INDEXES FOR HIGH-SPEED D1 QUERIES (ULTRA-LOW LATENCY) ═══
 CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_posts_author ON posts(author_username);
 CREATE INDEX IF NOT EXISTS idx_posts_circle ON posts(circle_id);
 CREATE INDEX IF NOT EXISTS idx_likes_post ON likes(post_id);
+CREATE INDEX IF NOT EXISTS idx_likes_user_post ON likes(username, post_id);
 CREATE INDEX IF NOT EXISTS idx_bookmarks_post ON bookmarks(post_id);
+CREATE INDEX IF NOT EXISTS idx_bookmarks_user_post ON bookmarks(username, post_id);
 CREATE INDEX IF NOT EXISTS idx_comments_post ON comments(post_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_notifications_recipient ON notifications(recipient_username, is_read, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_recipient_clean ON notifications(recipient_username, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_direct_messages_chat ON direct_messages(recipient_username, sender_username, created_at);
+CREATE INDEX IF NOT EXISTS idx_direct_messages_sender ON direct_messages(sender_username, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_birthday_wishes_created ON birthday_wishes(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_circle_members_user ON circle_members(username);
+
 

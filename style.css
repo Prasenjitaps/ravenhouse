@@ -5979,54 +5979,56 @@ body.hello-kitty-theme .btn-card-action.btn-like:hover {
 /* Sanctuary Feed Spark Banner */
 .poetic-spark-sanctuary-card {
   margin-bottom: 2.2rem;
-  padding: 1.6rem 2rem;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(255, 250, 246, 0.92) 0%, rgba(254, 243, 240, 0.88) 100%);
-  border: 1px dashed rgba(194, 91, 116, 0.35);
-  box-shadow: 0 10px 30px rgba(104, 79, 87, 0.06);
+  padding: 1.8rem 2rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--ink-rule);
+  box-shadow: var(--shadow-card);
   position: relative;
   overflow: hidden;
-  transition: transform var(--t-fast), box-shadow var(--t-fast);
+  transition: transform var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.poetic-spark-sanctuary-card:hover {
+  border-color: var(--peach-border);
 }
 
 .poetic-spark-sanctuary-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #F3C5C5, #C25B74, #F3C5C5);
+  display: none !important;
 }
 
 .spark-card-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
   flex-wrap: wrap;
   gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ink-rule);
 }
 
 .spark-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-family: 'Fredoka', 'Quicksand', sans-serif;
-  font-size: 0.82rem;
+  gap: 0.45rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: #C25B74;
-  background: rgba(194, 91, 116, 0.08);
-  border: 1px solid rgba(194, 91, 116, 0.2);
-  padding: 0.3rem 0.75rem;
-  border-radius: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--peach);
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
 }
 
 .spark-calendar-tag {
-  font-family: 'Quicksand', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #8C757D;
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--ink-faded);
 }
 
 .spark-body-box {
@@ -7462,14 +7464,13 @@ body.dark-mode .btn-float-leave-wish:hover {
 
 /* 4. Poetic Sparks & Prompts */
 body.dark-mode .poetic-spark-sanctuary-card {
-  background: linear-gradient(135deg, rgba(28, 23, 36, 0.95) 0%, rgba(18, 15, 24, 0.95) 100%);
-  border-color: rgba(229, 117, 151, 0.35);
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+  background: var(--bg-surface);
+  border-color: var(--ink-rule);
+  box-shadow: var(--shadow-card);
 }
 body.dark-mode .spark-title,
 body.dark-mode .spark-desk-title {
   color: #F7F3F6 !important;
-  text-shadow: 0 0 14px rgba(229, 117, 151, 0.25);
 }
 body.dark-mode .spark-calendar-tag {
   color: #BDB0B8 !important;
@@ -7482,8 +7483,8 @@ body.dark-mode .spark-callout-glyph {
   opacity: 0.9;
 }
 body.dark-mode .spark-badge {
-  background: rgba(229, 117, 151, 0.14) !important;
-  border-color: rgba(229, 117, 151, 0.3) !important;
+  background: transparent !important;
+  border: none !important;
   color: #E57597 !important;
 }
 body.dark-mode .spark-quote-box {
@@ -8071,4 +8072,230 @@ body.dark-mode .cottage-footer-plaque {
   border-color: rgba(229, 117, 151, 0.28);
   color: #BDB0B8;
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   SUBSTACK PUBLICATION DISPATCHES & READER SUITE
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* 1. Substack Publication Newsletter Dispatch Card */
+.substack-dispatch-card {
+  padding: 3rem 2rem !important;
+  text-align: center;
+  border: 1px solid var(--ink-rule) !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--bg-surface) !important;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--t-fast);
+}
+.substack-dispatch-card:hover {
+  border-color: var(--peach-border) !important;
+}
+.substack-dispatch-inner {
+  max-width: 580px;
+  margin: 0 auto;
+}
+.substack-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.substack-mark-glyph {
+  font-size: 1.15rem;
+  color: var(--peach);
+}
+.substack-brand-kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--peach);
+}
+.substack-dispatch-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+  line-height: 1.25;
+}
+.substack-dispatch-tagline {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink-mid);
+  line-height: 1.6;
+  margin-bottom: 1.8rem;
+}
+.substack-subscribe-form {
+  max-width: 460px;
+  margin: 0 auto;
+}
+.substack-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.substack-email-input {
+  flex: 1;
+  height: 42px;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ink-rule);
+  background: var(--bg-base);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink);
+  outline: none;
+  transition: all var(--t-fast);
+}
+.substack-email-input:focus {
+  border-color: var(--peach);
+  box-shadow: 0 0 0 2px var(--peach-pale);
+}
+.btn-substack-subscribe {
+  height: 42px;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--peach);
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--t-fast);
+}
+.btn-substack-subscribe:hover {
+  background: var(--peach-hover);
+  transform: translateY(-1px);
+}
+.substack-form-footnote {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  color: var(--ink-faded);
+  margin-top: 0.75rem;
+}
+
+/* 2. Substack Reading Time & Reader Action Buttons */
+.pd-reading-time {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-faded);
+}
+.btn-restack,
+.btn-share-post {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ink-rule);
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.btn-restack:hover,
+.btn-share-post:hover {
+  border-color: var(--peach);
+  color: var(--peach);
+  background: var(--peach-pale);
+  transform: translateY(-1px);
+}
+
+/* 3. Substack Author Subscribe Callout */
+.substack-author-sub-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  margin-top: 2.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--peach-border);
+  background: var(--peach-pale);
+  flex-wrap: wrap;
+}
+.substack-author-sub-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.substack-author-sub-info {
+  flex: 1;
+  min-width: 180px;
+}
+.substack-author-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+.substack-author-bio {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  color: var(--ink-mid);
+  margin: 0.15rem 0 0 0;
+}
+.btn-substack-author-sub {
+  padding: 0.45rem 1.15rem;
+  border-radius: var(--radius-pill);
+  background: var(--peach);
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.btn-substack-author-sub:hover {
+  background: var(--peach-hover);
+  transform: translateY(-1px);
+}
+.btn-substack-author-sub.subscribed {
+  background: transparent;
+  border-color: var(--peach);
+  color: var(--peach);
+}
+
+/* Dark mode adjustments for Substack features */
+body.dark-mode .substack-dispatch-card {
+  background: var(--bg-surface) !important;
+  border-color: var(--ink-rule) !important;
+}
+body.dark-mode .substack-email-input {
+  background: #0E0C12;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #F7F3F6;
+}
+body.dark-mode .btn-restack,
+body.dark-mode .btn-share-post {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #F7F3F6;
+}
+body.dark-mode .btn-restack:hover,
+body.dark-mode .btn-share-post:hover {
+  background: rgba(229, 117, 151, 0.15);
+  border-color: #E57597;
+  color: #E57597;
+}
+body.dark-mode .substack-author-sub-card {
+  background: rgba(229, 117, 151, 0.08);
+  border-color: rgba(229, 117, 151, 0.25);
+}
+
 

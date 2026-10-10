@@ -51,7 +51,7 @@ async function authenticate(context) {
 }
 
 // SQL filter for recipient, honoring Fateha's special reserve pen name aliases
-const RECIPIENT_FILTER = `(LOWER(recipient_username) = ? OR (LOWER(recipient_username) IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore')))`;
+const RECIPIENT_FILTER = `(recipient_username = ? OR (recipient_username IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore')))`;
 
 export async function onRequestGet(context) {
     const { db, user, error } = await authenticate(context);
@@ -65,11 +65,11 @@ export async function onRequestGet(context) {
                    COALESCE(u.avatar_id, 'avatar-raven') as senderAvatarId,
                    p.title as postTitle, w.message as wishText
             FROM notifications n
-            LEFT JOIN users u ON LOWER(n.sender_username) = LOWER(u.username)
+            LEFT JOIN users u ON n.sender_username = u.username
             LEFT JOIN posts p ON n.post_id = p.id
             LEFT JOIN birthday_wishes w ON (n.type = 'wish' AND n.post_id = w.id)
-            WHERE LOWER(n.recipient_username) = ?
-               OR (LOWER(n.recipient_username) IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
+            WHERE n.recipient_username = ?
+               OR (n.recipient_username IN ('fateha_fate', '@fateha_fate') AND ? IN ('fateha_fate', '@fateha_fate', 'fatehacore', '@fatehacore'))
             ORDER BY n.created_at DESC
             LIMIT 50
         `).bind(user, user).all();
