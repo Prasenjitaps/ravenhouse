@@ -1,3 +1,5 @@
+import { ensureBotContentSynced } from './bot-sync-helper.js';
+
 async function signToken(message, secret) {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -78,6 +80,8 @@ export async function onRequestGet(context) {
     }
 
     try {
+        await ensureBotContentSynced(db);
+
         const viewerUsername = await getAuthUsername(request, env);
 
         const url = new URL(request.url);
