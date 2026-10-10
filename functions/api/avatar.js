@@ -17,6 +17,16 @@ async function signToken(message, secret) {
         .join('');
 }
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) b = a;
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -30,7 +40,7 @@ async function verifySessionToken(username, token, secret) {
         
         const payload = `${tokenUsername}.${expirationStr}`;
         const expectedSignature = await signToken(payload, secret);
-        return signature === expectedSignature;
+        return timingSafeEqual(signature, expectedSignature);
     } catch (e) {
         return false;
     }
@@ -79,6 +89,8 @@ export async function onRequestGet(context) {
         headers.set('etag', object.httpEtag);
         headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg');
         headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Content-Security-Policy', "default-src 'none'");
 
         return new Response(object.body, { headers });
     } catch (err) {
@@ -136,7 +148,14 @@ export async function onRequestPost(context) {
             });
         }
 
-        const contentType = image.substring(5, commaIdx).split(';')[0];
+        const contentType = image.substring(5, commaIdx).split(';')[0].toLowerCase().trim();
+        const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+        if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
+            return new Response(JSON.stringify({ error: "Only JPEG, PNG, WEBP, and GIF images are allowed." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
         const base64Data = image.substring(commaIdx + 1);
 
         // Payload size protection: limit raw base64 data to ~4MB (~3MB binary)

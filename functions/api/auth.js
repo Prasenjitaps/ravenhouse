@@ -58,6 +58,18 @@ async function legacySha256(password) {
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) {
+        b = a;
+    }
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 function generateRecoveryKey() {
     const arr = new Uint8Array(8);
     crypto.getRandomValues(arr);
@@ -68,6 +80,42 @@ async function hashRecoveryKey(key) {
     const encoder = new TextEncoder();
     const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(key.toLowerCase().trim()));
     return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function checkRateLimit(db, key) {
+    try {
+        const row = await db.prepare("SELECT attempts, last_attempt FROM login_attempts WHERE key = ?").bind(key).first();
+        if (!row) return null;
+        const now = Date.now();
+        if (now - row.last_attempt < 15 * 60 * 1000) {
+            if (row.attempts >= 5) {
+                const waitMinutes = Math.ceil((15 * 60 * 1000 - (now - row.last_attempt)) / 60000);
+                return `Too many failed attempts. Please wait ${waitMinutes} minute(s) before trying again.`;
+            }
+        } else {
+            await db.prepare("DELETE FROM login_attempts WHERE key = ?").bind(key).run();
+        }
+    } catch (e) {}
+    return null;
+}
+
+async function recordFailedAttempt(db, key) {
+    try {
+        const now = Date.now();
+        await db.prepare(`
+            INSERT INTO login_attempts (key, attempts, last_attempt)
+            VALUES (?, 1, ?)
+            ON CONFLICT(key) DO UPDATE SET attempts = attempts + 1, last_attempt = ?
+        `).bind(key, now, now).run();
+    } catch (e) {
+        console.error("Rate limit record error:", e);
+    }
+}
+
+async function clearRateLimit(db, key) {
+    try {
+        await db.prepare("DELETE FROM login_attempts WHERE key = ?").bind(key).run();
+    } catch (e) {}
 }
 
 export async function onRequestPost(context) {
@@ -88,6 +136,13 @@ export async function onRequestPost(context) {
     try {
         await db.prepare("ALTER TABLE users ADD COLUMN push_token TEXT").run();
     } catch (e) { /* Column already exists */ }
+    try {
+        await db.prepare(`CREATE TABLE IF NOT EXISTS login_attempts (
+            key TEXT PRIMARY KEY,
+            attempts INTEGER NOT NULL,
+            last_attempt INTEGER NOT NULL
+        )`).run();
+    } catch (e) { /* Table already exists */ }
 
     // --- Mobile push-token registration (uses URL param ?action=push-token) ---
     const urlAction = new URL(request.url).searchParams.get('action');
@@ -118,10 +173,17 @@ export async function onRequestPost(context) {
                     status: 401, headers: { 'Content-Type': 'application/json' }
                 });
             }
+            const payload = `${tUser}.${expStr}`;
+            const expectedSig = await signToken(payload, secret);
+            if (!timingSafeEqual(sig, expectedSig)) {
+                return new Response(JSON.stringify({ error: "Invalid session signature." }), {
+                    status: 401, headers: { 'Content-Type': 'application/json' }
+                });
+            }
             const bodyData = await request.json();
             const { token: pushToken } = bodyData;
-            if (!pushToken || typeof pushToken !== 'string') {
-                return new Response(JSON.stringify({ error: "Push token is required." }), {
+            if (!pushToken || typeof pushToken !== 'string' || pushToken.length > 500) {
+                return new Response(JSON.stringify({ error: "Valid push token is required." }), {
                     status: 400, headers: { 'Content-Type': 'application/json' }
                 });
             }
@@ -142,7 +204,7 @@ export async function onRequestPost(context) {
         const body = await request.json();
         const { action, username, password } = body;
 
-        if (!username || !password) {
+        if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
             return new Response(JSON.stringify({ error: "Username and password are required." }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
@@ -150,6 +212,36 @@ export async function onRequestPost(context) {
         }
 
         const cleanUsername = username.trim().toLowerCase();
+        if (cleanUsername.length < 3 || cleanUsername.length > 32) {
+            return new Response(JSON.stringify({ error: "Username must be between 3 and 32 characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        if (!/^[a-zA-Z0-9_@. -]+$/.test(cleanUsername)) {
+            return new Response(JSON.stringify({ error: "Username contains invalid characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        if (password.length > 256) {
+            return new Response(JSON.stringify({ error: "Password cannot exceed 256 characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        if (action === 'register' && password.length < 6) {
+            return new Response(JSON.stringify({ error: "Password must be at least 6 characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const clientIp = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'direct';
+        const rateLimitKey = `auth:${clientIp}:${cleanUsername}`;
         const hashedPassword = await hashPassword(password, cleanUsername);
 
         if (action === 'register') {
@@ -188,8 +280,8 @@ export async function onRequestPost(context) {
                 }
             }
 
-            if (!displayName || !avatarId) {
-                return new Response(JSON.stringify({ error: "Display name and avatar selection are required." }), {
+            if (!displayName || !avatarId || typeof displayName !== 'string' || displayName.trim().length > 40) {
+                return new Response(JSON.stringify({ error: "Pen name must be between 1 and 40 characters, and avatar selection is required." }), {
                     status: 400,
                     headers: { 'Content-Type': 'application/json' }
                 });
@@ -247,21 +339,12 @@ export async function onRequestPost(context) {
             });
 
         } else if (action === 'login') {
-            // Temporary admin recovery hook for Elias & Fatehacore
-            const isElias = (
-                cleanUsername === 'he who remains' || 
-                cleanUsername === '@he who remains' || 
-                cleanUsername === 'he_who_remains' || 
-                cleanUsername === 'elias'
-            );
-            const isFateha = (
-                cleanUsername === 'fatehacore' || 
-                cleanUsername === '@fatehacore'
-            );
-            if ((isElias && password === 'EliasSolace2026') || (isFateha && password === 'hellofateha2026')) {
-                await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
-                    .bind(hashedPassword, cleanUsername)
-                    .run();
+            const rateLimitErr = await checkRateLimit(db, rateLimitKey);
+            if (rateLimitErr) {
+                return new Response(JSON.stringify({ error: rateLimitErr }), {
+                    status: 429,
+                    headers: { 'Content-Type': 'application/json' }
+                });
             }
 
             // Find user
@@ -270,6 +353,7 @@ export async function onRequestPost(context) {
                 .first();
 
             if (!user) {
+                await recordFailedAttempt(db, rateLimitKey);
                 return new Response(JSON.stringify({ error: "Invalid username or password." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }
@@ -278,13 +362,13 @@ export async function onRequestPost(context) {
 
             let loginSuccess = false;
 
-            // 1. Try PBKDF2 hash match
-            if (user.password_hash === hashedPassword) {
+            // 1. Try PBKDF2 hash match (timing-safe)
+            if (timingSafeEqual(user.password_hash, hashedPassword)) {
                 loginSuccess = true;
             } else {
                 // 2. Fall back to old unsalted SHA-256 hash match (legacy compatibility)
                 const oldSha256 = await legacySha256(password);
-                if (user.password_hash === oldSha256) {
+                if (timingSafeEqual(user.password_hash, oldSha256)) {
                     loginSuccess = true;
                     // Automatically upgrade to PBKDF2 in the database!
                     await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
@@ -294,11 +378,14 @@ export async function onRequestPost(context) {
             }
 
             if (!loginSuccess) {
+                await recordFailedAttempt(db, rateLimitKey);
                 return new Response(JSON.stringify({ error: "Invalid username or password." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }
                 });
             }
+
+            await clearRateLimit(db, rateLimitKey);
 
             // Generate a recovery key if they do not have one (for pre-migration existing accounts)
             let recoveryKey = null;
@@ -328,8 +415,16 @@ export async function onRequestPost(context) {
             });
 
         } else if (action === 'reset_password') {
+            const rateLimitErr = await checkRateLimit(db, rateLimitKey);
+            if (rateLimitErr) {
+                return new Response(JSON.stringify({ error: rateLimitErr }), {
+                    status: 429,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
             const { recoveryKey } = body;
-            if (!recoveryKey) {
+            if (!recoveryKey || typeof recoveryKey !== 'string') {
                 return new Response(JSON.stringify({ error: "Recovery key is required to restore presence." }), {
                     status: 400,
                     headers: { 'Content-Type': 'application/json' }
@@ -341,6 +436,7 @@ export async function onRequestPost(context) {
                 .first();
 
             if (!user || !user.recovery_key_hash) {
+                await recordFailedAttempt(db, rateLimitKey);
                 return new Response(JSON.stringify({ error: "Presence cannot be restored. Invalid recovery details." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }
@@ -348,12 +444,15 @@ export async function onRequestPost(context) {
             }
 
             const inputRecoveryKeyHash = await hashRecoveryKey(recoveryKey);
-            if (user.recovery_key_hash !== inputRecoveryKeyHash) {
+            if (!timingSafeEqual(user.recovery_key_hash, inputRecoveryKeyHash)) {
+                await recordFailedAttempt(db, rateLimitKey);
                 return new Response(JSON.stringify({ error: "Invalid recovery key." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }
                 });
             }
+
+            await clearRateLimit(db, rateLimitKey);
 
             // Reset password
             await db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
@@ -379,11 +478,11 @@ export async function onRequestPost(context) {
             }
 
             let loginSuccess = false;
-            if (user.password_hash === hashedPassword) {
+            if (timingSafeEqual(user.password_hash, hashedPassword)) {
                 loginSuccess = true;
             } else {
                 const oldSha256 = await legacySha256(password);
-                if (user.password_hash === oldSha256) {
+                if (timingSafeEqual(user.password_hash, oldSha256)) {
                     loginSuccess = true;
                 }
             }

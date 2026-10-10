@@ -49,6 +49,16 @@ async function signToken(message, secret) {
         .join('');
 }
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) b = a;
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -62,7 +72,7 @@ async function verifySessionToken(username, token, secret) {
         
         const payload = `${tokenUsername}.${expirationStr}`;
         const expectedSignature = await signToken(payload, secret);
-        return signature === expectedSignature;
+        return timingSafeEqual(signature, expectedSignature);
     } catch (e) {
         return false;
     }
@@ -239,8 +249,8 @@ export async function onRequestPost(context) {
         }
 
         const cleanName = displayName.trim();
-        if (!cleanName) {
-            return new Response(JSON.stringify({ error: "Pen name cannot be empty." }), {
+        if (!cleanName || cleanName.length > 40) {
+            return new Response(JSON.stringify({ error: "Pen name must be between 1 and 40 characters." }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -273,7 +283,7 @@ export async function onRequestPost(context) {
             }
 
             const hashedConfirm = await hashPassword(confirmPassword, oldUsername);
-            if (dbUser.password_hash !== hashedConfirm) {
+            if (!timingSafeEqual(dbUser.password_hash, hashedConfirm)) {
                 return new Response(JSON.stringify({ error: "Incorrect password. Profile not updated." }), {
                     status: 401,
                     headers: { 'Content-Type': 'application/json' }

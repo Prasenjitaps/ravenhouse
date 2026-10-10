@@ -17,6 +17,16 @@ async function signToken(message, secret) {
         .join('');
 }
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) b = a;
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -30,7 +40,7 @@ async function verifySessionToken(username, token, secret) {
         
         const payload = `${tokenUsername}.${expirationStr}`;
         const expectedSignature = await signToken(payload, secret);
-        return signature === expectedSignature;
+        return timingSafeEqual(signature, expectedSignature);
     } catch (e) {
         return false;
     }
@@ -197,6 +207,37 @@ export async function onRequestPost(context) {
             });
         }
 
+        if (typeof title !== 'string' || typeof postBody !== 'string') {
+            return new Response(JSON.stringify({ error: "Invalid post data format." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const cleanTitle = title.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+        const cleanBody = postBody.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+
+        if (cleanTitle.length === 0 || cleanTitle.length > 150) {
+            return new Response(JSON.stringify({ error: "Title must be between 1 and 150 characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        if (cleanBody.length === 0 || cleanBody.length > 15000) {
+            return new Response(JSON.stringify({ error: "Post body must be between 1 and 15,000 characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const cleanCategory = String(category).trim().toLowerCase().slice(0, 30);
+        const cleanFont = String(font).trim().toLowerCase().slice(0, 30);
+        const cleanTheme = String(theme).trim().toLowerCase().slice(0, 30);
+        const cleanMood = mood && typeof mood === 'string' ? mood.trim().slice(0, 50) : null;
+        const cleanBackdrop = backdrop && typeof backdrop === 'string' ? backdrop.trim().slice(0, 100) : null;
+        const cleanCircleId = circleId && typeof circleId === 'string' ? circleId.trim().slice(0, 64) : null;
+
         const newId = crypto.randomUUID();
         const timestamp = Date.now();
 
@@ -205,37 +246,37 @@ export async function onRequestPost(context) {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?)
         `).bind(
             newId,
-            title.trim(),
-            postBody.trim(),
+            cleanTitle,
+            cleanBody,
             user.username,
             user.display_name,
-            category,
-            font,
-            theme,
+            cleanCategory,
+            cleanFont,
+            cleanTheme,
             isPrivate ? 1 : 0,
-            mood || null,
-            backdrop || null,
-            circleId || null,
+            cleanMood,
+            cleanBackdrop,
+            cleanCircleId,
             timestamp
         ).run();
 
         return new Response(JSON.stringify({
             post: {
                 id: newId,
-                title: title.trim(),
-                body: postBody.trim(),
+                title: cleanTitle,
+                body: cleanBody,
                 author: user.display_name,
                 authorUsername: user.username,
-                category,
-                font,
-                theme,
+                category: cleanCategory,
+                font: cleanFont,
+                theme: cleanTheme,
                 likes: 0,
                 liked: false,
                 bookmarked: false,
                 isPrivate: !!isPrivate,
-                mood: mood || null,
-                backdrop: backdrop || null,
-                circleId: circleId || null,
+                mood: cleanMood,
+                backdrop: cleanBackdrop,
+                circleId: cleanCircleId,
                 timestamp
             }
         }), {
@@ -293,7 +334,7 @@ export async function onRequestDelete(context) {
             });
         }
 
-        if (post.author_username !== user.username) {
+        if (post.author_username.toLowerCase() !== user.username.toLowerCase()) {
             return new Response(JSON.stringify({ error: "You can only delete your own posts." }), {
                 status: 403,
                 headers: { 'Content-Type': 'application/json' }

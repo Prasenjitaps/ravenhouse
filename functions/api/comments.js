@@ -17,6 +17,16 @@ async function signToken(message, secret) {
         .join('');
 }
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) b = a;
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -30,7 +40,7 @@ async function verifySessionToken(username, token, secret) {
         
         const payload = `${tokenUsername}.${expirationStr}`;
         const expectedSignature = await signToken(payload, secret);
-        return signature === expectedSignature;
+        return timingSafeEqual(signature, expectedSignature);
     } catch (e) {
         return false;
     }
@@ -124,17 +134,48 @@ export async function onRequestPost(context) {
         const body = await request.json();
         const { postId, commentText } = body;
 
-        if (!postId || !commentText || !commentText.trim()) {
+        if (!postId || !commentText || typeof commentText !== 'string' || typeof postId !== 'string') {
             return new Response(JSON.stringify({ error: "Post ID and comment text are required." }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
 
-        const newId = crypto.randomUUID();
+        const cleanComment = commentText.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+        if (cleanComment.length === 0 || cleanComment.length > 1000) {
+            return new Response(JSON.stringify({ error: "Comment must be between 1 and 1,000 characters." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        // 1. Verify post exists
+        const post = await db.prepare("SELECT author_username FROM posts WHERE id = ?").bind(postId).first();
+        if (!post) {
+            return new Response(JSON.stringify({ error: "Post not found." }), {
+                status: 404,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
         const timestamp = Date.now();
 
-        // 1. Insert comment
+        // 2. Anti-spam flood guard: Prevent duplicate comment within 5 seconds
+        const duplicateCheck = await db.prepare(`
+            SELECT id FROM comments 
+            WHERE author_username = ? AND post_id = ? AND body = ? AND created_at > ?
+        `).bind(user.username, postId, cleanComment, timestamp - 5000).first();
+
+        if (duplicateCheck) {
+            return new Response(JSON.stringify({ error: "Slow down. Duplicate comment detected." }), {
+                status: 429,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const newId = crypto.randomUUID();
+
+        // 3. Insert comment
         await db.prepare(`
             INSERT INTO comments (id, post_id, author_username, author_display_name, body, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -143,13 +184,12 @@ export async function onRequestPost(context) {
             postId,
             user.username,
             user.display_name,
-            commentText.trim(),
+            cleanComment,
             timestamp
         ).run();
 
-        // 2. Trigger notification to post author (if not commenting on own post)
-        const post = await db.prepare("SELECT author_username FROM posts WHERE id = ?").bind(postId).first();
-        if (post && post.author_username !== user.username) {
+        // 4. Trigger notification to post author (if not commenting on own post)
+        if (post.author_username.toLowerCase() !== user.username.toLowerCase()) {
             const notifId = crypto.randomUUID();
             await db.prepare(`
                 INSERT INTO notifications (id, recipient_username, sender_username, type, post_id, is_read, created_at)
@@ -170,7 +210,7 @@ export async function onRequestPost(context) {
                 postId,
                 authorUsername: user.username,
                 authorDisplayName: user.display_name,
-                body: commentText.trim(),
+                body: cleanComment,
                 createdAt: timestamp
             }
         }), {

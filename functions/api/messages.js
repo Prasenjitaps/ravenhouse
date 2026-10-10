@@ -19,6 +19,16 @@ async function signToken(message, secret) {
         .join('');
 }
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) b = a;
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 async function verifySessionToken(username, token, secret) {
     try {
         const parts = token.split('.');
@@ -32,7 +42,7 @@ async function verifySessionToken(username, token, secret) {
         
         const payload = `${tokenUsername}.${expirationStr}`;
         const expectedSignature = await signToken(payload, secret);
-        return signature === expectedSignature;
+        return timingSafeEqual(signature, expectedSignature);
     } catch (e) {
         return false;
     }
@@ -214,8 +224,16 @@ export async function onRequestPost(context) {
         const body = await request.json();
         const { recipientUsername, messageText } = body;
 
-        if (!recipientUsername || !messageText || !messageText.trim()) {
+        if (!recipientUsername || !messageText || typeof recipientUsername !== 'string' || typeof messageText !== 'string') {
             return new Response(JSON.stringify({ error: "Recipient and message text are required." }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        const cleanMessage = messageText.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+        if (cleanMessage.length === 0 || cleanMessage.length > 4000) {
+            return new Response(JSON.stringify({ error: "Message text must be between 1 and 4,000 characters." }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -247,13 +265,13 @@ export async function onRequestPost(context) {
         const timestamp = Date.now();
 
         await db.prepare("INSERT INTO direct_messages (id, sender_username, recipient_username, body, created_at, is_read) VALUES (?, ?, ?, ?, ?, 0)")
-            .bind(newId, selfLower, targetLower, messageText.trim(), timestamp)
+            .bind(newId, selfLower, targetLower, cleanMessage, timestamp)
             .run();
 
         // Send Web Push notification to recipient
         try {
             const senderName = user.display_name || selfLower;
-            let previewText = messageText.trim();
+            let previewText = cleanMessage;
             try {
                 if (previewText.startsWith('{') && previewText.endsWith('}')) {
                     const parsed = JSON.parse(previewText);

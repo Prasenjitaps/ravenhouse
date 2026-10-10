@@ -4,6 +4,16 @@ const json = (data, status = 200) =>
         headers: { 'Content-Type': 'application/json' }
     });
 
+function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    let mismatch = a.length === b.length ? 0 : 1;
+    if (mismatch) b = a;
+    for (let i = 0; i < a.length; i++) {
+        mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return mismatch === 0;
+}
+
 async function getAuthUsername(request, env) {
     const username = request.headers.get('X-Auth-Username')?.trim().toLowerCase();
     const token = request.headers.get('X-Auth-Password-Hash');
@@ -24,7 +34,7 @@ async function getAuthUsername(request, env) {
         const signed = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${tokenUsername}.${expStr}`));
         const expectedSig = Array.from(new Uint8Array(signed)).map(b => b.toString(16).padStart(2, '0')).join('');
 
-        return sig === expectedSig ? username : null;
+        return timingSafeEqual(sig, expectedSig) ? username : null;
     } catch {
         return null;
     }
