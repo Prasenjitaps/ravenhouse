@@ -84,6 +84,12 @@ export async function onRequestGet(context) {
             return new Response("Avatar not found.", { status: 404 });
         }
 
+        // Conditional GET check for instant edge 304 Not Modified
+        const clientEtag = request.headers.get('if-none-match');
+        if (clientEtag && object.httpEtag && clientEtag === object.httpEtag) {
+            return new Response(null, { status: 304 });
+        }
+
         const headers = new Headers();
         object.writeHttpMetadata(headers);
         headers.set('etag', object.httpEtag);

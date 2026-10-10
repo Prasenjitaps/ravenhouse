@@ -98,16 +98,20 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 
 ---
 
-## Phase 5: Edge Optimization, Testing & CI/CD Pipeline
+## Phase 5: Edge Optimization, Testing & CI/CD Pipeline (Completed)
 
 ### Objectives
 * Ensure rock-solid stability, zero regressions on Cloudflare D1/R2, and automated deployment verification.
 
 ### Detailed Scope & Milestones
-1. **Automated Testing Suite:**
-   * Unit tests (Vitest) for token validation, session HMAC verification, and Substack reading-time calculators.
-   * Integration tests for D1 API endpoints (`posts`, `auth`, `messages`, `notifications`).
-2. **CI/CD & Cloudflare Deployment:**
-   * Automated build check on Git push (`npm run build`).
-   * Cloudflare Pages GitHub integration deploying `dist/` with attached D1 database bindings.
-   * Automated edge caching headers (`stale-while-revalidate`) tuned for sub-50ms global response times.
+1. **Automated Testing Suite (Completed):**
+   * Configured Vitest test runner with dedicated `vitest.config.js`.
+   * `test/auth.test.js`: Validated subtle crypto HMAC SHA-256 session tokens, timingSafeEqual, and expiration boundaries (5 tests).
+   * `test/storage.test.js`: Validated R2 key sanitization, path traversal prevention (`../`), MIME type detection, and private backup security isolation (9 tests).
+   * `test/substack.test.js`: Validated reading time estimation (200 wpm), newsletter subscriber validation, and restack dispatches (7 tests).
+   * `test/posts.test.js`: Validated post payload requirements, category whitelisting, typography constraints, and excerpt generation (7 tests).
+   * Total suite: 28 automated tests passing green.
+2. **CI/CD & Cloudflare Deployment (Completed):**
+   * Configured CI workflow in `ci/github-ci.yml` running automated dependency caching, Vitest unit test suite, and Vite production bundle compilation on push and pull requests to `main`.
+   * Edge caching optimizations: Tuned `_headers` with immutable cache headers for `/assets/*` (`max-age=31536000, immutable`), conditional GET ETag handling with 304 Not Modified in `avatar.js` and `storage.js`, and `stale-while-revalidate` caching in `posts.js` and `circles.js`.
+
