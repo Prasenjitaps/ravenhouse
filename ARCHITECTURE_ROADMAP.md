@@ -56,6 +56,10 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 2. **Component Templates & Deduplication:**
    * Create template partials for the two-tier navigation bar, user authentication modal, profile settings modal, and notification dropdown.
    * Unify `index.html` and `messages.html` so changes to the navigation or theme toggle propagate everywhere automatically.
+3. **Cloudflare R2 Storage & Vault System (Completed in `bb30c59`):**
+   * Configured R2 bucket bindings `ravenhouseavatars` and `STORAGE` in `wrangler.toml`.
+   * Built unified storage endpoint `functions/api/storage.js` handling avatars, postcard keepsakes, artwork media attachments, and database snapshots.
+   * Created client service `src/core/storage-service.js` and wired seamless R2 vault backups into the user profile modal.
 
 ---
 
