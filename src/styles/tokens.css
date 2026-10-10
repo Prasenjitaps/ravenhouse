@@ -1,0 +1,103 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAVEN HOUSE  ·  Design Tokens & Theming System
+   Colour Language: Warm Parchment + Dusty Peach + Velvet Midnight
+   Typography: Cormorant Garamond · EB Garamond · Inter · Special Elite
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=Special+Elite&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Alex+Brush&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap');
+
+:root {
+  /* ─── BASE PALETTE: Warm Parchment (Light Mode) ─── */
+  --bg-base:        #FAF3F0;
+  --bg-surface:     #FFFDFD;
+  --bg-deep:        #F4E6E2;
+  --bg-nav:         rgba(250, 243, 240, 0.95);
+
+  /* ─── ACCENT PALETTE: Dusty Peach & Rose ─── */
+  --peach:          #C25B74;
+  --peach-hover:    #AD4961;
+  --peach-pale:     #F7EBE8;
+  --peach-border:   #E4C7C2;
+  --peach-muted:    #D996A5;
+
+  /* ─── INK PALETTE: Deep Literary Ink ─── */
+  --ink:            #2E1E24;
+  --ink-mid:        #684F57;
+  --ink-faded:      #9B818A;
+  --ink-rule:       #E8D4D0;
+
+  /* ─── SEMANTIC FEEDBACK ─── */
+  --error:          #B84358;
+  --success:        #609B82;
+  --gold:           #C5A059;
+  --burgundy:       #7A263A;
+
+  /* ─── TYPOGRAPHY TOKENS ─── */
+  --font-serif:       'EB Garamond', Georgia, serif;
+  --font-display:     'Cormorant Garamond', 'Playfair Display', serif;
+  --font-body:        'Inter', system-ui, -apple-system, sans-serif;
+  --font-typewriter:  'Special Elite', 'Courier New', monospace;
+  --font-calligraphy: 'Alex Brush', cursive;
+  --font-urdu:        'Noto Nastaliq Urdu', serif;
+
+  /* ─── ELEVATION & SHADOWS ─── */
+  --shadow-card:    0 2px 8px rgba(160, 90, 105, 0.05), 0 0 0 1px var(--ink-rule);
+  --shadow-hover:   0 6px 18px rgba(160, 90, 105, 0.09), 0 0 0 1px var(--peach-border);
+  --shadow-modal:   0 20px 48px rgba(60, 25, 35, 0.14);
+  --shadow-glow:    0 0 20px rgba(194, 91, 116, 0.18);
+
+  /* ─── GEOMETRY & RADII ─── */
+  --radius-sm:      8px;
+  --radius-md:      14px;
+  --radius-lg:      20px;
+  --radius-pill:    6px;
+
+  /* ─── MOTION & TRANSITIONS ─── */
+  --ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast:    0.15s var(--ease-out);
+  --t-med:     0.28s var(--ease-out);
+  --t-slow:    0.45s var(--ease-out);
+}
+
+/* ═══ MAST NIGHT MODE — Velvet Midnight & Celestial Starlight ═══ */
+body.dark-mode,
+html.dark-mode body {
+  --bg-base:        #0E0C12;
+  --bg-surface:     #17141E;
+  --bg-deep:        #08070B;
+  --bg-nav:         rgba(14, 12, 18, 0.94);
+
+  --peach:          #E57597;
+  --peach-hover:    #F78DB0;
+  --peach-pale:     rgba(229, 117, 151, 0.12);
+  --peach-border:   rgba(229, 117, 151, 0.3);
+  --peach-muted:    #BA5875;
+
+  --ink:            #F7F3F6;
+  --ink-mid:        #BDB0B8;
+  --ink-faded:      #7F6F79;
+  --ink-rule:       rgba(255, 255, 255, 0.08);
+
+  --error:          #E5677D;
+  --success:        #6CB89A;
+  --gold:           #DFB96C;
+  --burgundy:       #9E324D;
+
+  --shadow-card:    0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--ink-rule);
+  --shadow-hover:   0 8px 32px rgba(0, 0, 0, 0.7), 0 0 18px rgba(229, 117, 151, 0.22);
+  --shadow-modal:   0 24px 64px rgba(0, 0, 0, 0.85);
+  --shadow-glow:    0 0 24px rgba(229, 117, 151, 0.28);
+}
+
+/* ═══ TAILWIND & SEMANTIC TOKEN MAPPING ═══ */
+:root {
+  --color-parchment: var(--bg-base);
+  --color-parchment-surface: var(--bg-surface);
+  --color-parchment-deep: var(--bg-deep);
+  --color-peach: var(--peach);
+  --color-peach-hover: var(--peach-hover);
+  --color-peach-pale: var(--peach-pale);
+  --color-ink: var(--ink);
+  --color-ink-mid: var(--ink-mid);
+  --color-ink-faded: var(--ink-faded);
+}
