@@ -47,15 +47,16 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 * Extract reusable DOM component templates to prevent markup drift.
 
 ### Detailed Scope & Milestones
-1. **Feature Module Extraction:**
-   * `src/features/feed/`: Feed fetching, category filtering (`poetry`, `journal`, `creation`, `postcard`), bookmarking, liking.
-   * `src/features/writer/`: Writing Desk parchment editor, daily spark prompt application, vintage postcard crafter with wax seal.
-   * `src/features/whispers/`: Direct messages feed, inbox polling, conversations list, soul dossier modal.
-   * `src/features/circles/`: Reading room directory, circle creation modal, member management.
-   * `src/features/celebration/`: Birthday countdown ticker, floating wishes canvas, ambient petal animation.
-2. **Component Templates & Deduplication:**
-   * Create template partials for the two-tier navigation bar, user authentication modal, profile settings modal, and notification dropdown.
-   * Unify `index.html` and `messages.html` so changes to the navigation or theme toggle propagate everywhere automatically.
+1. **Feature Module Extraction (Completed in `63bca9a`):**
+   * `src/features/feed/feed-service.js`: Feed fetching, category filtering (`poetry`, `journal`, `creation`, `postcard`), bookmarking, liking.
+   * `src/features/writer/`: Writing Desk parchment editor, typography controls, daily spark prompt application, vintage postcard crafter with wax seal (`sparks-data.js`, `sparks.js`, `writer-service.js`).
+   * `src/features/whispers/whispers-service.js`: Direct messages feed, inbox polling, conversations search, live reply preview, soul dossier modal.
+   * `src/features/circles/circles-service.js`: Reading room directory, circle creation modal, member management.
+   * `src/features/celebration/celebration.js`: Birthday countdown ticker, floating wishes canvas, ambient petal animation.
+   * `src/features/substack.js`: Substack newsletter integration, reader circles, publication notes.
+2. **Shared Component Controllers (Completed in `63bca9a`):**
+   * `src/components/navbar.js`: Two-tier navigation header, unread count badges, and presence updates.
+   * `src/components/modals.js`: Unified modal orchestration, click-outside dismissal, and Escape key handling.
 3. **Cloudflare R2 Storage & Vault System (Completed in `bb30c59`):**
    * Configured R2 bucket bindings `ravenhouseavatars` and `STORAGE` in `wrangler.toml`.
    * Built unified storage endpoint `functions/api/storage.js` handling avatars, postcard keepsakes, artwork media attachments, and database snapshots.
