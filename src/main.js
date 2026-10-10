@@ -4,13 +4,19 @@
  */
 
 import '../style.css';
+import './core/state.js';
 import './core/theme.js';
 import './core/api.js';
+import './components/navbar.js';
+import './features/celebration/celebration.js';
 import './features/substack.js';
 
-// Ensure theme is initialized on boot
+// Ensure theme & navbar UI are initialized on boot
 document.addEventListener('DOMContentLoaded', () => {
     if (window.initAppTheme) {
         window.initAppTheme();
+    }
+    if (window.updateNavProfileUI) {
+        window.updateNavProfileUI();
     }
 });
