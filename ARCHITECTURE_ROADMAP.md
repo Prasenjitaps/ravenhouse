@@ -71,12 +71,13 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 * Retain ultra-fast static HTML for content-heavy reading rooms and editorial feeds to maintain optimal First Contentful Paint (FCP).
 
 ### Detailed Scope & Milestones
-1. **Adopting Preact / React for Heavy Interactive Islands:**
-   * **Island 1: Whispers Direct Messaging:** Convert conversation feed, live input bar, reply quote state, and soul dossier into reactive components.
-   * **Island 2: Writing Desk & Postcard Crafter:** Replace manual DOM element lookups with reactive form state, live character/word count, typography selector, and preview rendering.
-   * **Island 3: Comments & Echoes Thread:** Reactive echo submission, optimistic updates, and instant deletion without full feed reload.
-2. **Unified Reactive Store:**
-   * Centralize current user session, unread whispers count, unread breeze notifications, and active draft state.
+1. **Interactive Islands Architecture (Initialized in `3142643`):**
+   * Configured Vite esbuild JSX transform with Preact (`jsxFactory: 'h'`, `jsxFragment: 'Fragment'`, `react` / `react-dom` alias to `preact/compat`).
+   * **Island 1: Whispers Direct Messaging (`src/islands/WhispersIsland.jsx`):** Reactive conversation feed, optimistic delivery, quote replies, and quick hearts.
+   * **Island 2: Writing Desk & Postcard Crafter (`src/islands/WriterIsland.jsx`):** Reactive parchment state, real-time word & reading-time metrics, typography selection, live deckle postcard preview, and wax seal stamping.
+   * **Island 3: Comments & Echoes Thread (`src/islands/EchoesIsland.jsx`):** Reactive echo submission, optimistic updates, and deletion without full feed reload.
+2. **Unified Reactive Store (`src/islands/store.js`):**
+   * Subscription-based reactive store synchronizing user presence, active conversation partner, and draft states.
 
 ---
 
