@@ -8,6 +8,8 @@ import './core/state.js';
 import './core/theme.js';
 import './core/api.js';
 import './components/navbar.js';
+import './features/auth/auth-service.js';
+import './features/feed/feed-service.js';
 import './features/celebration/celebration.js';
 import './features/substack.js';
 
