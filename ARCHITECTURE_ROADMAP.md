@@ -6,14 +6,19 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 
 ## Architectural Evolution Overview
 
-| Aspect | Legacy State (Monolith) | Target Architecture |
+| Aspect | Legacy State (Monolith) | Target Architecture (Phases 1 - 10) |
 | :--- | :--- | :--- |
 | **Build & Bundler** | None (direct static file serving) | **Vite** (HMR, tree-shaking, minified production assets) |
-| **Markup Structure** | 1,750+ line `index.html` + duplicate `messages.html` | Clean entry layouts + reusable components/islands |
+| **Markup Structure** | 1,750+ line `index.html` + duplicate `messages.html` | Clean entry layouts + reusable Preact interactive islands |
 | **JavaScript** | Single 7,200+ line `app.js` with global functions | Modular ES6 feature modules (`src/core/`, `src/features/`) |
-| **Styling** | 8,000+ line monolithic `style.css` | Design token system + scoped component stylesheets |
-| **State Management** | Ad-hoc globals & manual DOM class toggling | Centralized reactive state store |
-| **Hosting & Backend** | Cloudflare Pages + D1 (SQL) + R2 Storage | Cloudflare Pages (`dist/`) + D1 + R2 + Edge Caching |
+| **Styling** | 8,000+ line monolithic `style.css` | Design token hierarchy (`tokens.css`, `base.css`, `islands.css`) |
+| **State Management** | Ad-hoc globals & manual DOM class toggling | Centralized reactive state store + Local-First IndexedDB vault |
+| **Hosting & Backend** | Cloudflare Pages + D1 (SQL) + R2 Storage | Cloudflare Pages (`dist/`) + D1 + R2 Vault + Edge Caching |
+| **Offline & Resilience** | Online-only; loss of unposted drafts on refresh | Local-First IndexedDB vault + Service Worker PWA cache (Phase 6) |
+| **Real-Time & Salons** | High-overhead client polling | Persistent WebSockets + Cloudflare Durable Objects (Phase 7) |
+| **Discovery & Creation** | Basic substring SQL queries | Cloudflare Vectorize semantic search + Workers AI Muse (Phase 8) |
+| **Audio & Atmosphere** | Silent visual interface | R2 range streaming + Web Audio ambient soundscapes (Phase 9) |
+| **Physical & Federation**| Screen-bound web pages only | Printing Atelier (PDF chapbooks) + RSS + ActivityPub (Phase 10) |
 
 ---
 
@@ -114,4 +119,118 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
 2. **CI/CD & Cloudflare Deployment (Completed):**
    * Configured CI workflow in `ci/github-ci.yml` running automated dependency caching, Vitest unit test suite, and Vite production bundle compilation on push and pull requests to `main`.
    * Edge caching optimizations: Tuned `_headers` with immutable cache headers for `/assets/*` (`max-age=31536000, immutable`), conditional GET ETag handling with 304 Not Modified in `avatar.js` and `storage.js`, and `stale-while-revalidate` caching in `posts.js` and `circles.js`.
+
+---
+
+## Phase 6: Offline-First Sanctuary & Local-First Sync Engine
+
+### Objectives
+* Ensure writers can compose uninterrupted in disconnected environments (travel, quiet retreats, intermittent connectivity) with zero risk of lost prose.
+* Transition Raven House from a strictly online web client to a resilient, installable Progressive Web App (PWA) with local-first draft persistence and automatic conflict-free synchronization.
+
+### Detailed Scope & Milestones
+1. **Local-First Sanctuary Vault (`src/core/vault.js`):**
+   * IndexedDB persistence layer wrapping drafts, active compositions, unsent whispers, and daily sparks.
+   * Debounced automatic saving (400ms) with local version hashing and rollback checkpoints.
+   * Optimistic synchronization engine: Queues pending drafts and postcard crafts in an offline mutation queue, seamlessly synchronizing with Cloudflare D1 and R2 once connectivity resumes without interrupting the author.
+2. **Service Worker Cache Orchestration (`sw.js`):**
+   * Stale-while-revalidate caching strategy for typography assets (`Cormorant Garamond`, `EB Garamond`, `Inter`, `Special Elite`) and bespoke paper grain textures.
+   * Cache-first strategy for static deckle borders, wax seal vector glyphs, and audio assets.
+   * Offline reading digest: Automatically retains the user's 30 most recently bookmarked chronicles and saved whispers for offline contemplation.
+3. **PWA Sanctuary Manifest & OS Shell Integration:**
+   * Bespoke web app manifest configured with parchment (`#FAF3F0`) and midnight (`#0E0C12`) system chrome titlebars.
+   * Custom maskable icon set and offline fallback canvas displaying the quiet parlour and offline drafting desk.
+
+---
+
+## Phase 7: Real-Time Literary Salons & Live Marginalia (WebSockets / Durable Objects)
+
+### Objectives
+* Elevate Raven House from an asynchronous bulletin into a living, ambient salon where authors and readers share synchronized moments of contemplation.
+* Eliminate client-side polling for whispers and notifications in favor of high-efficiency, battery-friendly persistent edge connections.
+
+### Detailed Scope & Milestones
+1. **Cloudflare Durable Objects & WebSockets Gateway:**
+   * Edge-resident salon actors powered by Cloudflare Durable Objects (`functions/api/salon.js`).
+   * Sub-15ms live dispatch delivery for direct whispers, typing cadence indicators, and instant read acknowledgments without continuous interval polling.
+   * Ambient candlelight presence indicator: Renders a subtle, non-intrusive count of active readers gathered around a piece ("Three souls reading by candlelight") rather than aggressive commercial view counters.
+2. **Live Marginalia & Shared Glosses (`src/features/marginalia/`):**
+   * Literary highlighting engine: Readers can select poetry stanzas or prose passages to append notes, historical glosses, or personal impressions.
+   * Privacy toggles: Private Marginalia (stored in the reader's personal vault) versus Circle Marginalia (shared with fellow reading circle companions).
+   * Contemplation indicator: Subtle glowing parchment underline marking passages actively annotated by circle peers.
+3. **Synchronized Salon Readings:**
+   * Scheduled quiet salon gatherings where reading circles can review a curated chronicle simultaneously, featuring synchronized scroll milestones and quiet discussion sidebars.
+
+---
+
+## Phase 8: Edge AI Muse & Semantic Vector Search (Workers AI & Vectorize)
+
+### Objectives
+* Provide an optional, private, edge-native creative companion for writers and an atmospheric discovery mechanism for readers, entirely hosted on Cloudflare's edge infrastructure with zero external telemetry or data tracking.
+* Move beyond primitive keyword searches to atmospheric and thematic discovery.
+
+### Detailed Scope & Milestones
+1. **The Quiet Muse Creative Assistant (`functions/api/muse.js`):**
+   * Edge inference powered by Cloudflare Workers AI (`@cf/meta/llama-3-8b-instruct`).
+   * Dedicated literary modes:
+     * Rhyme & Meter Analyzer: Checks scansion, syllabic count, and classical rhyming schemes (iambic pentameter, sonnet form, ballad meter).
+     * Lexicon Refiner: Suggests authentic 19th-century synonyms, evocative adjectives, and period-accurate metaphors.
+     * Constructive Critique: Evaluates rhythm, narrative tone, and cadence without rewriting the author's authentic voice.
+   * Zero-retention policy: Prompts and compositions are processed ephemerally in edge memory and never stored or used for model training.
+2. **Atmospheric Semantic Vector Search (Cloudflare Vectorize):**
+   * Automatic generation of high-dimensional embeddings upon chronicle publication via Workers AI embedding models (`@cf/baai/bge-small-en-v1.5`).
+   * Indexed in Cloudflare Vectorize and tagged by literary mood (`nocturnal`, `melancholic`, `pastoral`, `philosophical`, `gothic`).
+   * Atmospheric query bar: Allows readers to search by evocative feeling (e.g., "rain striking leaded windowpanes at dusk") and retrieve contextually resonant poetry and essays.
+3. **Daily Literary Sparks Engine:**
+   * Dynamic spark generation combining historical literary anniversaries, archaic vocabulary challenges, and philosophical writing prompts.
+
+---
+
+## Phase 9: Audio Whispers & Ambient Parlour Soundscapes (R2 Streaming & Web Audio)
+
+### Objectives
+* Deepen immersion by transforming Raven House into a multi-sensory reading sanctuary, pairing typography with spoken-word audio and soothing auditory backgrounds.
+* Provide authors with first-class vocal narration tools for poetry and dispatches.
+
+### Detailed Scope & Milestones
+1. **R2 Audio Streaming & Spoken Chronicles (`functions/api/audio.js`):**
+   * Dedicated storage and streaming pipeline in Cloudflare R2 for author-recorded audio readings and spoken whispers.
+   * HTTP 206 Partial Content range streaming for low-latency audio playback and instant scrubbing.
+   * Minimalist literary audio player component (`src/islands/AudioPlayerIsland.jsx`) featuring vintage brass scrubbing bar, reading speed controls (0.8x to 1.2x), and live waveform canvas rendering.
+2. **Generative Parlour Soundscapes (`src/features/ambience/`):**
+   * Multi-track Web Audio API acoustic mixer built directly into the reading and writing interface.
+   * Curated ambient stems:
+     * Gentle rain against leaded glass
+     * Crackling cedar fireplace hearth
+     * Antique pendulum clock ticking in an empty hall
+     * Autumn breeze through hollow branches
+     * Soft turning of parchment pages in a quiet library
+   * Independent track volume balancing, binaural stereo panning, and automatic sleep timer.
+3. **Edge Text-to-Speech Dispatches:**
+   * Optional narration generated via Cloudflare Workers AI speech synthesis for accessible listening to long-form essays and dispatches.
+
+---
+
+## Phase 10: Literary Printing Atelier & Open Web Syndication (Vector Typesetting & ActivityPub)
+
+### Objectives
+* Bridge ephemeral screen reading with the permanent tactile beauty of traditional bookbinding and fine letterpress printing.
+* Establish Raven House as an open node in the decentralized literary web through RSS, Atom, and ActivityPub federation.
+
+### Detailed Scope & Milestones
+1. **The Printing Atelier Vector Engine (`src/features/atelier/`):**
+   * Client-side vector PDF typesetting engine generating publication-grade documents formatted for physical printing.
+   * Bespoke print formats:
+     * Postcard Keepsakes: 4x6 inch double-sided vintage postcards with deckle edge guides, wax seal emblem, and custom stamps.
+     * Eight-Page Folio Chapbooks: Single-sheet foldable poetry zines and mini-anthologies with imposition layout.
+     * Broadside Prints: Single-column archival poetry broadsides with ornate drop caps, woodcut ornaments, and justified typography.
+   * High-DPI print export presets formatted with CMYK simulation and trim marks.
+2. **Dynamic RSS & Atom Publication Feeds:**
+   * Edge-rendered dynamic feeds at `/api/feed/:username.rss` and `/api/feed/:username.atom`.
+   * Preserves literary formatting: Retains line breaks, stanza gaps, custom fonts, and audio enclosure tags for podcast and RSS readers.
+3. **ActivityPub & Fediverse Federation (`functions/api/federation/`):**
+   * ActivityPub actor endpoints enabling readers on Mastodon, Threads, or Fediverse clients to follow Raven House writers directly (`@writer@ravenhouse.pages.dev`).
+   * Webfinger discovery (`/.well-known/webfinger`) and cryptographic HTTP signature verification.
+   * Outbox dispatch broadcast: Automatically pushes newly published public essays and poems to remote subscribers across the decentralized web.
+
 
