@@ -2,12 +2,18 @@
   "name": "raven-house-web",
   "version": "1.0.0",
   "description": "Raven House Web Application",
+  "type": "module",
   "main": "app.js",
   "scripts": {
-    "start": "wrangler pages dev .",
-    "build": "echo 'Building static assets...'"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pages:dev": "wrangler pages dev dist"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^1.0.2"
+  },
+  "devDependencies": {
+    "vite": "^8.3.4"
   }
 }
