@@ -12,6 +12,7 @@ import './features/auth/auth-service.js';
 import './features/feed/feed-service.js';
 import './features/celebration/celebration.js';
 import './features/substack.js';
+import './core/storage-service.js';
 
 // Ensure theme & navbar UI are initialized on boot
 document.addEventListener('DOMContentLoaded', () => {

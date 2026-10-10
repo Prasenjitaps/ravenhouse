@@ -63,14 +63,14 @@ export async function onRequestGet(context) {
     const key = url.searchParams.get('key');
     
     // Security: Validate key format to prevent path traversal or malformed keys
-    if (!key || !/^[a-zA-Z0-9_\-\.]+$/.test(key) || key.includes('..')) {
+    if (!key || !/^[a-zA-Z0-9_\-\.\/]+$/.test(key) || key.includes('..') || key.startsWith('/')) {
         return new Response(JSON.stringify({ error: "Invalid or missing avatar key." }), {
             status: 400,
             headers: { 'Content-Type': 'application/json' }
         });
     }
 
-    const bucket = env.ravenhouseavatars || env["ravenhouse-avatars"] || env.R2_BUCKET;
+    const bucket = env.ravenhouseavatars || env["ravenhouse-avatars"] || env.R2_BUCKET || env.STORAGE;
     if (!bucket) {
         return new Response(JSON.stringify({ error: "R2 Bucket binding is missing." }), {
             status: 500,
@@ -105,7 +105,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
     const { env, request } = context;
     const db = env.DB;
-    const bucket = env.ravenhouseavatars || env["ravenhouse-avatars"] || env.R2_BUCKET;
+    const bucket = env.ravenhouseavatars || env["ravenhouse-avatars"] || env.R2_BUCKET || env.STORAGE;
 
     if (!db) {
         return new Response(JSON.stringify({ error: "Database binding 'DB' is missing." }), {

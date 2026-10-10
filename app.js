@@ -19,11 +19,12 @@ function escapeHTML(str) {
 }
 
 function getAvatarHtml(avatarId) {
-    if (avatarId && avatarId.startsWith('avatar-') && avatarId.includes('.')) {
-        return `<img src="/api/avatar?key=${escapeHTML(avatarId)}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;">`;
+    if (avatarId && (avatarId.startsWith('avatars/') || (avatarId.startsWith('avatar-') && avatarId.includes('.')))) {
+        const src = avatarId.startsWith('avatars/') ? `/api/storage?key=${escapeHTML(avatarId)}` : `/api/avatar?key=${escapeHTML(avatarId)}`;
+        return `<img src="${src}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;" onerror="this.onerror=null; this.outerHTML='<svg viewBox=\\'0 0 24 24\\' class=\\'avatar-svg\\'><path d=\\'M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z\\' fill=\\'currentColor\\'/><circle cx=\\'15.5\\' cy=\\'7.5\\' r=\\'1\\' fill=\\'var(--color-bg-base)\\'/></svg>';">`;
     }
     if (avatarId && (avatarId.startsWith('data:image/') || avatarId.startsWith('http://') || avatarId.startsWith('https://') || avatarId.startsWith('/'))) {
-        return `<img src="${escapeHTML(avatarId)}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;">`;
+        return `<img src="${escapeHTML(avatarId)}" class="avatar-svg" style="object-fit: cover; border-radius: 50%; width: 100%; height: 100%;" onerror="this.onerror=null; this.outerHTML='<svg viewBox=\\'0 0 24 24\\' class=\\'avatar-svg\\'><path d=\\'M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z\\' fill=\\'currentColor\\'/><circle cx=\\'15.5\\' cy=\\'7.5\\' r=\\'1\\' fill=\\'var(--color-bg-base)\\'/></svg>';">`;
     }
     const avatarIcons = {
         'avatar-raven': `<svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>`,
@@ -3421,6 +3422,62 @@ window.performLogout = function() {
 window.logout = window.performLogout;
 window.toggleAvatarEditor = function() {
     window.location.href = 'index.html#profile';
+};
+
+window.triggerSanctuaryVaultBackup = async function() {
+    const btn = document.getElementById('btn-backup-sanctuary');
+    const statusText = document.getElementById('backup-status-text');
+    if (!sessionState.user) return;
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Vaulting...";
+    }
+    if (statusText) statusText.innerText = "Snapshotting to Cloudflare R2...";
+
+    try {
+        let result;
+        if (window.backupSanctuaryToR2) {
+            result = await window.backupSanctuaryToR2();
+        } else {
+            const res = await fetch('/api/storage', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Auth-Username': sessionState.user.username,
+                    'X-Auth-Password-Hash': sessionState.user.passwordHash
+                },
+                body: JSON.stringify({ type: 'backup' })
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error || "Failed to backup to R2.");
+            }
+            result = await res.json();
+        }
+
+        if (statusText) {
+            statusText.innerText = `Preserved (${result.postsCount || 0} writings in R2)`;
+            statusText.style.color = "var(--peach)";
+        }
+        if (btn) {
+            btn.innerText = "Archived";
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerText = "Backup Vault";
+            }, 3000);
+        }
+        if (window.triggerHaptic) window.triggerHaptic('success');
+    } catch (err) {
+        if (statusText) {
+            statusText.innerText = "Backup failed";
+            statusText.style.color = "var(--ink-faded)";
+        }
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Retry";
+        }
+    }
 };
 
 // Close modal by clicking outside

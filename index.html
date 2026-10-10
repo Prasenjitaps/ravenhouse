@@ -1543,7 +1543,15 @@ And the smell of damp pine.</div>
                             Write this key down immediately! You can use it to restore your presence if you ever forget your password.
                         </div>
                     </div>
-                    
+                    <!-- Sanctuary R2 Vault -->
+                    <div class="setting-btn-row" id="profile-vault-row" style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem;">
+                        <div>
+                            <div style="font-weight: 600;">Sanctuary R2 Vault</div>
+                            <div id="backup-status-text" style="font-size: 0.8rem; color: var(--text-muted);">Snapshots stored in Cloudflare R2</div>
+                        </div>
+                        <button class="btn-nav-auth" id="btn-backup-sanctuary" onclick="triggerSanctuaryVaultBackup()">Backup Vault</button>
+                    </div>
+
                     <!-- Logout button -->
                     <button class="btn-profile-logout" style="width: 100%; margin-top: 1.5rem;" onclick="performLogout()">Leave the House (Logout)</button>
                 </div>

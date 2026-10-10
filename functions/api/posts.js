@@ -220,7 +220,7 @@ export async function onRequestPost(context) {
         }
 
         const body = await request.json();
-        const { title, body: postBody, category, font, theme, isPrivate, mood, backdrop, circleId } = body;
+        const { title, body: postBody, category, font, theme, isPrivate, mood, backdrop, circleId, imagePath, img } = body;
 
         if (!title || !postBody || !category || !font || !theme) {
             return new Response(JSON.stringify({ error: "All fields are required." }), {
@@ -260,12 +260,21 @@ export async function onRequestPost(context) {
         const cleanBackdrop = backdrop && typeof backdrop === 'string' ? backdrop.trim().slice(0, 100) : null;
         const cleanCircleId = circleId && typeof circleId === 'string' ? circleId.trim().slice(0, 64) : null;
 
+        let cleanImagePath = null;
+        const rawImg = imagePath || img;
+        if (rawImg && typeof rawImg === 'string') {
+            const trimmed = rawImg.trim();
+            if (trimmed.startsWith('/api/avatar?key=') || trimmed.startsWith('/api/storage?key=') || trimmed.startsWith('assets/') || trimmed.startsWith('https://')) {
+                cleanImagePath = trimmed.slice(0, 500);
+            }
+        }
+
         const newId = crypto.randomUUID();
         const timestamp = Date.now();
 
         await db.prepare(`
             INSERT INTO posts (id, title, body, author_username, author_display_name, category, font, theme, image_path, likes_count, is_private, mood, backdrop, circle_id, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
         `).bind(
             newId,
             cleanTitle,
@@ -275,6 +284,7 @@ export async function onRequestPost(context) {
             cleanCategory,
             cleanFont,
             cleanTheme,
+            cleanImagePath,
             isPrivate ? 1 : 0,
             cleanMood,
             cleanBackdrop,
@@ -299,6 +309,7 @@ export async function onRequestPost(context) {
                 mood: cleanMood,
                 backdrop: cleanBackdrop,
                 circleId: cleanCircleId,
+                img: cleanImagePath,
                 timestamp
             }
         }), {
