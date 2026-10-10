@@ -1,6 +1,10 @@
-const fs = require('fs');
-const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { DatabaseSync } from 'node:sqlite';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const dbDir = path.join(__dirname, '.wrangler', 'state', 'v3', 'd1', 'miniflare-D1DatabaseObject');
 
@@ -9,7 +13,7 @@ if (!fs.existsSync(dbDir)) {
     process.exit(1);
 }
 
-const sqliteFiles = fs.readdirSync(dbDir).filter(file => file.endsWith('.sqlite'));
+const sqliteFiles = fs.readdirSync(dbDir).filter(file => file.endsWith('.sqlite') && file !== 'metadata.sqlite');
 
 sqliteFiles.forEach(file => {
     const dbPath = path.join(dbDir, file);
@@ -21,8 +25,9 @@ sqliteFiles.forEach(file => {
         console.log('Tables:', tables.map(t => t.name));
         
         if (tables.some(t => t.name === 'users')) {
-            const users = db.prepare("SELECT username, display_name FROM users LIMIT 3;").all();
-            console.log('Users (up to 3):', users);
+            const users = db.prepare("SELECT username, display_name FROM users;").all();
+            console.log('Users count:', users.length);
+            console.log('Users:', users);
         }
         db.close();
     } catch (err) {

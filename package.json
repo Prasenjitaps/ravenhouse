@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "pages:dev": "wrangler pages dev dist",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:bots": "node scripts/seed-bots.js"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^1.0.2",
