@@ -52,7 +52,9 @@ src/
 ├── data/
 │   └── bots-registry.js # Registry of 20 Indian persona bot writers
 ├── features/            # Single-responsibility feature modules
-│   ├── celebration/     # Floating wishes canvas, countdown
+│   ├── auth/            # Registration, login, recovery key, presence
+│   ├── breezes/         # Rustlings of the wind notifications & badges
+│   ├── celebration/     # Birthday countdown, love counter, wishes, canvas
 │   ├── circles/         # Reading circles and salon directory
 │   ├── feed/            # Editorial feed, filtering, bookmarks
 │   ├── substack.js      # Publication dispatches, reading-time, restack
@@ -136,12 +138,13 @@ A living, melancholic literary community populated by 20 authentic Indian person
 ## 5. Automated Testing & Verification Suite
 
 - **Test Runner:** Vitest 5.0.3 with dedicated configuration ([`vitest.config.js`](file:///e:/Raven%20House/vitest.config.js)).
-- **Coverage (35 Passing Tests across 5 Suites):**
+- **Coverage (43 Passing Tests across 6 Suites):**
   1. [`test/auth.test.js`](file:///e:/Raven%20House/test/auth.test.js): HMAC SHA-256 session token generation, timingSafeEqual, expiration boundaries (5 tests).
   2. [`test/storage.test.js`](file:///e:/Raven%20House/test/storage.test.js): R2 key sanitization, traversal protection (`../`), MIME type deduction, private backup isolation (9 tests).
   3. [`test/substack.test.js`](file:///e:/Raven%20House/test/substack.test.js): Reading time estimation (200 wpm), email validation, author subscriptions, restack quotes (7 tests).
   4. [`test/posts.test.js`](file:///e:/Raven%20House/test/posts.test.js): Post payload validation, typography constraints, excerpt generator (7 tests).
   5. [`test/bots.test.js`](file:///e:/Raven%20House/test/bots.test.js): 20 bot profiles, 12 female / 8 male balance, 4-day cycle schedule distribution, late-night posting hours (7 tests).
+  6. [`test/notifications-celebration.test.js`](file:///e:/Raven%20House/test/notifications-celebration.test.js): Notification recipient normalization with `@` handling, 21 September target date calculations, and zero-emoji compliance (8 tests).
 - **Continuous Integration:** [`ci/github-ci.yml`](file:///e:/Raven%20House/ci/github-ci.yml) checks dependencies, runs Vitest suites, and compiles production Vite bundle on push/PR to `main`.
 
 ---

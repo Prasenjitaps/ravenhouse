@@ -3,7 +3,7 @@
  * Manages profile badges, message count indicators, and breezes dropdown
  */
 
-import { getSessionUser } from '../core/state.js';
+import { getSessionUser, subscribeState } from '../core/state.js';
 
 export function updateNavProfileUI() {
     const user = getSessionUser();
@@ -57,8 +57,40 @@ export function updateUnreadWhispersBadge(count) {
     }
 }
 
+export function updateUnreadBreezesBadge(count) {
+    const badge = document.getElementById('breezes-unread-badge-el');
+    if (!badge) return;
+    if (count > 0) {
+        badge.textContent = count > 9 ? '9+' : count;
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+}
+
+export function setupNavbarEvents() {
+    const badge = document.getElementById('profile-badge-el');
+    if (badge && !badge.dataset.bound) {
+        badge.dataset.bound = 'true';
+        badge.addEventListener('click', () => {
+            if (typeof window.openProfileModal === 'function') {
+                window.openProfileModal();
+            }
+        });
+    }
+
+    // Subscribe to unified state store
+    subscribeState((state, key, val) => {
+        if (key === 'user') updateNavProfileUI();
+        if (key === 'unreadWhispers') updateUnreadWhispersBadge(val);
+        if (key === 'unreadBreezes') updateUnreadBreezesBadge(val);
+    });
+}
+
 // Global window bindings for backward compatibility
 if (typeof window !== 'undefined') {
     window.updateNavProfileUI = updateNavProfileUI;
     window.updateUnreadWhispersBadge = updateUnreadWhispersBadge;
+    window.updateUnreadBreezesBadge = updateUnreadBreezesBadge;
+    window.setupNavbarEvents = setupNavbarEvents;
 }

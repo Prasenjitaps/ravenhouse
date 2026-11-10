@@ -57,7 +57,9 @@ A phased, zero-downtime evolution plan transitioning Raven House from a monolith
    * `src/features/writer/`: Writing Desk parchment editor, typography controls, daily spark prompt application, vintage postcard crafter with wax seal (`sparks-data.js`, `sparks.js`, `writer-service.js`).
    * `src/features/whispers/whispers-service.js`: Direct messages feed, inbox polling, conversations search, live reply preview, soul dossier modal.
    * `src/features/circles/circles-service.js`: Reading room directory, circle creation modal, member management.
-   * `src/features/celebration/celebration.js`: Birthday countdown ticker, floating wishes canvas, ambient petal animation.
+   * `src/features/celebration/celebration.js`: Complete modularization of 21 September birthday countdown, solace love counter sync (`/api/love`), soft paper confetti, gentle Web Audio chimes, wishes board, and ambient canvas particle engine.
+   * `src/features/breezes/breezes-service.js`: Rustlings in the wind notifications polling, unread badges, mark-as-read, clear-all, and dropdown interaction.
+   * `src/features/auth/auth-service.js`: Registration with Turnstile, login, password recovery key restoration, profile presence management, and session bridge.
    * `src/features/substack.js`: Substack newsletter integration, reader circles, publication notes.
 2. **Shared Component Controllers (Completed in `63bca9a`):**
    * `src/components/navbar.js`: Two-tier navigation header, unread count badges, and presence updates.
