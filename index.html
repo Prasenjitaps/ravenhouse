@@ -1373,8 +1373,12 @@ And the smell of damp pine.</div>
                     <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
                     <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your password, this is the only way to recover your presence. It will not be shown again.</p>
                 </div>
-                <div class="input-group" style="margin-bottom: 1.2rem;">
+                <div class="input-group" style="margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
                     <div id="register-success-key" style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
+                    <button type="button" class="btn-secondary" onclick="copyRecoveryKey()" style="align-self: center; font-size: 0.82rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border: 1px solid var(--peach-border); background: var(--bg-surface); color: var(--peach);">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Copy Key</span>
+                    </button>
                 </div>
                 <button class="btn-publish btn-auth-submit" onclick="closeAuthModal(); fetchPosts();">Enter the House</button>
             </div>

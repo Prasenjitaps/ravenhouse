@@ -421,8 +421,18 @@
 }
 
 .postcard-center-divider {
-  background: dashed 1px var(--ink-rule);
+  border-left: 1px dashed var(--ink-rule);
+  width: 1px;
   height: 100%;
+}
+
+@media (max-width: 768px) {
+  .postcard-center-divider {
+    border-left: none;
+    border-top: 1px dashed var(--ink-rule);
+    width: 100%;
+    height: 1px;
+  }
 }
 
 .postcard-left-section {
@@ -624,4 +634,47 @@
   padding: 0.45rem 1.1rem;
   font-size: 0.86rem;
   cursor: pointer;
+}
+
+/* ═══ ISLANDS DARK MODE OVERRIDES ═══ */
+body.dark-mode .postcard-deckle-canvas {
+  background: #17141E;
+  border-color: rgba(229, 117, 151, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .vintage-postage-stamp {
+  background: rgba(229, 117, 151, 0.12);
+  border-color: #E57597;
+  color: #E57597;
+}
+
+body.dark-mode :is(.postcard-inline-input, .address-line-input) {
+  color: #F7F3F6;
+}
+
+body.dark-mode .address-line-input {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .parchment-desk-reactive {
+  background: #17141E;
+  border-color: rgba(229, 117, 151, 0.25);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode .echo-textarea {
+  background: #120F18;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F7F3F6;
+}
+
+body.dark-mode .chat-pane-reactive {
+  background: #110E17;
+  border-color: rgba(229, 117, 151, 0.2);
+}
+
+body.dark-mode .chat-header-bar {
+  background: rgba(17, 14, 23, 0.94);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }

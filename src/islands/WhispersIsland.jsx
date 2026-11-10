@@ -44,11 +44,21 @@ export function WhispersIsland() {
     };
 
     useEffect(() => {
+        const chatLayout = document.querySelector('.chat-layout');
         if (activePartner) {
+            document.body.classList.add('in-active-chat');
+            if (chatLayout) chatLayout.classList.add('has-active-chat');
             setLoading(true);
             fetchMessages().finally(() => setLoading(false));
             const timer = setInterval(fetchMessages, 6000);
-            return () => clearInterval(timer);
+            return () => {
+                clearInterval(timer);
+                document.body.classList.remove('in-active-chat');
+                if (chatLayout) chatLayout.classList.remove('has-active-chat');
+            };
+        } else {
+            document.body.classList.remove('in-active-chat');
+            if (chatLayout) chatLayout.classList.remove('has-active-chat');
         }
     }, [activePartner]);
 

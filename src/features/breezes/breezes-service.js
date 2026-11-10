@@ -209,3 +209,4 @@ if (typeof window !== 'undefined') {
     window.startBreezesPolling = startBreezesPolling;
     window.stopBreezesPolling = stopBreezesPolling;
 }
+

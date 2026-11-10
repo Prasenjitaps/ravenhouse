@@ -53,6 +53,25 @@ canvas#canvas-mist {
   color: var(--ink);
 }
 
+body.dark-mode ::selection {
+  background: rgba(229, 117, 151, 0.32);
+  color: #F7F3F6;
+}
+
+/* Caret & Form Accents */
+:is(input, textarea, [contenteditable="true"]) {
+  caret-color: var(--peach);
+}
+
+:is(input, select, textarea) {
+  accent-color: var(--peach);
+}
+
+:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 2px;
+}
+
 /* Custom Literary Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
@@ -70,4 +89,12 @@ canvas#canvas-mist {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--peach);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+  background: rgba(229, 117, 151, 0.28);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: #E57597;
 }
