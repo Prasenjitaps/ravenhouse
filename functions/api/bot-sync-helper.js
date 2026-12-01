@@ -242,9 +242,137 @@ export async function ensureBotContentSynced(db) {
             }
         }
 
+        // 5. Self-healing daily publication: ensure today's 4-day cycle bots have published
+        await publishDailyBotPosts(db, { now });
+
     } catch (err) {
         console.error("Live D1 bot synchronization error:", err);
     } finally {
         isSyncRunning = false;
     }
+}
+
+/**
+ * Publishes today's scheduled bot posts (5 bots per day on a 4-day cycle)
+ * Idempotent per UTC day via deterministic `bot-day-<dayIndex>-<username>` IDs.
+ */
+export async function publishDailyBotPosts(db, { forcePublish = false, now = Date.now() } = {}) {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const dayIndex = Math.floor(now / DAY_MS);
+    const currentDayCycle = dayIndex % 4;
+
+    if (!forcePublish) {
+        const todayCount = await db.prepare(
+            "SELECT COUNT(*) as count FROM posts WHERE id LIKE ?"
+        ).bind(`bot-day-${dayIndex}-%`).first();
+
+        if (todayCount && todayCount.count >= 5) {
+            return { dayCycle: currentDayCycle, dayIndex, publishedPosts: [], publishedComments: [], skipped: true };
+        }
+    }
+
+    const candidateBots = forcePublish
+        ? BOTS_REGISTRY
+        : BOTS_REGISTRY.filter(bot => bot.scheduleDay === currentDayCycle);
+
+    const publishedPosts = [];
+    const publishedComments = [];
+
+    for (let idx = 0; idx < candidateBots.length; idx++) {
+        const bot = candidateBots[idx];
+        const newPostId = forcePublish
+            ? `bot-force-${now}-${bot.username}`
+            : `bot-day-${dayIndex}-${bot.username}`;
+
+        if (!forcePublish) {
+            const exists = await db.prepare("SELECT 1 FROM posts WHERE id = ?").bind(newPostId).first();
+            if (exists) continue;
+        }
+
+        const existingTitles = await db.prepare(
+            "SELECT title FROM posts WHERE author_username = ?"
+        ).bind(bot.username).all();
+
+        const existingSet = new Set((existingTitles.results || []).map(r => r.title));
+        const availablePosts = bot.posts.filter(p => !existingSet.has(p.title));
+        const postToPublish = availablePosts.length > 0
+            ? availablePosts[0]
+            : bot.posts[(dayIndex + idx) % bot.posts.length];
+
+        // Stagger timestamps within recent hours so posts appear naturally without future dates
+        const postTime = now - (idx * 25 * 60 * 1000);
+        const initialLikes = Math.floor(Math.random() * 8) + 3;
+
+        await db.prepare(`
+            INSERT OR IGNORE INTO posts (id, title, body, author_username, author_display_name, category, font, theme, likes_count, is_private, mood, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'melancholy', ?)
+        `).bind(
+            newPostId,
+            postToPublish.title,
+            postToPublish.body,
+            bot.username,
+            bot.displayName,
+            bot.category || "Thoughts",
+            bot.font || "font-garamond",
+            bot.theme || "theme-midnight",
+            initialLikes,
+            postTime
+        ).run();
+
+        publishedPosts.push({
+            postId: newPostId,
+            author: bot.displayName,
+            title: postToPublish.title
+        });
+
+        // Add 1 to 2 companion echoes from peer bots
+        const peerBots = BOTS_REGISTRY.filter(b => b.username !== bot.username);
+        const commenter1 = peerBots[(dayIndex + idx) % peerBots.length];
+        const commenter2 = peerBots[(dayIndex + idx + 3) % peerBots.length];
+
+        const commentTime1 = Math.min(now, postTime + (12 * 60 * 1000));
+        const commentText1 = commenter1.comments[(dayIndex + idx) % commenter1.comments.length];
+        const commentId1 = forcePublish
+            ? `echo-force-${now}-${commenter1.username}-${idx}-1`
+            : `echo-day-${dayIndex}-${bot.username}-1`;
+
+        await db.prepare(`
+            INSERT OR IGNORE INTO comments (id, post_id, author_username, author_display_name, body, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        `).bind(commentId1, newPostId, commenter1.username, commenter1.displayName, commentText1, commentTime1).run();
+
+        publishedComments.push({
+            author: commenter1.displayName,
+            target: bot.displayName,
+            comment: commentText1
+        });
+
+        if ((dayIndex + idx) % 3 !== 0) {
+            const commentTime2 = Math.min(now, postTime + (22 * 60 * 1000));
+            const commentText2 = commenter2.comments[(dayIndex + idx + 1) % commenter2.comments.length];
+            const commentId2 = forcePublish
+                ? `echo-force-${now}-${commenter2.username}-${idx}-2`
+                : `echo-day-${dayIndex}-${bot.username}-2`;
+
+            await db.prepare(`
+                INSERT OR IGNORE INTO comments (id, post_id, author_username, author_display_name, body, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+            `).bind(commentId2, newPostId, commenter2.username, commenter2.displayName, commentText2, commentTime2).run();
+
+            publishedComments.push({
+                author: commenter2.displayName,
+                target: bot.displayName,
+                comment: commentText2
+            });
+        }
+    }
+
+    return {
+        dayCycle: currentDayCycle,
+        dayIndex,
+        candidateCount: candidateBots.length,
+        publishedPosts,
+        publishedComments,
+        skipped: false
+    };
 }

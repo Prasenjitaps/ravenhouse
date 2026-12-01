@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { BOTS_REGISTRY } from '../src/data/bots-registry.js';
+import { publishDailyBotPosts } from '../functions/api/bot-sync-helper.js';
 
 describe('Bot Writers Engine Suite (20 Indian Personas)', () => {
     it('should have exactly 20 registered bots', () => {
@@ -64,5 +65,70 @@ describe('Bot Writers Engine Suite (20 Indian Personas)', () => {
                 expect(p.body.length).toBeGreaterThan(20);
             });
         });
+    });
+
+    it('should publish 5 daily posts per day idempotently and advance each day', async () => {
+        const posts = [];
+        const comments = [];
+
+        const mockDb = {
+            prepare(sql) {
+                return {
+                    bind(...args) {
+                        return {
+                            async first() {
+                                if (sql.includes('COUNT(*) as count FROM posts WHERE id LIKE')) {
+                                    const prefix = args[0].replace('%', '');
+                                    return { count: posts.filter(p => p.id.startsWith(prefix)).length };
+                                }
+                                if (sql.includes('SELECT 1 FROM posts WHERE id =')) {
+                                    return posts.find(p => p.id === args[0]) ? { 1: 1 } : null;
+                                }
+                                return null;
+                            },
+                            async all() {
+                                if (sql.includes('SELECT title FROM posts WHERE author_username =')) {
+                                    return { results: posts.filter(p => p.author_username === args[0]) };
+                                }
+                                return { results: [] };
+                            },
+                            async run() {
+                                if (sql.includes('INSERT OR IGNORE INTO posts')) {
+                                    const [id, title, body, author_username, author_display_name, category, font, theme, likes_count, created_at] = args;
+                                    if (!posts.some(p => p.id === id)) {
+                                        posts.push({ id, title, body, author_username, author_display_name, category, font, theme, likes_count, created_at });
+                                    }
+                                } else if (sql.includes('INSERT OR IGNORE INTO comments')) {
+                                    const [id, post_id, author_username, author_display_name, body, created_at] = args;
+                                    if (!comments.some(c => c.id === id)) {
+                                        comments.push({ id, post_id, author_username, author_display_name, body, created_at });
+                                    }
+                                }
+                                return { success: true };
+                            }
+                        };
+                    }
+                };
+            }
+        };
+
+        const day1 = Date.UTC(2026, 11, 1, 10, 0, 0);
+        const day2 = day1 + 24 * 60 * 60 * 1000;
+
+        const res1 = await publishDailyBotPosts(mockDb, { now: day1 });
+        expect(res1.skipped).toBe(false);
+        expect(res1.publishedPosts).toHaveLength(5);
+        expect(res1.publishedComments.length).toBeGreaterThanOrEqual(5);
+
+        // Re-running on the same day should be idempotent
+        const res1Repeat = await publishDailyBotPosts(mockDb, { now: day1 + 3600 * 1000 });
+        expect(res1Repeat.skipped).toBe(true);
+        expect(res1Repeat.publishedPosts).toHaveLength(0);
+
+        // Next day should publish the next 5 bots
+        const res2 = await publishDailyBotPosts(mockDb, { now: day2 });
+        expect(res2.skipped).toBe(false);
+        expect(res2.publishedPosts).toHaveLength(5);
+        expect(res2.dayCycle).not.toBe(res1.dayCycle);
     });
 });
