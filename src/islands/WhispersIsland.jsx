@@ -141,7 +141,7 @@ export function WhispersIsland() {
                 <div className="empty-state-card glass">
                     <div className="empty-state-illustration">
                         <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                         </svg>
                     </div>
                     <h3>The Solitary Desk</h3>
@@ -156,8 +156,8 @@ export function WhispersIsland() {
             {/* Header */}
             <div className="chat-header-bar">
                 <div className="chat-partner-info">
-                    <button
-                        className="btn-chat-back-mobile"
+                    <button 
+                        className="btn-chat-back-mobile" 
                         onClick={() => islandStore.setState({ activeChatPartner: null })}
                         aria-label="Back to inbox"
                     >
@@ -177,8 +177,8 @@ export function WhispersIsland() {
                     </div>
                 </div>
                 <div className="chat-header-actions">
-                    <button
-                        className="btn-chat-dossier"
+                    <button 
+                        className="btn-chat-dossier" 
                         onClick={() => typeof window.viewPartnerProfile === 'function' && window.viewPartnerProfile()}
                         title="View Soul Dossier"
                     >
@@ -202,11 +202,11 @@ export function WhispersIsland() {
                             if (typeof parsed === 'object' && parsed !== null) {
                                 parsedBody = parsed;
                             }
-                        } catch (_) { }
+                        } catch (_) {}
 
                         return (
-                            <div
-                                key={msg.id}
+                            <div 
+                                key={msg.id} 
                                 className={`chat-bubble-row ${isOwn ? 'own-row' : 'partner-row'}`}
                             >
                                 <div className={`chat-bubble ${isOwn ? 'own-bubble' : 'partner-bubble'}`}>
@@ -220,7 +220,7 @@ export function WhispersIsland() {
                                     {parsedBody.isHeart || parsedBody.text === 'heart' ? (
                                         <div className="chat-heart-transmission" title="Tender Heart">
                                             <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--peach)" stroke="var(--peach)" stroke-width="1.5">
-                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                                             </svg>
                                         </div>
                                     ) : (
@@ -232,8 +232,8 @@ export function WhispersIsland() {
                                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                         {!isOwn && (
-                                            <button
-                                                className="btn-reply-whisper"
+                                            <button 
+                                                className="btn-reply-whisper" 
                                                 onClick={() => setReplyTarget(parsedBody.text)}
                                                 title="Reply to whisper"
                                             >
@@ -273,25 +273,25 @@ export function WhispersIsland() {
                 />
 
                 {inputText.trim().length > 0 ? (
-                    <button
-                        className="btn-chat-send-active"
+                    <button 
+                        className="btn-chat-send-active" 
                         onClick={() => handleSend()}
                         aria-label="Send whisper"
                     >
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="22" y1="2" x2="11" y2="13" />
-                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                         </svg>
                     </button>
                 ) : (
-                    <button
-                        className="btn-quick-heart"
+                    <button 
+                        className="btn-quick-heart" 
                         onClick={() => handleSend('heart', true)}
                         title="Send heart transmission"
                         aria-label="Send heart"
                     >
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                         </svg>
                     </button>
                 )}

@@ -79,31 +79,6 @@ export function setupNavbarEvents() {
         });
     }
 
-    // Close breezes dropdown on outside click or Escape key
-    if (typeof document !== 'undefined' && !document.body.dataset.breezesDismissBound) {
-        document.body.dataset.breezesDismissBound = 'true';
-        document.addEventListener('click', (e) => {
-            const dropdown = document.getElementById('breezes-dropdown-el');
-            const trigger = document.getElementById('btn-breezes-trigger');
-            if (!dropdown || dropdown.classList.contains('hidden')) return;
-            if (!dropdown.contains(e.target) && (!trigger || !trigger.contains(e.target))) {
-                dropdown.classList.add('hidden');
-                if (trigger) trigger.setAttribute('aria-expanded', 'false');
-            }
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const dropdown = document.getElementById('breezes-dropdown-el');
-                const trigger = document.getElementById('btn-breezes-trigger');
-                if (dropdown && !dropdown.classList.contains('hidden')) {
-                    dropdown.classList.add('hidden');
-                    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-                }
-            }
-        });
-    }
-
     // Subscribe to unified state store
     subscribeState((state, key, val) => {
         if (key === 'user') updateNavProfileUI();

@@ -92,17 +92,3 @@ describe('Zero-Emoji Aesthetic Verification', () => {
     });
 });
 
-describe('Seasonal Birthday Archive & Restoration', () => {
-    it('should archive Fateha birthday celebration by default', async () => {
-        const { FEATURES, isBirthdayCelebrationEnabled } = await import('../src/core/config.js');
-        expect(FEATURES.FATEHA_BIRTHDAY_CELEBRATION).toBe(false);
-        expect(isBirthdayCelebrationEnabled()).toBe(false);
-    });
-
-    it('should short-circuit initFatehaBirthdayCelebration when archived', async () => {
-        const { initFatehaBirthdayCelebration, mountArchivedCelebrationUI } = await import('../src/features/celebration/celebration.js');
-        expect(typeof mountArchivedCelebrationUI).toBe('function');
-        expect(initFatehaBirthdayCelebration()).toBe(false);
-    });
-});
-

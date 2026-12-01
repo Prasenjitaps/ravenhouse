@@ -132,12 +132,10 @@ export function renderBreezes(notifications) {
 
 export function toggleBreezesDropdown() {
     const dropdown = document.getElementById('breezes-dropdown-el');
-    const trigger = document.getElementById('btn-breezes-trigger');
     if (!dropdown) return;
 
-    const isHidden = dropdown.classList.toggle('hidden');
-    if (trigger) trigger.setAttribute('aria-expanded', String(!isHidden));
-    if (!isHidden) {
+    dropdown.classList.toggle('hidden');
+    if (!dropdown.classList.contains('hidden')) {
         fetchBreezes();
     }
 }

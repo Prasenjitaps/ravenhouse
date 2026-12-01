@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Raven House | A Place to Rest, Read, and Write</title>
-    <meta name="description"
-        content="Raven House is a quiet home for people who write, read, and need somewhere to be still. Come in.">
+    <meta name="description" content="Raven House is a quiet home for people who write, read, and need somewhere to be still. Come in.">
     <link rel="stylesheet" href="style.css?v=20261010_audit">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,16 +13,14 @@
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="dns-prefetch" href="https://challenges.cloudflare.com">
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
     <script>
-        (function () {
+        (function() {
             try {
                 var s = localStorage.getItem('raven_night_mode');
                 if (s === 'true' || (s === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark-mode');
-                    var obs = new MutationObserver(function () {
+                    var obs = new MutationObserver(function() {
                         if (document.body) {
                             document.body.classList.remove('light-mode');
                             document.body.classList.add('dark-mode');
@@ -33,44 +29,32 @@
                     });
                     obs.observe(document.documentElement, { childList: true });
                 }
-            } catch (e) { }
+            } catch(e) {}
         })();
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
-
-<body class="light-mode">
+<body class="hello-kitty-theme light-mode">
 
     <!-- Ambient Canvas background -->
     <canvas id="canvas-mist"></canvas>
 
-    <!-- Archived Sticky Top Announcement Bar for Fateha Fazal's Birthday (restorable via config) -->
-    <template id="fateha-birthday-ticker-template">
+    <!-- Sticky Top Announcement Bar for Fateha Fazal's Birthday -->
+    <!-- Sweet Paper Announcement Ticker -->
     <aside class="hk-birthday-ticker" id="hk-birthday-ticker">
         <div class="hk-ticker-content">
-            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="color:var(--peach);">
-                <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                <path d="M10.5 13L8 19" />
-                <path d="M13.5 13L16 19" />
-            </svg>
+            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
             <span>Fateha Fazal's Birthday Season · 21 September</span>
             <span class="hk-ticker-timer" id="ticker-time-remaining">Calculating...</span>
             <button class="hk-ticker-btn" onclick="scrollToCountdown()">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="11" height="11">
-                    <path d="M12 2v3" />
-                    <path d="M5 10h14v10H5z" />
-                    <path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0" />
-                </svg>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="11" height="11"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
                 Celebration
             </button>
         </div>
         <button class="hk-ticker-close" onclick="dismissTicker()" aria-label="Close ticker">×</button>
     </aside>
-    </template>
 
     <!-- Navigation Header — editorial two-tier layout -->
     <header class="glass-nav">
@@ -80,57 +64,26 @@
             <a href="#hero" class="logo">
                 <img src="assets/logo.png" alt="Raven House Logo">
                 <span>Raven House</span>
-                <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"
-                    style="color:var(--peach);margin-left:2px;">
-                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                    <path d="M10.5 13L8 19" />
-                    <path d="M13.5 13L16 19" />
-                </svg>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15" style="color:var(--peach);margin-left:2px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
             </a>
 
             <div class="nav-actions">
                 <div class="hk-house-badge">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                        <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
-                    <span id="nav-house-badge-text">Quiet Sanctuary</span>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Hello Kitty House</span>
                 </div>
 
-                <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()"
-                    aria-label="Toggle Night Mode" title="Toggle Day / Night Mode">
+                <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Toggle Night Mode" title="Toggle Day / Night Mode">
                     <span class="theme-toggle-icon">
-                        <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                        <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="5" />
-                            <line x1="12" y1="1" x2="12" y2="3" />
-                            <line x1="12" y1="21" x2="12" y2="23" />
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                            <line x1="1" y1="12" x2="3" y2="12" />
-                            <line x1="21" y1="12" x2="23" y2="12" />
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                     </span>
                     <span class="theme-toggle-text">Night</span>
                 </button>
 
-                <button class="btn-search-trigger btn-messages-trigger" id="btn-messages-trigger"
-                    onclick="openMessagesOrLogin()" aria-label="Direct messages" title="Whispers & DMs"
-                    style="position:relative;">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                    <span class="messages-unread-badge-el" id="messages-unread-badge-el"
-                        style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;font-size:8px;line-height:14px;border-radius:50%;background:var(--peach);color:white;text-align:center;font-weight:bold;">0</span>
+                <button class="btn-search-trigger btn-messages-trigger" id="btn-messages-trigger" onclick="openMessagesOrLogin()" aria-label="Direct messages" title="Whispers & DMs" style="position:relative;">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span class="messages-unread-badge-el" id="messages-unread-badge-el" style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;font-size:8px;line-height:14px;border-radius:50%;background:var(--peach);color:white;text-align:center;font-weight:bold;">0</span>
                 </button>
 
                 <div class="nav-profile" id="nav-profile-el">
@@ -141,12 +94,8 @@
                         <span class="profile-name" id="nav-profile-name">Soul</span>
                     </div>
 
-                    <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger"
-                        onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round">
-                            <path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3" />
-                        </svg>
+                    <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/></svg>
                         <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
                     </button>
 
@@ -183,30 +132,9 @@
     <!-- ─── Home View (Hero, Threshold, Sanctuary) ─── -->
 
     <div id="home-view" class="app-view">
-        <!-- Hero / Sanctuary Landing Section -->
-        <section id="hero" class="hero">
-            <div class="hero-content" id="sanctuary-hero-default">
-                <div class="hero-house-pill">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-                    </svg>
-                    <span>Raven House · Literary Sanctuary</span>
-                </div>
-                <h1 class="hero-site-title">A Quiet Home for Words, Wonder &amp; Stillness</h1>
-                <p class="hero-site-sub">No rush, no noise — leave a poem, read by candlelight, or linger in the parlour.</p>
-                <div class="hero-house-actions">
-                    <a href="#sanctuary" class="btn-publish" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.45rem;">
-                        <span>Enter the Sanctuary</span>
-                    </a>
-                    <a href="#writer" class="link-house-tour" style="text-decoration:none;">
-                        <span>Open Writing Desk</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Archived Fateha Fazal Birthday Hero (restorable via config or ?celebration=1) -->
-            <template id="fateha-birthday-hero-template">
+        <!-- Hero / Landing Section -->
+        <!-- Hero / Birthday Greeting Card Main Landing -->
+        <section id="hero" class="hero fateha-countdown-section">
             <div class="container" id="fateha-birthday-celebration">
 
                 <!-- Greeting Card Envelope Wrapper -->
@@ -216,19 +144,9 @@
                     <div class="greeting-ribbon-banner">
                         <div class="ribbon-tail-left"></div>
                         <div class="ribbon-center">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                stroke="currentColor" stroke-width="1.5">
-                                <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                                <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                            </svg>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
                             <span>A Special Invitation</span>
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                stroke="currentColor" stroke-width="1.5">
-                                <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                                <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                            </svg>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
                         </div>
                         <div class="ribbon-tail-right"></div>
                     </div>
@@ -242,41 +160,20 @@
 
                         <!-- Corner Ribbon Bows -->
                         <div class="card-corner-bow card-bow-tl">
-                            <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
-                                <path d="M20 20C14 14 4 12 4 18s10 6 16 2z" fill="#C25B74" opacity="0.7" />
-                                <path d="M20 20c6-6 16-8 16-2s-10 6-16 2z" fill="#D4738A" opacity="0.6" />
-                                <circle cx="20" cy="20" r="3.5" fill="#C25B74" />
-                                <path d="M18 22c0 4-1 10-1 10" stroke="#C25B74" stroke-width="1.2"
-                                    stroke-linecap="round" />
-                                <path d="M22 22c0 4 1 10 1 10" stroke="#C25B74" stroke-width="1.2"
-                                    stroke-linecap="round" />
-                            </svg>
+                            <svg viewBox="0 0 40 40" width="40" height="40" fill="none"><path d="M20 20C14 14 4 12 4 18s10 6 16 2z" fill="#C25B74" opacity="0.7"/><path d="M20 20c6-6 16-8 16-2s-10 6-16 2z" fill="#D4738A" opacity="0.6"/><circle cx="20" cy="20" r="3.5" fill="#C25B74"/><path d="M18 22c0 4-1 10-1 10" stroke="#C25B74" stroke-width="1.2" stroke-linecap="round"/><path d="M22 22c0 4 1 10 1 10" stroke="#C25B74" stroke-width="1.2" stroke-linecap="round"/></svg>
                         </div>
                         <div class="card-corner-bow card-bow-tr">
-                            <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
-                                <path d="M20 20C14 14 4 12 4 18s10 6 16 2z" fill="#C25B74" opacity="0.7" />
-                                <path d="M20 20c6-6 16-8 16-2s-10 6-16 2z" fill="#D4738A" opacity="0.6" />
-                                <circle cx="20" cy="20" r="3.5" fill="#C25B74" />
-                            </svg>
+                            <svg viewBox="0 0 40 40" width="40" height="40" fill="none"><path d="M20 20C14 14 4 12 4 18s10 6 16 2z" fill="#C25B74" opacity="0.7"/><path d="M20 20c6-6 16-8 16-2s-10 6-16 2z" fill="#D4738A" opacity="0.6"/><circle cx="20" cy="20" r="3.5" fill="#C25B74"/></svg>
                         </div>
 
                         <!-- Birthday Celebration Banner (Active on Sept 21 or Preview) -->
                         <div class="celebration-banner" id="celebration-banner">
                             <h2>
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                    stroke="currentColor" stroke-width="1.5">
-                                    <path d="M12 2v3" />
-                                    <path d="M5 10h14v10H5z" />
-                                    <path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
                                 Happy Birthday Fateha Fazal
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                    stroke="currentColor" stroke-width="1.5">
-                                    <path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
                             </h2>
-                            <p>Wishing Fateha a lifetime of gentle joy, deep peace, blooming creativity, and dreams
-                                fulfilled.</p>
+                            <p>Wishing Fateha a lifetime of gentle joy, deep peace, blooming creativity, and dreams fulfilled.</p>
                         </div>
 
                         <!-- Card Interior: Kitty Mascot & Title -->
@@ -286,24 +183,12 @@
                             </div>
                             <div class="card-greeting-text">
                                 <p class="card-whisper">
-                                    <svg class="svg-icon" viewBox="0 0 24 24" width="11" height="11" fill="none"
-                                        stroke="currentColor" stroke-width="1.5">
-                                        <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                        <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                                        <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                                    </svg>
+                                    <svg class="svg-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
                                     Counting down to something sweet
                                 </p>
-                                <h2 class="card-main-title">Fateha Fazal's <br><span
-                                        class="card-highlight">Birthday</span></h2>
+                                <h2 class="card-main-title">Fateha Fazal's <br><span class="card-highlight">Birthday</span></h2>
                                 <p class="card-date-line">
-                                    <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12" fill="none"
-                                        stroke="currentColor" stroke-width="1.5">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                                        <line x1="16" y1="2" x2="16" y2="6" />
-                                        <line x1="8" y1="2" x2="8" y2="6" />
-                                        <line x1="3" y1="10" x2="21" y2="10" />
-                                    </svg>
+                                    <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                                     Twenty-First of September
                                 </p>
                             </div>
@@ -312,11 +197,7 @@
                         <!-- Decorative divider ribbon -->
                         <div class="card-divider-ribbon">
                             <span class="divider-line"></span>
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
-                                stroke="#C25B74" stroke-width="1.5">
-                                <path
-                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                            </svg>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                             <span class="divider-line"></span>
                         </div>
 
@@ -332,35 +213,21 @@
                                 <span class="card-count-label">Days</span>
                             </div>
                             <span class="card-count-dot">
-                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74"
-                                    stroke-width="1.5">
-                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
                             </span>
                             <div class="card-countdown-item">
                                 <span class="card-count-num" id="fateha-hours">00</span>
                                 <span class="card-count-label">Hours</span>
                             </div>
                             <span class="card-count-dot">
-                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74"
-                                    stroke-width="1.5">
-                                    <path
-                                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                             </span>
                             <div class="card-countdown-item">
                                 <span class="card-count-num" id="fateha-mins">00</span>
                                 <span class="card-count-label">Minutes</span>
                             </div>
                             <span class="card-count-dot">
-                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74"
-                                    stroke-width="1.5">
-                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#C25B74" stroke-width="1.5"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/></svg>
                             </span>
                             <div class="card-countdown-item">
                                 <span class="card-count-num" id="fateha-secs">00</span>
@@ -370,29 +237,17 @@
 
                         <!-- Card Footer Actions — styled like card embellishments -->
                         <div class="card-footer-actions">
-                            <button class="card-action-btn card-btn-love" onclick="sendFatehaLove(event)"
-                                aria-label="Send Love to Fateha">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                    stroke="currentColor" stroke-width="1.5">
-                                    <path
-                                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                </svg>
+                            <button class="card-action-btn card-btn-love" onclick="sendFatehaLove(event)" aria-label="Send Love to Fateha">
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                                 <span>Send Love</span>
                                 <span class="love-count-badge" id="fateha-love-count">136</span>
                             </button>
                             <button class="card-action-btn card-btn-confetti" onclick="popBirthdayConfetti(event)">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none"
-                                    stroke="currentColor" stroke-width="1.5">
-                                    <path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>
                                 <span>Confetti</span>
                             </button>
                             <button class="card-action-btn card-btn-wish" onclick="openWishModal()">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none"
-                                    stroke="currentColor" stroke-width="1.5">
-                                    <path d="M4 4h16v16H4z" />
-                                    <polyline points="20 6 12 13 4 6" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
                                 <span>Leave a Wish</span>
                             </button>
                         </div>
@@ -400,16 +255,16 @@
                         <!-- Bottom Hello Kitty Face Watermark -->
                         <div class="card-kitty-watermark">
                             <svg viewBox="0 0 80 60" width="80" height="60" fill="none" opacity="0.08">
-                                <ellipse cx="40" cy="35" rx="28" ry="22" fill="#C25B74" />
-                                <path d="M16 18 L12 2 L26 14Z" fill="#C25B74" />
-                                <path d="M64 18 L68 2 L54 14Z" fill="#C25B74" />
-                                <ellipse cx="30" cy="32" rx="3" ry="3.5" fill="#FAF3F0" />
-                                <ellipse cx="50" cy="32" rx="3" ry="3.5" fill="#FAF3F0" />
-                                <ellipse cx="40" cy="38" rx="2.5" ry="2" fill="#FAF3F0" />
-                                <line x1="22" y1="36" x2="14" y2="34" stroke="#FAF3F0" stroke-width="1" />
-                                <line x1="22" y1="38" x2="14" y2="39" stroke="#FAF3F0" stroke-width="1" />
-                                <line x1="58" y1="36" x2="66" y2="34" stroke="#FAF3F0" stroke-width="1" />
-                                <line x1="58" y1="38" x2="66" y2="39" stroke="#FAF3F0" stroke-width="1" />
+                                <ellipse cx="40" cy="35" rx="28" ry="22" fill="#C25B74"/>
+                                <path d="M16 18 L12 2 L26 14Z" fill="#C25B74"/>
+                                <path d="M64 18 L68 2 L54 14Z" fill="#C25B74"/>
+                                <ellipse cx="30" cy="32" rx="3" ry="3.5" fill="#FAF3F0"/>
+                                <ellipse cx="50" cy="32" rx="3" ry="3.5" fill="#FAF3F0"/>
+                                <ellipse cx="40" cy="38" rx="2.5" ry="2" fill="#FAF3F0"/>
+                                <line x1="22" y1="36" x2="14" y2="34" stroke="#FAF3F0" stroke-width="1"/>
+                                <line x1="22" y1="38" x2="14" y2="39" stroke="#FAF3F0" stroke-width="1"/>
+                                <line x1="58" y1="36" x2="66" y2="34" stroke="#FAF3F0" stroke-width="1"/>
+                                <line x1="58" y1="38" x2="66" y2="39" stroke="#FAF3F0" stroke-width="1"/>
                             </svg>
                         </div>
 
@@ -421,23 +276,14 @@
                 <div class="floating-wishes-showcase" id="floating-wishes-showcase">
                     <div class="floating-wishes-header">
                         <span class="wishes-banner-bow">
-                            <svg viewBox="0 0 30 20" width="22" height="15" fill="none">
-                                <path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.6" />
-                                <path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.5" />
-                                <circle cx="15" cy="10" r="2.5" fill="#C25B74" />
-                            </svg>
+                            <svg viewBox="0 0 30 20" width="22" height="15" fill="none"><path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.6"/><path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.5"/><circle cx="15" cy="10" r="2.5" fill="#C25B74"/></svg>
                         </span>
                         <h3 class="wishes-banner-title">Wishes Drifting to Fateha</h3>
                         <span class="wishes-banner-bow">
-                            <svg viewBox="0 0 30 20" width="22" height="15" fill="none">
-                                <path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.6" />
-                                <path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.5" />
-                                <circle cx="15" cy="10" r="2.5" fill="#C25B74" />
-                            </svg>
+                            <svg viewBox="0 0 30 20" width="22" height="15" fill="none"><path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.6"/><path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.5"/><circle cx="15" cy="10" r="2.5" fill="#C25B74"/></svg>
                         </span>
                     </div>
-                    <p class="floating-wishes-subtitle">Gentle blessings, heartfelt notes, and poetic prayers floating
-                        through the house</p>
+                    <p class="floating-wishes-subtitle">Gentle blessings, heartfelt notes, and poetic prayers floating through the house</p>
 
                     <!-- Infinite Floating Stream Container -->
                     <div class="floating-track-wrapper">
@@ -453,29 +299,20 @@
 
                     <div class="floating-wishes-cta">
                         <button class="btn-float-leave-wish" onclick="openWishModal()">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                stroke="currentColor" stroke-width="1.5">
-                                <path d="M4 4h16v16H4z" />
-                                <polyline points="20 6 12 13 4 6" />
-                            </svg>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
                             <span>Send Your Own Floating Wish</span>
                         </button>
                     </div>
                 </div>
 
             </div>
-            </template>
         </section>
 
         <!-- Hello Kitty Ribbon Divider -->
         <div class="hk-ribbon-divider">
             <span class="ribbon-line"></span>
             <span class="ribbon-bow">
-                <svg viewBox="0 0 30 20" width="24" height="16" fill="none">
-                    <path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.35" />
-                    <path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.3" />
-                    <circle cx="15" cy="10" r="2.5" fill="#C25B74" opacity="0.4" />
-                </svg>
+                <svg viewBox="0 0 30 20" width="24" height="16" fill="none"><path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.35"/><path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.3"/><circle cx="15" cy="10" r="2.5" fill="#C25B74" opacity="0.4"/></svg>
             </span>
             <span class="ribbon-line"></span>
         </div>
@@ -487,13 +324,7 @@
                 <p class="threshold-prose reveal delay-2">Every room has been left open and warm for you.</p>
                 <p class="threshold-prose reveal delay-3">Come in whenever your heart is ready.</p>
                 <div class="threshold-rule reveal delay-4">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22">
-                        <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                        <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                        <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                        <path d="M10.5 13L8 19" />
-                        <path d="M13.5 13L16 19" />
-                    </svg>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
                 </div>
             </div>
         </section>
@@ -502,11 +333,7 @@
         <div class="hk-ribbon-divider">
             <span class="ribbon-line"></span>
             <span class="ribbon-bow">
-                <svg viewBox="0 0 30 20" width="24" height="16" fill="none">
-                    <path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.35" />
-                    <path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.3" />
-                    <circle cx="15" cy="10" r="2.5" fill="#C25B74" opacity="0.4" />
-                </svg>
+                <svg viewBox="0 0 30 20" width="24" height="16" fill="none"><path d="M15 10C10 5 2 4 2 8s8 5 13 2z" fill="#C25B74" opacity="0.35"/><path d="M15 10c5-5 13-6 13-2s-8 5-13 2z" fill="#D4738A" opacity="0.3"/><circle cx="15" cy="10" r="2.5" fill="#C25B74" opacity="0.4"/></svg>
             </span>
             <span class="ribbon-line"></span>
         </div>
@@ -516,10 +343,7 @@
             <div class="container">
                 <div class="section-header">
                     <div class="cottage-room-tag">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                            <polyline points="9 22 9 12 15 12 15 22" />
-                        </svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                         <span>Room No. 1 · The Parlour</span>
                     </div>
                     <h2>The Sanctuary</h2>
@@ -527,39 +351,24 @@
                 </div>
 
                 <!-- Yearner's Corner Banner Invitation -->
-                <div class="glass yearners-invitation-banner reveal"
-                    style="margin-bottom: 2.2rem; padding: 1.8rem; border-left: 3px solid var(--peach); display: flex; flex-direction: column; gap: 0.6rem;">
-                    <div
-                        style="display: flex; align-items: center; gap: 0.5rem; font-family: 'Fredoka', 'Quicksand', sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--peach);">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16">
-                            <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                            <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                            <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                            <path d="M10.5 13L8 19" />
-                            <path d="M13.5 13L16 19" />
-                        </svg>
+                <div class="glass yearners-invitation-banner reveal" style="margin-bottom: 2.2rem; padding: 1.8rem; border-left: 3px solid var(--peach); display: flex; flex-direction: column; gap: 0.6rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; font-family: 'Fredoka', 'Quicksand', sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--peach);">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
                         <span>Yearner's Corner · Rosewood Attic</span>
                     </div>
-                    <p
-                        style="font-family: 'EB Garamond', serif; font-size: 1.15rem; line-height: 1.6; color: var(--ink-mid); margin: 0;">
-                        <em>"Umr guzri hai isi kashmakash mein..."</em> Delve into classical Urdu Ghazals and Sufi
-                        couplets reflecting the deep longing of the soul.
+                    <p style="font-family: 'EB Garamond', serif; font-size: 1.15rem; line-height: 1.6; color: var(--ink-mid); margin: 0;">
+                        <em>"Umr guzri hai isi kashmakash mein..."</em> Delve into classical Urdu Ghazals and Sufi couplets reflecting the deep longing of the soul.
                     </p>
-                    <a href="#yearners" class="btn-circle-join"
-                        style="align-self: flex-start; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.5rem;">
+                    <a href="#yearners" class="btn-circle-join" style="align-self: flex-start; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.5rem;">
                         Delve Into Longing
                     </a>
                 </div>
-
+                
                 <!-- Daily Poetic Spark Banner in Sanctuary -->
                 <div class="glass poetic-spark-sanctuary-card reveal" id="sanctuary-spark-banner">
                     <div class="spark-card-top-row">
                         <div class="spark-badge">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18" />
-                            </svg>
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"/></svg>
                             <span>Daily Poetic Prompt</span>
                         </div>
                         <span class="spark-calendar-tag" id="sanctuary-spark-date">Prompt of the Day</span>
@@ -568,46 +377,26 @@
                         <div class="spark-callout-glyph" aria-hidden="true">❦</div>
                         <div class="spark-content-main">
                             <h3 class="spark-title" id="sanctuary-spark-title">Loading literary spark...</h3>
-                            <p class="spark-prompt-text" id="sanctuary-spark-prompt">Pouring yesterday's embers into
-                                fresh ink.</p>
-                            <p class="spark-epigraph-quote" id="sanctuary-spark-epigraph">"Words are sacred. They
-                                deserve respect."</p>
+                            <p class="spark-prompt-text" id="sanctuary-spark-prompt">Pouring yesterday's embers into fresh ink.</p>
+                            <p class="spark-epigraph-quote" id="sanctuary-spark-epigraph">"Words are sacred. They deserve respect."</p>
                         </div>
                     </div>
                     <div class="spark-action-row">
-                        <button class="btn-spark-primary" onclick="applyDailySparkToWriter()"
-                            title="Open Writing Desk with this prompt">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                            </svg>
+                        <button class="btn-spark-primary" onclick="applyDailySparkToWriter()" title="Open Writing Desk with this prompt">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             <span>Pen with this Spark</span>
                         </button>
-                        <button class="btn-spark-postcard" onclick="applyDailySparkToPostcard()"
-                            title="Craft a vintage postcard with this prompt">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="2" y="4" width="20" height="16" rx="2" />
-                                <path d="M22 7l-10 7L2 7" />
-                            </svg>
+                        <button class="btn-spark-postcard" onclick="applyDailySparkToPostcard()" title="Craft a vintage postcard with this prompt">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
                             <span>Craft as Postcard</span>
                         </button>
-                        <button class="btn-spark-shuffle" onclick="shufflePoeticSpark()"
-                            title="Shuffle to another poetic spark" aria-label="Shuffle spark">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <polyline points="16 3 21 3 21 8" />
-                                <line x1="4" y1="20" x2="21" y2="3" />
-                                <polyline points="21 16 21 21 16 21" />
-                                <line x1="15" y1="15" x2="21" y2="21" />
-                                <line x1="4" y1="4" x2="9" y2="9" />
-                            </svg>
+                        <button class="btn-spark-shuffle" onclick="shufflePoeticSpark()" title="Shuffle to another poetic spark" aria-label="Shuffle spark">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
                             <span>Shuffle Spark</span>
                         </button>
                     </div>
                 </div>
-
+                
                 <div class="sanctuary-controls">
                     <button class="btn-filter active" data-filter="all">All Expressions</button>
                     <button class="btn-filter" data-filter="poetry">Poetry</button>
@@ -619,29 +408,21 @@
 
                 <!-- Dynamic & Static Grid Container -->
                 <div class="gallery-grid" id="sanctuary-grid">
-
+                    
                     <!-- Card 1: Artwork (Turner) -->
-                    <div class="glass gallery-card theme-raven font-serif reveal delay-1" data-category="creation"
-                        id="card-art-1">
+                    <div class="glass gallery-card theme-raven font-serif reveal delay-1" data-category="creation" id="card-art-1">
                         <div>
                             <div class="card-category">Creation</div>
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/The_Fighting_Temeraire_JMW_Turner_National_Gallery.jpg"
-                                alt="The Fighting Temeraire Victorian oil painting" class="card-image">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/The_Fighting_Temeraire_JMW_Turner_National_Gallery.jpg" alt="The Fighting Temeraire Victorian oil painting" class="card-image">
                             <h3 class="card-title">Release</h3>
-                            <div class="card-content">Some thoughts are too heavy to hold. We bottle them up, watching
-                                them glow in the dark, waiting for the courage to let them fly like paper cranes into
-                                the night.</div>
+                            <div class="card-content">Some thoughts are too heavy to hold. We bottle them up, watching them glow in the dark, waiting for the courage to let them fly like paper cranes into the night.</div>
                         </div>
                         <div class="card-footer">
                             <span class="card-author">By Lost Sailor</span>
                             <div class="card-actions">
-                                <button class="btn-card-action btn-like" aria-label="Like creation"
-                                    onclick="toggleLike('card-art-1')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
-                                        <path
-                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                                        </path>
+                                <button class="btn-card-action btn-like" aria-label="Like creation" onclick="toggleLike('card-art-1')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                     </svg>
                                     <span class="like-count">14</span>
                                 </button>
@@ -650,29 +431,24 @@
                     </div>
 
                     <!-- Card 2: Poetry -->
-                    <div class="glass gallery-card theme-twilight font-serif reveal delay-2" data-category="poetry"
-                        id="card-poetry-1">
+                    <div class="glass gallery-card theme-twilight font-serif reveal delay-2" data-category="poetry" id="card-poetry-1">
                         <div>
                             <div class="card-category">Poetry</div>
                             <h3 class="card-title">Midnight Rainfall</h3>
                             <div class="card-content">The rain does not ask why it falls,
-                                It simply yields to the pull of the earth,
-                                Washing away the dust on the glass.
-                                If only my mind could find such relief,
-                                Flowing down the dark gutters,
-                                Leaving behind only clean surfaces
-                                And the smell of damp pine.</div>
+It simply yields to the pull of the earth,
+Washing away the dust on the glass.
+If only my mind could find such relief,
+Flowing down the dark gutters,
+Leaving behind only clean surfaces
+And the smell of damp pine.</div>
                         </div>
                         <div class="card-footer">
                             <span class="card-author">By Nocturne</span>
                             <div class="card-actions">
-                                <button class="btn-card-action btn-like" aria-label="Like poem"
-                                    onclick="toggleLike('card-poetry-1')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
-                                        <path
-                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                                        </path>
+                                <button class="btn-card-action btn-like" aria-label="Like poem" onclick="toggleLike('card-poetry-1')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                     </svg>
                                     <span class="like-count">29</span>
                                 </button>
@@ -681,26 +457,18 @@
                     </div>
 
                     <!-- Card 3: Journal -->
-                    <div class="glass gallery-card theme-mist font-typewriter reveal delay-3" data-category="journal"
-                        id="card-journal-1">
+                    <div class="glass gallery-card theme-mist font-typewriter reveal delay-3" data-category="journal" id="card-journal-1">
                         <div>
                             <div class="card-category">Journal</div>
                             <h3 class="card-title">June 19 - Quiet Rooms</h3>
-                            <div class="card-content">Walked past the old greenhouse today. The glass is cracked, and
-                                wild ivy has claimed the frames. It felt comforting to see something broken become so
-                                alive. Maybe that is the trick. You do not fix the glass; you just let the green grow
-                                through.</div>
+                            <div class="card-content">Walked past the old greenhouse today. The glass is cracked, and wild ivy has claimed the frames. It felt comforting to see something broken become so alive. Maybe that is the trick. You do not fix the glass; you just let the green grow through.</div>
                         </div>
                         <div class="card-footer">
                             <span class="card-author">By Solitary Crow</span>
                             <div class="card-actions">
-                                <button class="btn-card-action btn-like" aria-label="Like journal entry"
-                                    onclick="toggleLike('card-journal-1')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
-                                        <path
-                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                                        </path>
+                                <button class="btn-card-action btn-like" aria-label="Like journal entry" onclick="toggleLike('card-journal-1')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                     </svg>
                                     <span class="like-count">18</span>
                                 </button>
@@ -709,27 +477,19 @@
                     </div>
 
                     <!-- Card 4: Artwork (Luke Fildes Study) -->
-                    <div class="glass gallery-card theme-raven font-serif reveal delay-4" data-category="creation"
-                        id="card-art-2">
+                    <div class="glass gallery-card theme-raven font-serif reveal delay-4" data-category="creation" id="card-art-2">
                         <div>
                             <div class="card-category">Creation</div>
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/1/1a/Luke_Fildes_-_The_Empty_Chair.jpg"
-                                alt="Charles Dickens Study painting" class="card-image">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/1/1a/Luke_Fildes_-_The_Empty_Chair.jpg" alt="Charles Dickens Study painting" class="card-image">
                             <h3 class="card-title">The Lonely Guide</h3>
-                            <div class="card-content">Even in the storm, the light keeps spinning. It does not promise
-                                to stop the wind or calm the waves; it only promises that it will continue to shine.
-                                That is enough.</div>
+                            <div class="card-content">Even in the storm, the light keeps spinning. It does not promise to stop the wind or calm the waves; it only promises that it will continue to shine. That is enough.</div>
                         </div>
                         <div class="card-footer">
                             <span class="card-author">By Autumn Wind</span>
                             <div class="card-actions">
-                                <button class="btn-card-action btn-like" aria-label="Like creation"
-                                    onclick="toggleLike('card-art-2')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
-                                        <path
-                                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                                        </path>
+                                <button class="btn-card-action btn-like" aria-label="Like creation" onclick="toggleLike('card-art-2')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                     </svg>
                                     <span class="like-count">42</span>
                                 </button>
@@ -740,8 +500,7 @@
                 </div>
 
                 <!-- Substack Publication Dispatches (Letters from Raven House) -->
-                <div class="glass substack-dispatch-card reveal" id="substack-dispatch-card"
-                    style="margin-top: 3.5rem;">
+                <div class="glass substack-dispatch-card reveal" id="substack-dispatch-card" style="margin-top: 3.5rem;">
                     <div class="substack-dispatch-inner">
                         <div class="substack-brand-mark">
                             <span class="substack-mark-glyph">❦</span>
@@ -749,19 +508,14 @@
                         </div>
                         <h3 class="substack-dispatch-title">Letters from the House</h3>
                         <p class="substack-dispatch-tagline">
-                            A quiet publication of classical poetry, intimate journals, and sealed postcards delivered
-                            to your inbox whenever kindred spirits write.
+                            A quiet publication of classical poetry, intimate journals, and sealed postcards delivered to your inbox whenever kindred spirits write.
                         </p>
                         <form class="substack-subscribe-form" onsubmit="window.handleSubstackSubscribe(event)">
                             <div class="substack-input-group">
-                                <input type="email" id="substack-email-input" class="substack-email-input"
-                                    placeholder="Type your email…" required autocomplete="email"
-                                    aria-label="Email address for Raven House newsletter">
-                                <button type="submit" class="btn-substack-subscribe"
-                                    id="btn-substack-sub">Subscribe</button>
+                                <input type="email" id="substack-email-input" class="substack-email-input" placeholder="Type your email…" required autocomplete="email" aria-label="Email address for Raven House newsletter">
+                                <button type="submit" class="btn-substack-subscribe" id="btn-substack-sub">Subscribe</button>
                             </div>
-                            <p class="substack-form-footnote" id="substack-footnote">Free to read. No noise, no
-                                algorithmic rush — only gentle words.</p>
+                            <p class="substack-form-footnote" id="substack-footnote">Free to read. No noise, no algorithmic rush — only gentle words.</p>
                         </form>
                     </div>
                 </div>
@@ -775,19 +529,13 @@
             <div class="container">
                 <div class="section-header">
                     <div class="cottage-room-tag">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                            <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
-                            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
-                            <line x1="6" y1="1" x2="6" y2="4" />
-                            <line x1="10" y1="1" x2="10" y2="4" />
-                            <line x1="14" y1="1" x2="14" y2="4" />
-                        </svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
                         <span>Room No. 2 · The Sunroom</span>
                     </div>
                     <h2>The Reading Room</h2>
                     <p>Gatherings of kindred minds around themes of literature, philosophy, and quietude.</p>
                 </div>
-
+                
                 <div class="circles-layout">
                     <!-- Left Sidebar Circle Directory -->
                     <div class="glass circles-sidebar-box">
@@ -796,10 +544,8 @@
                             <button class="btn-create-circle" onclick="openCreateCircleModal()">New Circle</button>
                         </div>
                         <div class="circles-filter-row">
-                            <button class="btn-circle-filter active" id="btn-circles-all"
-                                onclick="filterCircles('all')">All Groups</button>
-                            <button class="btn-circle-filter" id="btn-circles-joined"
-                                onclick="filterCircles('joined')">My Circles</button>
+                            <button class="btn-circle-filter active" id="btn-circles-all" onclick="filterCircles('all')">All Groups</button>
+                            <button class="btn-circle-filter" id="btn-circles-joined" onclick="filterCircles('joined')">My Circles</button>
                         </div>
                         <div class="circles-list-scroll" id="circles-grid-el">
                             <!-- Filled dynamically via JS -->
@@ -809,8 +555,7 @@
                     <!-- Right Circle Posts & Detail Panel -->
                     <div class="glass circle-detail-pane" id="circle-detail-pane-el">
                         <button class="btn-circle-back" onclick="closeCircleDetail()" aria-label="Back to circles list">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="19" y1="12" x2="5" y2="12"></line>
                                 <polyline points="12 19 5 12 12 5"></polyline>
                             </svg>
@@ -819,21 +564,15 @@
                         <div class="circle-detail-header-block">
                             <div class="circle-detail-title-row">
                                 <h2 id="circle-detail-title">Select a Circle</h2>
-                                <button class="btn-circle-join" id="btn-circle-join-toggle"
-                                    onclick="toggleCircleJoin()">Join Circle</button>
+                                <button class="btn-circle-join" id="btn-circle-join-toggle" onclick="toggleCircleJoin()">Join Circle</button>
                             </div>
-                            <p class="circle-detail-desc" id="circle-detail-desc">Choose a sanctuary group from the left
-                                pane to view discussions and expressions.</p>
+                            <p class="circle-detail-desc" id="circle-detail-desc">Choose a sanctuary group from the left pane to view discussions and expressions.</p>
                             <div class="circle-detail-meta" id="circle-detail-meta">No circle active.</div>
                         </div>
 
                         <!-- Write trigger inside active circle -->
                         <div class="circle-write-trigger" id="circle-write-trigger-el" onclick="openWriterForCircle()">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"
-                                style="display:inline-block;vertical-align:middle;margin-right:4px;">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                            </svg> Jot down an expression inside this circle...
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Jot down an expression inside this circle...
                         </div>
 
                         <!-- Circle expressions feed -->
@@ -852,10 +591,7 @@
             <div class="container">
                 <div class="section-header">
                     <div class="cottage-room-tag">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                            <path
-                                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                        </svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                         <span>Room No. 3 · Garden Walk</span>
                     </div>
                     <h2>The Wanderers</h2>
@@ -865,11 +601,9 @@
                 <div class="search-registry-box">
                     <p>Enter a pen name or username to locate their writing desk:</p>
                     <div class="search-input-group">
-                        <input type="text" id="search-registry-input" class="search-input-flat"
-                            placeholder="Search pen name...">
+                        <input type="text" id="search-registry-input" class="search-input-flat" placeholder="Search pen name...">
                         <button class="btn-search-submit" onclick="performRegistrySearch()" aria-label="Submit search">
-                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                                stroke-width="2">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
@@ -897,7 +631,7 @@
                         </div>
                         <h2 class="memory-name" id="memory-display-name-el">Soul</h2>
                         <p class="memory-username" id="memory-username-el">@username</p>
-
+                        
                         <div class="memory-meta-list">
                             <div class="memory-meta-item">
                                 <span>Registry Date</span>
@@ -926,17 +660,14 @@
                         </div>
 
                         <div class="memory-btn-group">
-                            <button class="btn-dossier btn-dossier-primary" id="btn-follow-user"
-                                onclick="toggleFollowUser()">Follow Residence</button>
-                            <button class="btn-dossier" id="btn-message-user" onclick="initiatePrivateChat()">Send
-                                Whisper</button>
+                            <button class="btn-dossier btn-dossier-primary" id="btn-follow-user" onclick="toggleFollowUser()">Follow Residence</button>
+                            <button class="btn-dossier" id="btn-message-user" onclick="initiatePrivateChat()">Send Whisper</button>
                         </div>
 
                         <button class="btn-soul-odyssey" id="btn-view-odyssey" onclick="openSoulOdyssey()">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                <circle cx="12" cy="10" r="3" />
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
                             </svg>
                             View Soul Odyssey
                         </button>
@@ -945,12 +676,9 @@
                     <!-- Right pane: writings, bookmarks, circles tabs -->
                     <div>
                         <div class="dossier-tabs">
-                            <button class="btn-dossier-tab active" id="profile-tab-writings-el"
-                                onclick="switchProfileTab('writings')">Writings</button>
-                            <button class="btn-dossier-tab" id="profile-tab-library-el"
-                                onclick="switchProfileTab('library')">Bookmarked</button>
-                            <button class="btn-dossier-tab" id="profile-tab-circles-el"
-                                onclick="switchProfileTab('circles')">Circles</button>
+                            <button class="btn-dossier-tab active" id="profile-tab-writings-el" onclick="switchProfileTab('writings')">Writings</button>
+                            <button class="btn-dossier-tab" id="profile-tab-library-el" onclick="switchProfileTab('library')">Bookmarked</button>
+                            <button class="btn-dossier-tab" id="profile-tab-circles-el" onclick="switchProfileTab('circles')">Circles</button>
                         </div>
 
                         <!-- Grid representing writings / bookmarks -->
@@ -974,21 +702,20 @@
             <div class="container">
                 <div class="section-header">
                     <div class="cottage-room-tag">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                        </svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                         <span>Room No. 4 · Rosewood Attic</span>
                     </div>
                     <h2>Yearner's Corner</h2>
-                    <p>A repository of classic ghazals representing longing, exhaustion, and quiet devotional sorrow.
-                    </p>
+                    <p>A repository of classic ghazals representing longing, exhaustion, and quiet devotional sorrow.</p>
                 </div>
 
                 <!-- Victorian painting: woman at writing desk by window -->
-                <img src="assets/artwork_1.png"
+                <img
+                    src="assets/artwork_1.png"
                     alt="A Victorian woman gazing pensively from a writing desk by a window, roses and a quill beside her"
-                    class="yearners-hero-img" loading="lazy">
+                    class="yearners-hero-img"
+                    loading="lazy"
+                >
 
                 <div class="yearners-layout">
                     <!-- Ghazal Card 1 -->
@@ -1008,25 +735,18 @@
                         </div>
                         <div class="yearners-expand-btn" onclick="toggleYearnerDepth(1)">
                             <span>Delve into the depth</span>
-                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                         </div>
                         <div class="yearners-depth-content" id="depth-1">
                             <div class="yearners-translation">
                                 <strong>Translation</strong><br>
-                                <em>"He/She did not listen with attention to the tale of my heart; a lifetime has
-                                    passed, yet they never understood the pain of my heart."</em>
+                                <em>"He/She did not listen with attention to the tale of my heart; a lifetime has passed, yet they never understood the pain of my heart."</em>
                             </div>
                             <div class="yearners-exposition">
                                 <strong>The Poetic Depth</strong><br>
-                                This couplet captures the crushing weight of silence in unrequited love. The tragedy is
-                                not just a single moment of rejection, but the irreversible passage of time ("Umr guzri
-                                hai"). The lover spent their entire existence crying out, yet the beloved remained
-                                inattentive. In Sufi mysticism, this represents the spiritual searcher's existential
-                                plea to the silent Divine, wondering if their lifetime of devotion has reached the ears
-                                of the Creator.
+                                This couplet captures the crushing weight of silence in unrequited love. The tragedy is not just a single moment of rejection, but the irreversible passage of time ("Umr guzri hai"). The lover spent their entire existence crying out, yet the beloved remained inattentive. In Sufi mysticism, this represents the spiritual searcher's existential plea to the silent Divine, wondering if their lifetime of devotion has reached the ears of the Creator.
                             </div>
                         </div>
                     </div>
@@ -1048,25 +768,18 @@
                         </div>
                         <div class="yearners-expand-btn" onclick="toggleYearnerDepth(2)">
                             <span>Delve into the depth</span>
-                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                         </div>
                         <div class="yearners-depth-content" id="depth-2">
                             <div class="yearners-translation">
                                 <strong>Translation</strong><br>
-                                <em>"You do not expect loyalty or faithfulness from us; but try testing us at least
-                                    once."</em>
+                                <em>"You do not expect loyalty or faithfulness from us; but try testing us at least once."</em>
                             </div>
                             <div class="yearners-exposition">
                                 <strong>The Poetic Depth</strong><br>
-                                A profound confrontation of doubt. The beloved has already assumed the lover will fail
-                                or be unfaithful. Rather than arguing or getting defensive, the lover softly pleads for
-                                a single test ("ek baar aazma kar"). It highlights the tragedy of being pre-judged, and
-                                the quiet confidence that true love, once put to the test, will shine through. It is an
-                                invitation to experience the weight of true devotion, which the beloved has only ever
-                                observed from a distance.
+                                A profound confrontation of doubt. The beloved has already assumed the lover will fail or be unfaithful. Rather than arguing or getting defensive, the lover softly pleads for a single test ("ek baar aazma kar"). It highlights the tragedy of being pre-judged, and the quiet confidence that true love, once put to the test, will shine through. It is an invitation to experience the weight of true devotion, which the beloved has only ever observed from a distance.
                             </div>
                         </div>
                     </div>
@@ -1088,25 +801,18 @@
                         </div>
                         <div class="yearners-expand-btn" onclick="toggleYearnerDepth(3)">
                             <span>Delve into the depth</span>
-                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                         </div>
                         <div class="yearners-depth-content" id="depth-3">
                             <div class="yearners-translation">
                                 <strong>Translation</strong><br>
-                                <em>"The life that was impossible for us to live; we have spent/endured that very
-                                    life."</em>
+                                <em>"The life that was impossible for us to live; we have spent/endured that very life."</em>
                             </div>
                             <div class="yearners-exposition">
                                 <strong>The Poetic Depth</strong><br>
-                                The ultimate expression of existential melancholy. Jaun Elia speaks of life not as a
-                                gift or a journey, but as an impossible burden that one is forced to carry anyway. To
-                                "live a life that could not be lived" is the core paradox of surviving through
-                                heartbreak, depression, and loss. You are alive, yet the essence of your life was
-                                destroyed long ago. It is a quiet, devastating testament to endurance in the face of
-                                absolute despair.
+                                The ultimate expression of existential melancholy. Jaun Elia speaks of life not as a gift or a journey, but as an impossible burden that one is forced to carry anyway. To "live a life that could not be lived" is the core paradox of surviving through heartbreak, depression, and loss. You are alive, yet the essence of your life was destroyed long ago. It is a quiet, devastating testament to endurance in the face of absolute despair.
                             </div>
                         </div>
                     </div>
@@ -1124,47 +830,24 @@
                     <div class="glass poetic-spark-desk-banner" id="desk-spark-banner">
                         <div class="spark-desk-left">
                             <div class="spark-badge">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none"
-                                    stroke="currentColor" stroke-width="2">
-                                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"/></svg>
                                 <span>Poetic Prompt of the Day</span>
                             </div>
                             <h3 class="spark-desk-title" id="desk-spark-title">Loading literary spark...</h3>
-                            <p class="spark-desk-prompt" id="desk-spark-prompt">Pouring yesterday's embers into fresh
-                                ink.</p>
-                            <span class="spark-desk-quote" id="desk-spark-quote">"Words are sacred. They deserve
-                                respect."</span>
+                            <p class="spark-desk-prompt" id="desk-spark-prompt">Pouring yesterday's embers into fresh ink.</p>
+                            <span class="spark-desk-quote" id="desk-spark-quote">"Words are sacred. They deserve respect."</span>
                         </div>
                         <div class="spark-desk-actions">
-                            <button class="btn-spark-action btn-spark-write" onclick="applyDeskSparkToEditor()"
-                                title="Adopt this prompt in your parchment">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="20 6 9 17 4 12" />
-                                </svg>
+                            <button class="btn-spark-action btn-spark-write" onclick="applyDeskSparkToEditor()" title="Adopt this prompt in your parchment">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                                 Pen This Spark
                             </button>
-                            <button class="btn-spark-action btn-spark-postcard" onclick="applyDeskSparkToPostcard()"
-                                title="Craft a vintage postcard with this prompt">
-                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                                    <path d="M22 7l-10 7L2 7" />
-                                </svg>
+                            <button class="btn-spark-action btn-spark-postcard" onclick="applyDeskSparkToPostcard()" title="Craft a vintage postcard with this prompt">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
                                 Craft Postcard
                             </button>
-                            <button class="btn-spark-shuffle" onclick="shufflePoeticSpark()"
-                                title="Draw a different prompt" aria-label="Shuffle prompt">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="16 3 21 3 21 8" />
-                                    <line x1="4" y1="20" x2="21" y2="3" />
-                                    <polyline points="21 16 21 21 16 21" />
-                                    <line x1="15" y1="15" x2="21" y2="21" />
-                                    <line x1="4" y1="4" x2="9" y2="9" />
-                                </svg>
+                            <button class="btn-spark-shuffle" onclick="shufflePoeticSpark()" title="Draw a different prompt" aria-label="Shuffle prompt">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
                                 Shuffle
                             </button>
                         </div>
@@ -1172,20 +855,12 @@
 
                     <!-- Writer Room Mode Switcher -->
                     <div class="writer-mode-tabs" role="tablist" aria-label="Writing studio modes">
-                        <button class="btn-writer-mode active" id="btn-mode-quill" onclick="switchWriterMode('quill')"
-                            role="tab" aria-selected="true">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                            </svg>
+                        <button class="btn-writer-mode active" id="btn-mode-quill" onclick="switchWriterMode('quill')" role="tab" aria-selected="true">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             <span>Parchment Desk</span>
                         </button>
-                        <button class="btn-writer-mode" id="btn-mode-postcard" onclick="switchWriterMode('postcard')"
-                            role="tab" aria-selected="false">
-                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15">
-                                <rect x="2" y="4" width="20" height="16" rx="2" />
-                                <path d="M22 7l-10 7L2 7" />
-                            </svg>
+                        <button class="btn-writer-mode" id="btn-mode-postcard" onclick="switchWriterMode('postcard')" role="tab" aria-selected="false">
+                            <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
                             <span>Vintage Postcard & Wax Seal Atelier</span>
                             <span class="mode-pill-new">New</span>
                         </button>
@@ -1194,15 +869,11 @@
                     <div class="glass writer-paper theme-raven font-serif" id="live-editor-box">
                         <div class="writer-header">
                             <div class="cottage-room-tag">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                                    <path d="M12 20h9" />
-                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                 <span>Room No. 5 · Writing Desk</span>
                             </div>
                             <h2>Kitty's Writing Desk</h2>
-                            <p>Pour your thoughts into the parchment, then adjust its appearance and atmosphere if you
-                                wish.</p>
+                            <p>Pour your thoughts into the parchment, then adjust its appearance and atmosphere if you wish.</p>
                         </div>
 
                         <!-- Writing inputs first for clean writing experience -->
@@ -1211,28 +882,17 @@
                             <input type="text" id="editor-author-input" class="input-flat" placeholder="Anonymous Soul">
                         </div>
 
-                        <input type="text" id="editor-title-input" class="input-flat-title"
-                            placeholder="Give it a title...">
-                        <textarea id="editor-body-input" class="textarea-flat-body"
-                            placeholder="Write your words here... Let them take shape slowly."></textarea>
+                        <input type="text" id="editor-title-input" class="input-flat-title" placeholder="Give it a title...">
+                        <textarea id="editor-body-input" class="textarea-flat-body" placeholder="Write your words here... Let them take shape slowly."></textarea>
 
                         <!-- Collapsible canvas & atmospheric options -->
                         <details class="editor-settings-accordion">
                             <summary class="editor-settings-summary">
                                 <span>
-                                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"
-                                        style="display:inline-block;vertical-align:middle;margin-right:4px;">
-                                        <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                        <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                                        <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                                        <path d="M10.5 13L8 19" />
-                                        <path d="M13.5 13L16 19" />
-                                    </svg>
+                                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
                                     Customize Canvas & Atmosphere
                                 </span>
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                    class="accordion-arrow">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="accordion-arrow">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
                             </summary>
@@ -1278,8 +938,7 @@
 
                                     <div class="editor-setting-col">
                                         <span class="setting-label">Atmospheric Mood</span>
-                                        <div class="option-select-grid" id="mood-selector"
-                                            style="grid-template-columns: repeat(3, 1fr);">
+                                        <div class="option-select-grid" id="mood-selector" style="grid-template-columns: repeat(3, 1fr);">
                                             <button class="btn-option active" data-mood="none">None</button>
                                             <button class="btn-option" data-mood="fog">Fog</button>
                                             <button class="btn-option" data-mood="drizzle">Rain</button>
@@ -1291,14 +950,12 @@
 
                                     <div class="editor-setting-col">
                                         <span class="setting-label">Backdrop Effect</span>
-                                        <div class="option-select-grid" id="backdrop-selector"
-                                            style="grid-template-columns: repeat(2, 1fr);">
+                                        <div class="option-select-grid" id="backdrop-selector" style="grid-template-columns: repeat(2, 1fr);">
                                             <button class="btn-option active" data-backdrop="none">None</button>
                                             <button class="btn-option" data-backdrop="raindrops">Raindrops</button>
                                             <button class="btn-option" data-backdrop="fog">Mist</button>
                                             <button class="btn-option" data-backdrop="stars">Starlight</button>
-                                            <button class="btn-option" data-backdrop="leaves"
-                                                style="grid-column: span 2;">Leaves</button>
+                                            <button class="btn-option" data-backdrop="leaves" style="grid-column: span 2;">Leaves</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1315,15 +972,11 @@
                     <div class="glass postcard-studio-box hidden" id="postcard-studio-box">
                         <div class="writer-header">
                             <div class="cottage-room-tag">
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                                    <path d="M22 7l-10 7L2 7" />
-                                </svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
                                 <span>Room No. 5B · Postcard Atelier</span>
                             </div>
                             <h2>Vintage Postcard & Wax Seal Atelier</h2>
-                            <p>Craft a timeless postcard on antique stationery, cancel it with the Raven House postmark,
-                                and seal it with warm embossed wax.</p>
+                            <p>Craft a timeless postcard on antique stationery, cancel it with the Raven House postmark, and seal it with warm embossed wax.</p>
                         </div>
 
                         <div class="postcard-studio-workspace">
@@ -1331,27 +984,19 @@
                             <div class="postcard-canvas-wrapper">
                                 <div class="postcard-canvas theme-parchment font-calligraphy" id="postcard-canvas-live">
                                     <div class="postcard-deckle-edge"></div>
-
+                                    
                                     <div class="postcard-grid">
                                         <!-- Left Column: The Letter Message -->
                                         <div class="postcard-left-pane">
                                             <div class="postcard-salutation-row">
-                                                <input type="text" id="postcard-salutation-input"
-                                                    class="postcard-input-inline" placeholder="Dearest Kindred Soul,"
-                                                    value="Dearest Kindred Soul,">
+                                                <input type="text" id="postcard-salutation-input" class="postcard-input-inline" placeholder="Dearest Kindred Soul," value="Dearest Kindred Soul,">
                                             </div>
                                             <div class="postcard-message-row">
-                                                <textarea id="postcard-body-input" class="postcard-textarea-body"
-                                                    placeholder="Write your words here... A fleeting thought, an autumn memory, or a gentle whisper for whoever finds this card."
-                                                    rows="6"></textarea>
+                                                <textarea id="postcard-body-input" class="postcard-textarea-body" placeholder="Write your words here... A fleeting thought, an autumn memory, or a gentle whisper for whoever finds this card." rows="6"></textarea>
                                             </div>
                                             <div class="postcard-valediction-row">
-                                                <input type="text" id="postcard-signoff-input"
-                                                    class="postcard-input-inline postcard-signoff"
-                                                    placeholder="With quiet fondness," value="With quiet fondness,">
-                                                <input type="text" id="postcard-sender-input"
-                                                    class="postcard-input-inline postcard-signature"
-                                                    placeholder="A Wandering Soul" value="A Wandering Soul">
+                                                <input type="text" id="postcard-signoff-input" class="postcard-input-inline postcard-signoff" placeholder="With quiet fondness," value="With quiet fondness,">
+                                                <input type="text" id="postcard-sender-input" class="postcard-input-inline postcard-signature" placeholder="A Wandering Soul" value="A Wandering Soul">
                                             </div>
                                         </div>
 
@@ -1366,19 +1011,13 @@
                                         <div class="postcard-right-pane">
                                             <!-- Postage Stamp with Cancellation Mark -->
                                             <div class="postcard-stamp-cluster">
-                                                <div class="vintage-postage-stamp stamp-raven"
-                                                    id="postcard-stamp-element">
+                                                <div class="vintage-postage-stamp stamp-raven" id="postcard-stamp-element">
                                                     <div class="stamp-perforations"></div>
                                                     <div class="stamp-inner-frame">
                                                         <div class="stamp-header">RAVEN HOUSE</div>
                                                         <div class="stamp-artwork" id="postcard-stamp-artwork">
                                                             <!-- SVG inserted dynamically -->
-                                                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none"
-                                                                stroke="currentColor" stroke-width="1.6">
-                                                                <path
-                                                                    d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z" />
-                                                                <circle cx="12" cy="10" r="1.5" />
-                                                            </svg>
+                                                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>
                                                         </div>
                                                         <div class="stamp-footer">
                                                             <span class="stamp-date">21 SEPT</span>
@@ -1389,31 +1028,16 @@
 
                                                 <!-- Slanted Postal Cancellation Mark -->
                                                 <div class="postal-cancellation-mark" aria-hidden="true">
-                                                    <svg viewBox="0 0 120 70" width="120" height="70"
-                                                        class="cancellation-svg">
-                                                        <circle cx="36" cy="35" r="28" fill="none" stroke="#2c2725"
-                                                            stroke-width="1.3" opacity="0.65" stroke-dasharray="3,1" />
-                                                        <circle cx="36" cy="35" r="22" fill="none" stroke="#2c2725"
-                                                            stroke-width="1" opacity="0.5" />
-                                                        <text x="36" y="27" font-size="6.5"
-                                                            font-family="'Fredoka', sans-serif" font-weight="700"
-                                                            fill="#2c2725" opacity="0.7" text-anchor="middle">RAVEN
-                                                            HOUSE</text>
-                                                        <text x="36" y="37" font-size="7"
-                                                            font-family="'Fredoka', sans-serif" font-weight="700"
-                                                            fill="#2c2725" opacity="0.75" text-anchor="middle">21
-                                                            SEPT</text>
-                                                        <text x="36" y="47" font-size="6"
-                                                            font-family="'Fredoka', sans-serif" font-weight="600"
-                                                            fill="#2c2725" opacity="0.65"
-                                                            text-anchor="middle">EXPRESSED</text>
+                                                    <svg viewBox="0 0 120 70" width="120" height="70" class="cancellation-svg">
+                                                        <circle cx="36" cy="35" r="28" fill="none" stroke="#2c2725" stroke-width="1.3" opacity="0.65" stroke-dasharray="3,1"/>
+                                                        <circle cx="36" cy="35" r="22" fill="none" stroke="#2c2725" stroke-width="1" opacity="0.5"/>
+                                                        <text x="36" y="27" font-size="6.5" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.7" text-anchor="middle">RAVEN HOUSE</text>
+                                                        <text x="36" y="37" font-size="7" font-family="'Fredoka', sans-serif" font-weight="700" fill="#2c2725" opacity="0.75" text-anchor="middle">21 SEPT</text>
+                                                        <text x="36" y="47" font-size="6" font-family="'Fredoka', sans-serif" font-weight="600" fill="#2c2725" opacity="0.65" text-anchor="middle">EXPRESSED</text>
                                                         <!-- Wavy cancellation killer bars -->
-                                                        <path d="M68 25 C80 20, 95 30, 115 25" fill="none"
-                                                            stroke="#2c2725" stroke-width="1.4" opacity="0.6" />
-                                                        <path d="M68 35 C80 30, 95 40, 115 35" fill="none"
-                                                            stroke="#2c2725" stroke-width="1.4" opacity="0.6" />
-                                                        <path d="M68 45 C80 40, 95 50, 115 45" fill="none"
-                                                            stroke="#2c2725" stroke-width="1.4" opacity="0.6" />
+                                                        <path d="M68 25 C80 20, 95 30, 115 25" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                                        <path d="M68 35 C80 30, 95 40, 115 35" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
+                                                        <path d="M68 45 C80 40, 95 50, 115 45" fill="none" stroke="#2c2725" stroke-width="1.4" opacity="0.6"/>
                                                     </svg>
                                                 </div>
                                             </div>
@@ -1422,41 +1046,26 @@
                                             <div class="postcard-address-lines">
                                                 <div class="address-line-row">
                                                     <span class="address-prefix">To:</span>
-                                                    <input type="text" id="postcard-recipient-input"
-                                                        class="postcard-input-inline" placeholder="A Kindred Soul"
-                                                        value="A Kindred Soul">
+                                                    <input type="text" id="postcard-recipient-input" class="postcard-input-inline" placeholder="A Kindred Soul" value="A Kindred Soul">
                                                 </div>
                                                 <div class="address-line-row">
                                                     <span class="address-prefix">At:</span>
-                                                    <input type="text" id="postcard-location-input"
-                                                        class="postcard-input-inline"
-                                                        placeholder="Somewhere in Raven House"
-                                                        value="Somewhere in Raven House">
+                                                    <input type="text" id="postcard-location-input" class="postcard-input-inline" placeholder="Somewhere in Raven House" value="Somewhere in Raven House">
                                                 </div>
                                                 <div class="address-line-row">
                                                     <span class="address-prefix">Post:</span>
-                                                    <span class="address-static-date"
-                                                        id="postcard-post-date-display">Sanctuary Express · 21
-                                                        Sept</span>
+                                                    <span class="address-static-date" id="postcard-post-date-display">Sanctuary Express · 21 Sept</span>
                                                 </div>
                                             </div>
 
                                             <!-- 3D Wax Seal with Interactive Squish Stamp -->
                                             <div class="postcard-wax-seal-wrapper">
-                                                <div class="wax-seal wax-burgundy" id="postcard-wax-seal"
-                                                    onclick="pressWaxSeal()" title="Click to press molten wax seal"
-                                                    aria-label="Wax seal">
+                                                <div class="wax-seal wax-burgundy" id="postcard-wax-seal" onclick="pressWaxSeal()" title="Click to press molten wax seal" aria-label="Wax seal">
                                                     <div class="wax-seal-puddle"></div>
                                                     <div class="wax-seal-rim">
                                                         <div class="wax-seal-inner" id="postcard-wax-insignia-box">
                                                             <!-- Insignia SVG -->
-                                                            <svg class="wax-svg" viewBox="0 0 24 24" width="22"
-                                                                height="22" fill="none" stroke="currentColor"
-                                                                stroke-width="2">
-                                                                <path
-                                                                    d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z" />
-                                                                <circle cx="12" cy="10" r="1.5" />
-                                                            </svg>
+                                                            <svg class="wax-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8l1-3c-1.5-.5-2.5-1.5-2.5-3a5.5 5.5 0 0 1 11 0c0 1.5-1 2.5-2.5 3l1 3c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/><circle cx="12" cy="10" r="1.5"/></svg>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1472,10 +1081,8 @@
                                 <!-- Paper Texture Option -->
                                 <div class="postcard-setting-group">
                                     <span class="setting-label">Stationery Paper Texture</span>
-                                    <div class="option-select-grid" id="postcard-paper-selector"
-                                        style="grid-template-columns: repeat(2, 1fr);">
-                                        <button class="btn-option active" data-paper="parchment">Antique
-                                            Parchment</button>
+                                    <div class="option-select-grid" id="postcard-paper-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                        <button class="btn-option active" data-paper="parchment">Antique Parchment</button>
                                         <button class="btn-option" data-paper="rose">Pressed Rose Linen</button>
                                         <button class="btn-option" data-paper="midnight">Midnight Velvet</button>
                                         <button class="btn-option" data-paper="sage">Sage Deckle</button>
@@ -1485,10 +1092,8 @@
                                 <!-- Letter Typography -->
                                 <div class="postcard-setting-group">
                                     <span class="setting-label">Letter Script / Calligraphy</span>
-                                    <div class="option-select-grid" id="postcard-font-selector"
-                                        style="grid-template-columns: repeat(2, 1fr);">
-                                        <button class="btn-option active"
-                                            data-font="font-calligraphy">Calligraphy</button>
+                                    <div class="option-select-grid" id="postcard-font-selector" style="grid-template-columns: repeat(2, 1fr);">
+                                        <button class="btn-option active" data-font="font-calligraphy">Calligraphy</button>
                                         <button class="btn-option" data-font="font-typewriter">Typewriter</button>
                                         <button class="btn-option" data-font="font-serif">Garamond</button>
                                         <button class="btn-option" data-font="font-sans">Gentle Sans</button>
@@ -1498,42 +1103,36 @@
                                 <!-- Postage Stamp Selection -->
                                 <div class="postcard-setting-group">
                                     <span class="setting-label">Vintage Postage Stamp</span>
-                                    <div class="option-select-grid" id="postcard-stamp-selector"
-                                        style="grid-template-columns: repeat(3, 1fr);">
+                                    <div class="option-select-grid" id="postcard-stamp-selector" style="grid-template-columns: repeat(3, 1fr);">
                                         <button class="btn-option active" data-stamp="raven">The Raven</button>
                                         <button class="btn-option" data-stamp="quill">Feather Quill</button>
                                         <button class="btn-option" data-stamp="moon">Crescent Moon</button>
                                         <button class="btn-option" data-stamp="rose">Pressed Rose</button>
-                                        <button class="btn-option" data-stamp="key" style="grid-column: span 2;">Antique
-                                            Key</button>
+                                        <button class="btn-option" data-stamp="key" style="grid-column: span 2;">Antique Key</button>
                                     </div>
                                 </div>
 
                                 <!-- Wax Seal Color -->
                                 <div class="postcard-setting-group">
                                     <span class="setting-label">Wax Seal Color</span>
-                                    <div class="option-select-grid" id="postcard-wax-color-selector"
-                                        style="grid-template-columns: repeat(3, 1fr);">
+                                    <div class="option-select-grid" id="postcard-wax-color-selector" style="grid-template-columns: repeat(3, 1fr);">
                                         <button class="btn-option active" data-wax="burgundy">Burgundy Red</button>
                                         <button class="btn-option" data-wax="gold">Imperial Gold</button>
                                         <button class="btn-option" data-wax="rose">Antique Rose</button>
                                         <button class="btn-option" data-wax="onyx">Midnight Onyx</button>
-                                        <button class="btn-option" data-wax="sage"
-                                            style="grid-column: span 2;">Botanical Sage</button>
+                                        <button class="btn-option" data-wax="sage" style="grid-column: span 2;">Botanical Sage</button>
                                     </div>
                                 </div>
 
                                 <!-- Wax Seal Insignia -->
                                 <div class="postcard-setting-group">
                                     <span class="setting-label">Wax Seal Insignia</span>
-                                    <div class="option-select-grid" id="postcard-wax-insignia-selector"
-                                        style="grid-template-columns: repeat(3, 1fr);">
+                                    <div class="option-select-grid" id="postcard-wax-insignia-selector" style="grid-template-columns: repeat(3, 1fr);">
                                         <button class="btn-option active" data-insignia="raven">The Raven</button>
                                         <button class="btn-option" data-insignia="rose">Rose Bloom</button>
                                         <button class="btn-option" data-insignia="crown">Royal Crown</button>
                                         <button class="btn-option" data-insignia="heart">Wax Heart</button>
-                                        <button class="btn-option" data-insignia="quill"
-                                            style="grid-column: span 2;">Quill Pen</button>
+                                        <button class="btn-option" data-insignia="quill" style="grid-column: span 2;">Quill Pen</button>
                                     </div>
                                 </div>
 
@@ -1541,8 +1140,7 @@
                                 <div class="postcard-setting-group">
                                     <span class="setting-label">Delivery Destination</span>
                                     <div class="option-select-grid" id="postcard-visibility-selector">
-                                        <button class="btn-option active" data-private="0">Public (Sanctuary
-                                            Feed)</button>
+                                        <button class="btn-option active" data-private="0">Public (Sanctuary Feed)</button>
                                         <button class="btn-option" data-private="1">Private (Secret Keepsake)</button>
                                     </div>
                                 </div>
@@ -1550,64 +1148,32 @@
                                 <!-- Press Wax Button -->
                                 <div style="margin: 0.8rem 0;">
                                     <button class="btn-stamp-press-trigger" onclick="pressWaxSeal()">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="9" />
-                                            <circle cx="12" cy="12" r="3" />
-                                        </svg>
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
                                         <span>Press & Seal with Hot Wax</span>
                                     </button>
                                 </div>
 
                                 <!-- Action Buttons -->
                                 <div class="postcard-action-footer">
-                                    <button class="btn-publish btn-publish-postcard" id="btn-release-postcard"
-                                        onclick="releasePostcard()">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <path d="M22 2L11 13" />
-                                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                                        </svg>
+                                    <button class="btn-publish btn-publish-postcard" id="btn-release-postcard" onclick="releasePostcard()">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                                         <span>Post to Sanctuary</span>
                                     </button>
                                     <div class="postcard-secondary-actions">
-                                        <button class="btn-postcard-subaction" onclick="downloadPostcardLive('png')"
-                                            title="Download high-resolution PNG image of your postcard">
-                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                <circle cx="8.5" cy="8.5" r="1.5" />
-                                                <polyline points="21 15 16 10 5 21" />
-                                            </svg>
+                                        <button class="btn-postcard-subaction" onclick="downloadPostcardLive('png')" title="Download high-resolution PNG image of your postcard">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                                             Save PNG
                                         </button>
-                                        <button class="btn-postcard-subaction" onclick="downloadPostcardLive('pdf')"
-                                            title="Download print-ready PDF keepsake">
-                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                                <polyline points="14 2 14 8 20 8" />
-                                                <line x1="16" y1="13" x2="8" y2="13" />
-                                                <line x1="16" y1="17" x2="8" y2="17" />
-                                            </svg>
+                                        <button class="btn-postcard-subaction" onclick="downloadPostcardLive('pdf')" title="Download print-ready PDF keepsake">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                                             Save PDF
                                         </button>
-                                        <button class="btn-postcard-subaction" onclick="copyPostcardWhisper()"
-                                            title="Copy formatted postcard letter to clipboard">
-                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="9" y="9" width="13" height="13" rx="2" />
-                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                                            </svg>
+                                        <button class="btn-postcard-subaction" onclick="copyPostcardWhisper()" title="Copy formatted postcard letter to clipboard">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                                             Copy Text
                                         </button>
-                                        <button class="btn-postcard-subaction" onclick="openPostcardInWhispers()"
-                                            title="Carry this postcard into Whispers DMs">
-                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <path
-                                                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                            </svg>
+                                        <button class="btn-postcard-subaction" onclick="openPostcardInWhispers()" title="Carry this postcard into Whispers DMs">
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                                             Whisper
                                         </button>
                                     </div>
@@ -1626,10 +1192,7 @@
             <div class="container">
                 <div class="section-header">
                     <div class="cottage-room-tag">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 3v18M3 12h18" />
-                        </svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
                         <span>Room No. 6 · The Garden Well</span>
                     </div>
                     <h2>The Well of Solace</h2>
@@ -1645,54 +1208,45 @@
                             <div class="breath-circle-inner" id="breath-circle-el">Breathe</div>
                         </div>
                         <div class="breath-status" id="breath-status-text">Ready to begin</div>
-                        <div class="well-quote" id="well-quote-el">"In the middle of a world that calls for your
-                            attention, here is a room that asks for nothing."</div>
+                        <div class="well-quote" id="well-quote-el">"In the middle of a world that calls for your attention, here is a room that asks for nothing."</div>
                         <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
                             <button class="btn-next-prompt-flat" id="btn-next-prompt">Seek Another Prompt</button>
-                            <button class="btn-next-prompt-flat" id="btn-grounding-prompt"
-                                onclick="startGroundingJourney()">Grounding Journey (5-4-3-2-1)</button>
+                            <button class="btn-next-prompt-flat" id="btn-grounding-prompt" onclick="startGroundingJourney()">Grounding Journey (5-4-3-2-1)</button>
                         </div>
                     </div>
 
                     <!-- Right: Ambient Sound board -->
                     <div class="glass well-sound-pane">
                         <h3>Soundscapes</h3>
-                        <div
-                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink-rule); padding-bottom: 0.8rem; margin-bottom: 1.2rem; gap: 0.5rem; flex-wrap: wrap;">
-                            <p style="margin: 0; font-size: 0.85rem; color: var(--ink-mid);">Synthesized elements to
-                                drape over the silence.</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink-rule); padding-bottom: 0.8rem; margin-bottom: 1.2rem; gap: 0.5rem; flex-wrap: wrap;">
+                            <p style="margin: 0; font-size: 0.85rem; color: var(--ink-mid);">Synthesized elements to drape over the silence.</p>
                             <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <label for="well-sleep-timer"
-                                    style="font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--ink-faded); letter-spacing: 0.05em;">Timer:</label>
-                                <select id="well-sleep-timer" class="input-flat" onchange="changeWellSleepTimer()"
-                                    style="font-size: 0.75rem; padding: 0.2rem 0.5rem; height: auto; width: auto; background: var(--bg-surface);">
+                                <label for="well-sleep-timer" style="font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--ink-faded); letter-spacing: 0.05em;">Timer:</label>
+                                <select id="well-sleep-timer" class="input-flat" onchange="changeWellSleepTimer()" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; height: auto; width: auto; background: var(--bg-surface);">
                                     <option value="off">Off</option>
                                     <option value="5">5 Min</option>
                                     <option value="15">15 Min</option>
                                     <option value="30">30 Min</option>
                                 </select>
-                                <span id="well-timer-display"
-                                    style="font-family: monospace; font-size: 0.8rem; color: var(--peach); display: none; font-weight: bold;">00:00</span>
+                                <span id="well-timer-display" style="font-family: monospace; font-size: 0.8rem; color: var(--peach); display: none; font-weight: bold;">00:00</span>
                             </div>
                         </div>
-
+                        
                         <div class="sound-controls-list">
                             <!-- Rain sound -->
                             <div class="sound-control-row" id="sound-rain">
                                 <span class="sound-label">Rainfall</span>
                                 <div class="slider-container">
-                                    <input type="range" min="0" max="1" step="0.05" value="0.5" class="input-slider"
-                                        id="volume-rain">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.5" class="input-slider" id="volume-rain">
                                     <button class="btn-sound-play" onclick="toggleAmbientSound('rain')">Play</button>
                                 </div>
                             </div>
-
+                            
                             <!-- Wind sound -->
                             <div class="sound-control-row" id="sound-wind">
                                 <span class="sound-label">Forest Wind</span>
                                 <div class="slider-container">
-                                    <input type="range" min="0" max="1" step="0.05" value="0.4" class="input-slider"
-                                        id="volume-wind">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.4" class="input-slider" id="volume-wind">
                                     <button class="btn-sound-play" onclick="toggleAmbientSound('wind')">Play</button>
                                 </div>
                             </div>
@@ -1701,8 +1255,7 @@
                             <div class="sound-control-row" id="sound-fire">
                                 <span class="sound-label">Logfire</span>
                                 <div class="slider-container">
-                                    <input type="range" min="0" max="1" step="0.05" value="0.5" class="input-slider"
-                                        id="volume-fire">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.5" class="input-slider" id="volume-fire">
                                     <button class="btn-sound-play" onclick="toggleAmbientSound('fire')">Play</button>
                                 </div>
                             </div>
@@ -1711,8 +1264,7 @@
                             <div class="sound-control-row" id="sound-piano">
                                 <span class="sound-label">Improvisation</span>
                                 <div class="slider-container">
-                                    <input type="range" min="0" max="1" step="0.05" value="0.3" class="input-slider"
-                                        id="volume-piano">
+                                    <input type="range" min="0" max="1" step="0.05" value="0.3" class="input-slider" id="volume-piano">
                                     <button class="btn-sound-play" onclick="toggleAmbientSound('piano')">Play</button>
                                 </div>
                             </div>
@@ -1756,8 +1308,7 @@
                     <!-- Inserted dynamically via JS -->
                 </div>
                 <div class="echo-input-group" id="modal-echo-input-group">
-                    <input type="text" id="modal-echo-input" class="input-flat" style="flex: 1;"
-                        placeholder="Add your echo to the room...">
+                    <input type="text" id="modal-echo-input" class="input-flat" style="flex: 1;" placeholder="Add your echo to the room...">
                     <button class="btn-nav-auth" onclick="submitEcho()">Echo</button>
                 </div>
             </div>
@@ -1800,13 +1351,11 @@
                 </div>
                 <div class="input-group">
                     <label for="recover-key" class="setting-label">Soul Recovery Key</label>
-                    <input type="text" id="recover-key" class="input-flat"
-                        placeholder="Enter 16-character recovery key">
+                    <input type="text" id="recover-key" class="input-flat" placeholder="Enter 16-character recovery key">
                 </div>
                 <div class="input-group">
                     <label for="recover-new-password" class="setting-label">New Password</label>
-                    <input type="password" id="recover-new-password" class="input-flat"
-                        placeholder="Choose a new password">
+                    <input type="password" id="recover-new-password" class="input-flat" placeholder="Choose a new password">
                 </div>
                 <div class="auth-error-msg" id="recover-error-el"></div>
                 <button class="btn-publish btn-auth-submit" onclick="submitPasswordReset()">Restore Presence</button>
@@ -1819,36 +1368,19 @@
             <div class="auth-form" id="auth-form-register-success">
                 <div style="text-align: center; margin-bottom: 1.2rem;">
                     <div style="margin-bottom: 0.6rem;">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="32" height="32" style="color:var(--peach);">
-                            <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                            <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                            <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                            <path d="M10.5 13L8 19" />
-                            <path d="M13.5 13L16 19" />
-                        </svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="32" height="32" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
                     </div>
                     <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
-                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your
-                        <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your
-                        password, this is the only way to recover your presence. It will not be shown again.</p>
+                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your password, this is the only way to recover your presence. It will not be shown again.</p>
                 </div>
-                <div class="input-group"
-                    style="margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                    <div id="register-success-key"
-                        style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">
-                        XXXX-XXXX-XXXX-XXXX</div>
-                    <button type="button" class="btn-secondary" onclick="copyRecoveryKey()"
-                        style="align-self: center; font-size: 0.82rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border: 1px solid var(--peach-border); background: var(--bg-surface); color: var(--peach);">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none"
-                            stroke="currentColor" stroke-width="1.8">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
+                <div class="input-group" style="margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div id="register-success-key" style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
+                    <button type="button" class="btn-secondary" onclick="copyRecoveryKey()" style="align-self: center; font-size: 0.82rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border: 1px solid var(--peach-border); background: var(--bg-surface); color: var(--peach);">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         <span>Copy Key</span>
                     </button>
                 </div>
-                <button class="btn-publish btn-auth-submit" onclick="closeAuthModal(); fetchPosts();">Enter the
-                    House</button>
+                <button class="btn-publish btn-auth-submit" onclick="closeAuthModal(); fetchPosts();">Enter the House</button>
             </div>
 
             <!-- Registration form -->
@@ -1865,78 +1397,51 @@
                     <label for="register-password" class="setting-label">Password</label>
                     <input type="password" id="register-password" class="input-flat" placeholder="Choose a password">
                 </div>
-
+                
                 <div class="input-group">
                     <span class="setting-label">Choose your Representation</span>
                     <div class="avatar-selection-grid" id="avatar-selection-grid-el">
                         <!-- Avatar 1: Raven -->
-                        <div class="avatar-option active" data-avatar-id="avatar-raven"
-                            onclick="selectAvatar('avatar-raven')">
+                        <div class="avatar-option active" data-avatar-id="avatar-raven" onclick="selectAvatar('avatar-raven')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg">
-                                    <path
-                                        d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z"
-                                        fill="currentColor" />
-                                    <circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>
                             </div>
                         </div>
                         <!-- Avatar 2: Moon -->
                         <div class="avatar-option" data-avatar-id="avatar-moon" onclick="selectAvatar('avatar-moon')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg">
-                                    <path
-                                        d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z"
-                                        fill="currentColor" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>
                             </div>
                         </div>
                         <!-- Avatar 3: Lantern -->
-                        <div class="avatar-option" data-avatar-id="avatar-lantern"
-                            onclick="selectAvatar('avatar-lantern')">
+                        <div class="avatar-option" data-avatar-id="avatar-lantern" onclick="selectAvatar('avatar-lantern')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg">
-                                    <path
-                                        d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z"
-                                        fill="currentColor" />
-                                    <circle cx="12" cy="11" r="2.5" fill="currentColor" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>
                             </div>
                         </div>
                         <!-- Avatar 4: Pine -->
                         <div class="avatar-option" data-avatar-id="avatar-pine" onclick="selectAvatar('avatar-pine')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg">
-                                    <path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>
                             </div>
                         </div>
                         <!-- Avatar 5: Quill -->
                         <div class="avatar-option" data-avatar-id="avatar-quill" onclick="selectAvatar('avatar-quill')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg">
-                                    <path
-                                        d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z"
-                                        fill="currentColor" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>
                             </div>
                         </div>
                         <!-- Avatar 6: Moth -->
                         <div class="avatar-option" data-avatar-id="avatar-moth" onclick="selectAvatar('avatar-moth')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg">
-                                    <path
-                                        d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z"
-                                        fill="currentColor" />
-                                </svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Invisible sitekey for Turnstile wrapper -->
-                <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible"
-                    id="registration-turnstile"></div>
+                <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible" id="registration-turnstile"></div>
                 <div class="auth-error-msg" id="register-error-el"></div>
                 <button class="btn-publish btn-auth-submit" onclick="submitRegister()">Begin the Journey</button>
                 <div class="auth-toggle-link">
@@ -1959,23 +1464,15 @@
                     <div class="profile-modal-avatar" id="profile-avatar-display-el">
                         <!-- Cloned from active avatar option -->
                     </div>
-                    <label for="profile-avatar-upload-input" class="btn-avatar-upload"
-                        title="Upload Custom Representation">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
-                            </path>
-                            <circle cx="12" cy="13" r="4"></circle>
-                        </svg>
+                    <label for="profile-avatar-upload-input" class="btn-avatar-upload" title="Upload Custom Representation">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                     </label>
-                    <input type="file" id="profile-avatar-upload-input" accept="image/*" style="display: none;"
-                        onchange="handleAvatarUpload(event)">
+                    <input type="file" id="profile-avatar-upload-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
                 </div>
                 <div class="profile-modal-info">
                     <h2 id="profile-display-name-el">Soul</h2>
                     <p class="memory-username" id="profile-username-el">@username</p>
-                    <p class="card-author" id="profile-avatar-name-el" style="font-size: 0.95rem; margin-top: 0.3rem;">
-                        Quill Representation</p>
+                    <p class="card-author" id="profile-avatar-name-el" style="font-size: 0.95rem; margin-top: 0.3rem;">Quill Representation</p>
                 </div>
 
                 <div class="profile-modal-stats">
@@ -1994,10 +1491,9 @@
                 </div>
 
                 <button class="btn-soul-odyssey" onclick="openSoulOdysseyOwn()" style="margin-bottom: 1rem;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                        <circle cx="12" cy="10" r="3" />
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
                     </svg>
                     View Soul Odyssey
                 </button>
@@ -2006,33 +1502,26 @@
                     <!-- Change Display Name (Pen Name) -->
                     <div class="input-group" style="margin-bottom: 1.25rem;">
                         <label for="profile-display-name-input" class="setting-label">Change Pen Name</label>
-                        <input type="text" id="profile-display-name-input" class="input-flat"
-                            placeholder="Your Pen Name">
+                        <input type="text" id="profile-display-name-input" class="input-flat" placeholder="Your Pen Name">
                     </div>
 
                     <!-- Change Username -->
                     <div class="input-group" style="margin-bottom: 1.25rem;">
                         <label for="profile-username-input" class="setting-label">Change Username</label>
-                        <input type="text" id="profile-username-input" class="input-flat" placeholder="new_username"
-                            style="text-transform: lowercase;">
+                        <input type="text" id="profile-username-input" class="input-flat" placeholder="new_username" style="text-transform: lowercase;">
                     </div>
 
                     <!-- Confirm Password (required if changing username) -->
-                    <div id="profile-confirm-password-container" class="input-group"
-                        style="margin-bottom: 1.25rem; display: none;">
-                        <label for="profile-confirm-password-input" class="setting-label">Confirm Password (Required to
-                            change username)</label>
-                        <input type="password" id="profile-confirm-password-input" class="input-flat"
-                            placeholder="Enter your password">
+                    <div id="profile-confirm-password-container" class="input-group" style="margin-bottom: 1.25rem; display: none;">
+                        <label for="profile-confirm-password-input" class="setting-label">Confirm Password (Required to change username)</label>
+                        <input type="password" id="profile-confirm-password-input" class="input-flat" placeholder="Enter your password">
                     </div>
 
-                    <button class="btn-publish" id="btn-save-profile" style="width: 100%; margin-bottom: 1.5rem;"
-                        onclick="saveProfileChanges()">Save Presence</button>
+                    <button class="btn-publish" id="btn-save-profile" style="width: 100%; margin-bottom: 1.5rem;" onclick="saveProfileChanges()">Save Presence</button>
 
                     <!-- Notifications -->
                     <div class="setting-checkbox-row" id="app-notifications-setting" style="display: none;">
-                        <input type="checkbox" id="checkbox-app-notifications"
-                            style="accent-color: var(--color-accent-peach);">
+                        <input type="checkbox" id="checkbox-app-notifications" style="accent-color: var(--color-accent-peach);">
                         <label for="checkbox-app-notifications">Allow App Notifications</label>
                     </div>
 
@@ -2040,48 +1529,35 @@
                     <div class="setting-btn-row">
                         <div>
                             <div style="font-weight: 600;">Daily Reminders</div>
-                            <div id="reminder-status-text" style="font-size: 0.8rem; color: var(--text-muted);">Disabled
-                            </div>
+                            <div id="reminder-status-text" style="font-size: 0.8rem; color: var(--text-muted);">Disabled</div>
                         </div>
-                        <button class="btn-nav-auth" id="btn-toggle-reminders"
-                            onclick="toggleAppReminders()">Enable</button>
+                        <button class="btn-nav-auth" id="btn-toggle-reminders" onclick="toggleAppReminders()">Enable</button>
                     </div>
 
                     <!-- Soul Recovery Key -->
-                    <div class="setting-btn-row" id="profile-recovery-key-row"
-                        style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem; flex-direction: column; align-items: stretch; gap: 0.75rem;">
+                    <div class="setting-btn-row" id="profile-recovery-key-row" style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem; flex-direction: column; align-items: stretch; gap: 0.75rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div>
                                 <div style="font-weight: 600;">Soul Recovery Key</div>
-                                <div id="profile-recovery-key-text"
-                                    style="font-family: monospace; font-size: 0.95rem; color: var(--peach); font-weight: bold; margin-top: 0.2rem; user-select: all;">
-                                    ••••-••••-••••-••••</div>
+                                <div id="profile-recovery-key-text" style="font-family: monospace; font-size: 0.95rem; color: var(--peach); font-weight: bold; margin-top: 0.2rem; user-select: all;">••••-••••-••••-••••</div>
                             </div>
-                            <button class="btn-nav-auth" id="btn-regenerate-recovery"
-                                onclick="triggerRegenerateRecoveryKey()"
-                                style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">Generate New</button>
+                            <button class="btn-nav-auth" id="btn-regenerate-recovery" onclick="triggerRegenerateRecoveryKey()" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">Generate New</button>
                         </div>
-                        <div id="profile-recovery-key-warning"
-                            style="font-size: 0.75rem; color: var(--ink-faded); line-height: 1.4; display: none;">
-                            Write this key down immediately! You can use it to restore your presence if you ever forget
-                            your password.
+                        <div id="profile-recovery-key-warning" style="font-size: 0.75rem; color: var(--ink-faded); line-height: 1.4; display: none;">
+                            Write this key down immediately! You can use it to restore your presence if you ever forget your password.
                         </div>
                     </div>
                     <!-- Sanctuary R2 Vault -->
-                    <div class="setting-btn-row" id="profile-vault-row"
-                        style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem;">
+                    <div class="setting-btn-row" id="profile-vault-row" style="margin-top: 1rem; border-top: 1px dashed var(--ink-rule); padding-top: 1rem;">
                         <div>
                             <div style="font-weight: 600;">Sanctuary R2 Vault</div>
-                            <div id="backup-status-text" style="font-size: 0.8rem; color: var(--text-muted);">Snapshots
-                                stored in Cloudflare R2</div>
+                            <div id="backup-status-text" style="font-size: 0.8rem; color: var(--text-muted);">Snapshots stored in Cloudflare R2</div>
                         </div>
-                        <button class="btn-nav-auth" id="btn-backup-sanctuary"
-                            onclick="triggerSanctuaryVaultBackup()">Backup Vault</button>
+                        <button class="btn-nav-auth" id="btn-backup-sanctuary" onclick="triggerSanctuaryVaultBackup()">Backup Vault</button>
                     </div>
 
                     <!-- Logout button -->
-                    <button class="btn-profile-logout" style="width: 100%; margin-top: 1.5rem;"
-                        onclick="performLogout()">Leave the House (Logout)</button>
+                    <button class="btn-profile-logout" style="width: 100%; margin-top: 1.5rem;" onclick="performLogout()">Leave the House (Logout)</button>
                 </div>
             </div>
         </div>
@@ -2101,8 +1577,7 @@
             </div>
             <div class="input-group">
                 <label for="circle-desc-input" class="setting-label">Description / Covenant</label>
-                <input type="text" id="circle-desc-input" class="input-flat"
-                    placeholder="e.g. Discussions on loneliness and wisdom.">
+                <input type="text" id="circle-desc-input" class="input-flat" placeholder="e.g. Discussions on loneliness and wisdom.">
             </div>
 
             <div class="auth-error-msg" id="create-circle-error-el"></div>
@@ -2115,17 +1590,15 @@
     <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation">
 
         <a href="#hero" class="mobile-nav-item active" aria-label="The Sanctuary">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
             <span>Sanctuary</span>
         </a>
 
         <a href="#wanderers" class="mobile-nav-item" aria-label="Search Souls">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
@@ -2133,40 +1606,36 @@
         </a>
 
         <a href="#writer" class="mobile-nav-item mobile-nav-write" aria-label="The Writing Desk">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
             </svg>
             <span>Write</span>
         </a>
 
         <a href="#circles" class="mobile-nav-item" aria-label="The Reading Room">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
             <span>Circles</span>
         </a>
 
         <a href="#well" class="mobile-nav-item" aria-label="The Well">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                <line x1="9" y1="9" x2="9.01" y2="9" />
-                <line x1="15" y1="9" x2="15.01" y2="9" />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
             </svg>
             <span>The Well</span>
         </a>
 
         <a href="messages.html" class="mobile-nav-item" aria-label="Whispers & DMs">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
             <span>Whispers</span>
         </a>
@@ -2178,14 +1647,9 @@
         <div class="odyssey-chrome">
             <div class="odyssey-header">
                 <h2 class="odyssey-title">Soul Odyssey</h2>
-                <p class="odyssey-subtitle" id="odyssey-subtitle-el">The path of <span id="odyssey-username-el">a
-                        wandering soul</span></p>
+                <p class="odyssey-subtitle" id="odyssey-subtitle-el">The path of <span id="odyssey-username-el">a wandering soul</span></p>
                 <button class="odyssey-close" id="odyssey-close-btn" onclick="closeSoulOdyssey()" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
 
@@ -2211,52 +1675,35 @@
         </div>
     </div>
 
-    <!-- ═══ ARCHIVED FATEHA FAZAL'S BIRTHDAY WISHES MODAL (restorable via config) ═══ -->
-    <template id="fateha-birthday-modal-template">
+    <!-- ═══ FATEHA FAZAL'S BIRTHDAY WISHES MODAL ═══ -->
     <div id="fateha-wish-modal" class="fateha-modal-backdrop hidden" onclick="if(event.target===this) closeWishModal()">
         <div class="fateha-modal-content">
             <button class="fateha-modal-close" onclick="closeWishModal()" aria-label="Close modal">×</button>
             <div class="fateha-modal-header">
                 <h3>
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path d="M4 4h16v16H4z" />
-                        <polyline points="20 6 12 13 4 6" />
-                    </svg>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h16v16H4z"/><polyline points="20 6 12 13 4 6"/></svg>
                     Wishes for Fateha Fazal
                 </h3>
                 <p>Leave a gentle birthday message, warm blessing, or poetry note for Fateha.</p>
             </div>
-
+            
             <form class="fateha-wish-form" onsubmit="submitFatehaWish(event)">
                 <div class="fateha-input-group">
                     <label for="wish-sender-name">Your Name</label>
-                    <input type="text" id="wish-sender-name" placeholder="e.g. Soul Sister, Kind Friend, Admirer"
-                        required maxlength="40">
+                    <input type="text" id="wish-sender-name" placeholder="e.g. Soul Sister, Kind Friend, Admirer" required maxlength="40">
                 </div>
                 <div class="fateha-input-group">
                     <label for="wish-message">Your Birthday Wish</label>
-                    <textarea id="wish-message" rows="3"
-                        placeholder="Dear Fateha, wishing you the happiest birthday filled with..." required
-                        maxlength="280"></textarea>
+                    <textarea id="wish-message" rows="3" placeholder="Dear Fateha, wishing you the happiest birthday filled with..." required maxlength="280"></textarea>
                 </div>
                 <button type="submit" class="btn-submit-wish">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14">
-                        <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                        <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                        <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                        <path d="M10.5 13L8 19" />
-                        <path d="M13.5 13L16 19" />
-                    </svg>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
                     Pin Wish to Board
                 </button>
             </form>
 
             <div class="wishes-pinboard-title">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16">
-                    <path d="M12 2v3" />
-                    <path d="M5 10h14v10H5z" />
-                    <path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0" />
-                </svg>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 2v3"/><path d="M5 10h14v10H5z"/><path d="M5 14c1.5 1 3.5 1 5 0s3.5-1 5 0 3.5-1 4 0"/></svg>
                 <span>Pinned Wishes & Notes</span>
             </div>
             <div class="wishes-list" id="fateha-wishes-board">
@@ -2264,42 +1711,25 @@
             </div>
         </div>
     </div>
-    </template>
 
     <!-- ═══ VINTAGE POSTCARD VIEWER LIGHTBOX MODAL ═══ -->
-    <div id="postcard-modal" class="postcard-modal-backdrop hidden"
-        onclick="if(event.target===this) closePostcardModal()">
+    <div id="postcard-modal" class="postcard-modal-backdrop hidden" onclick="if(event.target===this) closePostcardModal()">
         <div class="postcard-modal-container">
-            <button class="postcard-modal-close" onclick="closePostcardModal()"
-                aria-label="Close postcard modal">×</button>
+            <button class="postcard-modal-close" onclick="closePostcardModal()" aria-label="Close postcard modal">×</button>
             <div id="postcard-modal-render-target">
                 <!-- Postcard rendered dynamically -->
             </div>
             <div class="postcard-modal-actions">
-                <button class="btn-postcard-subaction" onclick="downloadModalPostcard('png')"
-                    title="Download high-resolution PNG image">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="18" height="18" rx="2" />
-                        <circle cx="8.5" cy="8.5" r="1.5" />
-                        <polyline points="21 15 16 10 5 21" />
-                    </svg>
+                <button class="btn-postcard-subaction" onclick="downloadModalPostcard('png')" title="Download high-resolution PNG image">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     <span>Save PNG</span>
                 </button>
-                <button class="btn-postcard-subaction" onclick="downloadModalPostcard('pdf')"
-                    title="Download print-ready PDF keepsake">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <line x1="16" y1="13" x2="8" y2="13" />
-                        <line x1="16" y1="17" x2="8" y2="17" />
-                    </svg>
+                <button class="btn-postcard-subaction" onclick="downloadModalPostcard('pdf')" title="Download print-ready PDF keepsake">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     <span>Save PDF</span>
                 </button>
                 <button class="btn-postcard-subaction" id="postcard-modal-copy-btn" onclick="copyActiveModalPostcard()">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span>Copy Text</span>
                 </button>
                 <button class="btn-postcard-subaction" onclick="closePostcardModal()">
@@ -2310,35 +1740,19 @@
     </div>
 
     <!-- ═══ HELLO KITTY HOUSE COTTAGE FOOTER ═══ -->
-    <footer class="cottage-house-footer"
-        style="background:var(--bg-deep);border-top:1px dashed var(--peach-border);padding:3rem 1.5rem;text-align:center;position:relative;z-index:1;margin-top:4rem;">
+    <footer class="cottage-house-footer" style="background:var(--bg-deep);border-top:1px dashed var(--peach-border);padding:3rem 1.5rem;text-align:center;position:relative;z-index:1;margin-top:4rem;">
         <div class="container">
             <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.75rem;">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" style="color:var(--peach);">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                <span id="footer-brand-title"
-                    style="font-family:'Fredoka','Quicksand',sans-serif;font-size:1.15rem;font-weight:600;color:var(--ink);">Raven
-                    House · Literary Sanctuary</span>
-                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);">
-                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
-                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
-                    <path d="M10.5 13L8 19" />
-                    <path d="M13.5 13L16 19" />
-                </svg>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" style="color:var(--peach);"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span style="font-family:'Fredoka','Quicksand',sans-serif;font-size:1.15rem;font-weight:600;color:var(--ink);">Raven House · Hello Kitty House</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
             </div>
-            <p id="footer-brand-desc"
-                style="font-family:'Quicksand',sans-serif;font-size:0.9rem;color:var(--ink-mid);max-width:520px;margin:0 auto 1.2rem;line-height:1.6;">
-                A tender haven for kindred souls to rest, read, and write. Quiet parlours, handwritten dispatches, and unhurried contemplation.
+            <p style="font-family:'Quicksand',sans-serif;font-size:0.9rem;color:var(--ink-mid);max-width:520px;margin:0 auto 1.2rem;line-height:1.6;">
+                A tender haven for kindred souls to rest, read, and write. Celebrating Fateha Fazal's special birthday season on 21 September.
             </p>
             <div class="cottage-footer-plaque">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" style="color:var(--peach);">
-                    <path
-                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
-                <span id="footer-plaque-text">Raven House Sanctuary · No Rush, Always Welcome</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" style="color:var(--peach);"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span>Sweet Paper Cottage & Permanent Hello Kitty House · No Rush, Always Welcome</span>
             </div>
         </div>
     </footer>
@@ -2346,5 +1760,4 @@
     <script src="app.js?v=20261010_audit"></script>
     <script type="module" src="/src/main.js"></script>
 </body>
-
 </html>

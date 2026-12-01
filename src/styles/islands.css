@@ -41,9 +41,7 @@
 }
 
 @media (max-width: 768px) {
-  .btn-chat-back-mobile {
-    display: inline-block;
-  }
+  .btn-chat-back-mobile { display: inline-block; }
 }
 
 .chat-partner-avatar {
