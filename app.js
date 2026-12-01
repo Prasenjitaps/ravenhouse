@@ -4603,8 +4603,12 @@ window.applyTheme = function(isNight, withAudio = false) {
         localStorage.setItem('raven_night_mode', 'false');
     }
 
-    // Preserve the sweet Hello Kitty cottage baseline
-    document.body.classList.add('hello-kitty-theme');
+    // Preserve Hello Kitty cottage theme only when seasonal celebration is active
+    if (typeof window.isBirthdayCelebrationEnabled === 'function' && window.isBirthdayCelebrationEnabled()) {
+        document.body.classList.add('hello-kitty-theme');
+    } else {
+        document.body.classList.remove('hello-kitty-theme');
+    }
 
     updateThemeToggleButtons(isNight);
 

@@ -5,6 +5,7 @@
 
 import '../style.css';
 import './styles/index.css';
+import './core/config.js';
 import './core/state.js';
 import './core/theme.js';
 import './core/api.js';

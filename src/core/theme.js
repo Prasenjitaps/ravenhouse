@@ -17,13 +17,25 @@ export function updateThemeToggleButtons(isNight) {
 }
 
 export function initAppTheme() {
-    const saved = localStorage.getItem('raven_theme') || 'night';
-    const isNight = saved === 'night';
+    const legacyNight = localStorage.getItem('raven_night_mode');
+    const savedTheme = localStorage.getItem('raven_theme');
+    let isNight = true;
+
+    if (legacyNight !== null) {
+        isNight = legacyNight === 'true';
+    } else if (savedTheme !== null) {
+        isNight = savedTheme === 'night';
+    } else if (window.matchMedia) {
+        isNight = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
 
     document.body.classList.toggle('dark-mode', isNight);
     document.body.classList.toggle('light-mode', !isNight);
     document.documentElement.classList.toggle('dark-mode', isNight);
     document.documentElement.classList.toggle('light-mode', !isNight);
+
+    localStorage.setItem('raven_theme', isNight ? 'night' : 'day');
+    localStorage.setItem('raven_night_mode', isNight ? 'true' : 'false');
 
     updateThemeToggleButtons(isNight);
     return isNight;
@@ -39,6 +51,7 @@ export function toggleTheme() {
     document.documentElement.classList.toggle('light-mode', !isNight);
 
     localStorage.setItem('raven_theme', isNight ? 'night' : 'day');
+    localStorage.setItem('raven_night_mode', isNight ? 'true' : 'false');
     updateThemeToggleButtons(isNight);
 
     // Audio cue

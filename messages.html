@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,14 +9,16 @@
     <link rel="stylesheet" href="style.css?v=20261010_audit">
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap"
+        rel="stylesheet">
     <script>
-        (function() {
+        (function () {
             try {
                 var s = localStorage.getItem('raven_night_mode');
                 if (s === 'true' || (s === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark-mode');
-                    var obs = new MutationObserver(function() {
+                    var obs = new MutationObserver(function () {
                         if (document.body) {
                             document.body.classList.remove('light-mode');
                             document.body.classList.add('dark-mode');
@@ -24,12 +27,13 @@
                     });
                     obs.observe(document.documentElement, { childList: true });
                 }
-            } catch(e) {}
+            } catch (e) { }
         })();
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
-<body class="hello-kitty-theme light-mode">
+
+<body class="light-mode">
 
     <!-- Ambient Canvas background -->
     <canvas id="canvas-mist"></canvas>
@@ -42,26 +46,56 @@
             <a href="index.html#hero" class="logo">
                 <img src="assets/logo.png" alt="Raven House Logo">
                 <span>Raven House</span>
-                <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15" style="color:var(--peach);margin-left:2px;"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15"
+                    style="color:var(--peach);margin-left:2px;">
+                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                    <path d="M10.5 13L8 19" />
+                    <path d="M13.5 13L16 19" />
+                </svg>
             </a>
 
             <div class="nav-actions">
                 <div class="hk-house-badge">
-                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                    <span>Hello Kitty House</span>
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    <span id="nav-house-badge-text">Quiet Sanctuary</span>
                 </div>
 
-                <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Toggle Night Mode" title="Toggle Day / Night Mode">
+                <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()"
+                    aria-label="Toggle Night Mode" title="Toggle Day / Night Mode">
                     <span class="theme-toggle-icon">
-                        <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                        <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5" />
+                            <line x1="12" y1="1" x2="12" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="23" />
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                            <line x1="1" y1="12" x2="3" y2="12" />
+                            <line x1="21" y1="12" x2="23" y2="12" />
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                        </svg>
                     </span>
                     <span class="theme-toggle-text">Night</span>
                 </button>
 
-                <a href="messages.html" class="btn-search-trigger btn-messages-trigger" id="btn-messages-trigger" aria-label="Direct messages" title="Whispers & DMs" style="position:relative; display:inline-flex;">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    <span class="messages-unread-badge-el" id="messages-unread-badge-el" style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;font-size:8px;line-height:14px;border-radius:50%;background:var(--peach);color:white;text-align:center;font-weight:bold;">0</span>
+                <a href="messages.html" class="btn-search-trigger btn-messages-trigger" id="btn-messages-trigger"
+                    aria-label="Direct messages" title="Whispers & DMs" style="position:relative; display:inline-flex;">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span class="messages-unread-badge-el" id="messages-unread-badge-el"
+                        style="display:none;position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;font-size:8px;line-height:14px;border-radius:50%;background:var(--peach);color:white;text-align:center;font-weight:bold;">0</span>
                 </a>
 
                 <div class="nav-profile" id="nav-profile-el">
@@ -72,8 +106,12 @@
                         <span class="profile-name" id="nav-profile-name">Soul</span>
                     </div>
 
-                    <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger" onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3"/></svg>
+                    <button class="btn-breezes-trigger hidden" id="btn-breezes-trigger"
+                        onclick="toggleBreezesDropdown()" aria-label="Breezes notifications">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <path d="M2 12h17a3 3 0 1 0-3-3m-6 6h11a3 3 0 1 1-3 3M3 8h12a3 3 0 1 0-3-3" />
+                        </svg>
                         <span class="breezes-unread-badge hidden" id="breezes-unread-badge-el">0</span>
                     </button>
 
@@ -117,10 +155,19 @@
                         <div class="chat-inbox-header">
                             <h2 class="chat-inbox-title">
                                 <span>Whispers</span>
-                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16"
+                                    style="color:var(--peach);">
+                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                                    <path d="M10.5 13L8 19" />
+                                    <path d="M13.5 13L16 19" />
+                                </svg>
                             </h2>
-                            <button class="btn-new-chat-trigger" onclick="openNewWhisperModal()" aria-label="New Whisper" title="New Whisper">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <button class="btn-new-chat-trigger" onclick="openNewWhisperModal()"
+                                aria-label="New Whisper" title="New Whisper">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                 </svg>
@@ -129,12 +176,16 @@
 
                         <!-- Inbox Search Bar -->
                         <div class="chat-search-wrap">
-                            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" class="chat-search-input" id="chat-search-input-el" placeholder="Search whispers..." oninput="handleInboxSearch(this.value)" autocomplete="off">
-                            <button class="chat-search-clear" id="chat-search-clear-el" style="display:none;" onclick="clearInboxSearch()" aria-label="Clear search">✕</button>
+                            <input type="text" class="chat-search-input" id="chat-search-input-el"
+                                placeholder="Search whispers..." oninput="handleInboxSearch(this.value)"
+                                autocomplete="off">
+                            <button class="chat-search-clear" id="chat-search-clear-el" style="display:none;"
+                                onclick="clearInboxSearch()" aria-label="Clear search">✕</button>
                         </div>
 
                         <div class="chat-inbox-list" id="chat-inbox-list-el">
@@ -146,7 +197,8 @@
                     <div class="chat-pane">
                         <div class="chat-empty-state" id="chat-empty-state-el">
                             <div class="chat-empty-icon-ring">
-                                <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor"
+                                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                                 </svg>
                             </div>
@@ -155,55 +207,95 @@
                             <button class="btn-primary-whisper" onclick="openNewWhisperModal()">Send Whisper</button>
                         </div>
 
-                        <div class="hidden" id="chat-active-pane-el" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+                        <div class="hidden" id="chat-active-pane-el"
+                            style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
                             <div class="chat-active-header">
                                 <button class="btn-chat-back" onclick="closeActiveChat()" aria-label="Back to whispers">
-                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <line x1="19" y1="12" x2="5" y2="12"></line>
                                         <polyline points="12 19 5 12 12 5"></polyline>
                                     </svg>
                                 </button>
-                                <div class="chat-partner-profile-trigger" onclick="viewPartnerProfile()" title="View Soul Dossier">
+                                <div class="chat-partner-profile-trigger" onclick="viewPartnerProfile()"
+                                    title="View Soul Dossier">
                                     <div class="chat-partner-avatar-wrap">
                                         <div class="chat-partner-avatar" id="chat-partner-avatar-el">SO</div>
-                                        <span class="chat-online-status-dot" id="chat-online-status-dot-el" title="Present in House"></span>
+                                        <span class="chat-online-status-dot" id="chat-online-status-dot-el"
+                                            title="Present in House"></span>
                                     </div>
                                     <div class="chat-partner-info">
                                         <h4 id="chat-partner-name-el">Soul</h4>
                                         <div class="chat-partner-sub">
                                             <span id="chat-partner-username-el">@username</span>
-                                            <span class="chat-partner-status-tag" id="chat-partner-status-tag-el">· Whispering</span>
+                                            <span class="chat-partner-status-tag" id="chat-partner-status-tag-el">·
+                                                Whispering</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="chat-header-actions">
-                                    <button class="btn-header-action" onclick="viewPartnerProfile()" aria-label="Soul Dossier" title="Soul Dossier">
-                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <button class="btn-header-action" onclick="viewPartnerProfile()"
+                                        aria-label="Soul Dossier" title="Soul Dossier">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
                                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                             <circle cx="12" cy="7" r="4"></circle>
                                         </svg>
                                     </button>
                                     <div class="chat-mood-selector-container">
-                                        <button class="btn-chat-mood btn-header-action" id="btn-chat-mood-el" onclick="toggleChatMoodDropdown(event)" aria-label="Choose atmosphere" title="Atmospheric Mood">
-                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                        <button class="btn-chat-mood btn-header-action" id="btn-chat-mood-el"
+                                            onclick="toggleChatMoodDropdown(event)" aria-label="Choose atmosphere"
+                                            title="Atmospheric Mood">
+                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                                             </svg>
                                         </button>
                                         <div class="chat-mood-dropdown hidden" id="chat-mood-dropdown">
-                                            <div class="chat-mood-option" data-mood="mist" onclick="changeChatMood('mist')">
-                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <div class="chat-mood-option" data-mood="mist"
+                                                onclick="changeChatMood('mist')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
+                                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                                                    <path d="M10.5 13L8 19" />
+                                                    <path d="M13.5 13L16 19" />
+                                                </svg>
                                                 <span>Mist</span>
                                             </div>
-                                            <div class="chat-mood-option" data-mood="raven" onclick="changeChatMood('raven')">
-                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <div class="chat-mood-option" data-mood="raven"
+                                                onclick="changeChatMood('raven')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
+                                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                                                    <path d="M10.5 13L8 19" />
+                                                    <path d="M13.5 13L16 19" />
+                                                </svg>
                                                 <span>Raven</span>
                                             </div>
-                                            <div class="chat-mood-option" data-mood="twilight" onclick="changeChatMood('twilight')">
-                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <div class="chat-mood-option" data-mood="twilight"
+                                                onclick="changeChatMood('twilight')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
+                                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                                                    <path d="M10.5 13L8 19" />
+                                                    <path d="M13.5 13L16 19" />
+                                                </svg>
                                                 <span>Twilight</span>
                                             </div>
-                                            <div class="chat-mood-option" data-mood="crimson" onclick="changeChatMood('crimson')">
-                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                                            <div class="chat-mood-option" data-mood="crimson"
+                                                onclick="changeChatMood('crimson')">
+                                                <svg class="svg-icon" viewBox="0 0 24 24" width="12" height="12">
+                                                    <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                                                    <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                                                    <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                                                    <path d="M10.5 13L8 19" />
+                                                    <path d="M13.5 13L16 19" />
+                                                </svg>
                                                 <span>Crimson</span>
                                             </div>
                                         </div>
@@ -219,25 +311,37 @@
                             <div class="chat-reply-preview-bar hidden" id="chat-reply-preview-bar-el">
                                 <div class="chat-reply-bar-left">
                                     <span class="chat-reply-pill">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none"
+                                            stroke="currentColor" stroke-width="2.5">
+                                            <polyline points="9 14 4 9 9 4" />
+                                            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                                        </svg>
                                         Replying to <strong id="chat-reply-title-el">Soul</strong>
                                     </span>
                                     <span class="chat-reply-body" id="chat-reply-body-el"></span>
                                 </div>
-                                <button class="chat-reply-cancel" onclick="window.clearReplyTarget()" aria-label="Cancel reply">✕</button>
+                                <button class="chat-reply-cancel" onclick="window.clearReplyTarget()"
+                                    aria-label="Cancel reply">✕</button>
                             </div>
 
                             <!-- Instagram-style Composer Pill -->
                             <div class="chat-input-bar">
                                 <div class="chat-composer-pill">
-                                    <textarea id="chat-input-textarea" class="chat-input-textarea" placeholder="Message..." rows="1" oninput="handleComposerInput(this)" onkeydown="handleComposerKey(event)"></textarea>
+                                    <textarea id="chat-input-textarea" class="chat-input-textarea"
+                                        placeholder="Message..." rows="1" oninput="handleComposerInput(this)"
+                                        onkeydown="handleComposerKey(event)"></textarea>
                                     <div class="chat-composer-actions">
-                                        <button type="button" class="btn-composer-heart" id="btn-composer-heart" onclick="sendQuickHeart()" aria-label="Send heart whisper" title="Send Heart">
+                                        <button type="button" class="btn-composer-heart" id="btn-composer-heart"
+                                            onclick="sendQuickHeart()" aria-label="Send heart whisper"
+                                            title="Send Heart">
                                             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                                <path
+                                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                                             </svg>
                                         </button>
-                                        <button type="button" class="btn-chat-send" id="btn-chat-send" onclick="sendDirectMessage()" style="display:none;" aria-label="Send message">Send</button>
+                                        <button type="button" class="btn-chat-send" id="btn-chat-send"
+                                            onclick="sendDirectMessage()" style="display:none;"
+                                            aria-label="Send message">Send</button>
                                     </div>
                                 </div>
                             </div>
@@ -251,27 +355,51 @@
     <!-- Mobile Bottom Fixed Navigation Strip -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
         <a href="index.html#hero" class="mobile-nav-item" aria-label="Sanctuary">
-            <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
             <span>Sanctuary</span>
         </a>
         <a href="index.html#wanderers" class="mobile-nav-item" aria-label="Search Souls">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+            </svg>
             <span>Search</span>
         </a>
         <a href="index.html#writer" class="mobile-nav-item mobile-nav-write" aria-label="Write Expression">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                <path d="M2 2l7.586 7.586" />
+                <circle cx="11" cy="11" r="2" />
+            </svg>
             <span>Write</span>
         </a>
         <a href="index.html#circles" class="mobile-nav-item" aria-label="Reading Circles">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
             <span>Circles</span>
         </a>
         <a href="index.html#well" class="mobile-nav-item" aria-label="The Well">
-            <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                <line x1="9" y1="9" x2="9.01" y2="9" />
+                <line x1="15" y1="9" x2="15.01" y2="9" />
+            </svg>
             <span>The Well</span>
         </a>
         <a href="messages.html" class="mobile-nav-item active" aria-label="Whispers & DMs">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
             <span>Whispers</span>
         </a>
     </nav>
@@ -314,11 +442,13 @@
                 </div>
                 <div class="input-group">
                     <label for="recover-key" class="setting-label">Soul Recovery Key</label>
-                    <input type="text" id="recover-key" class="input-flat" placeholder="Enter 16-character recovery key">
+                    <input type="text" id="recover-key" class="input-flat"
+                        placeholder="Enter 16-character recovery key">
                 </div>
                 <div class="input-group">
                     <label for="recover-new-password" class="setting-label">New Password</label>
-                    <input type="password" id="recover-new-password" class="input-flat" placeholder="Choose a new password">
+                    <input type="password" id="recover-new-password" class="input-flat"
+                        placeholder="Choose a new password">
                 </div>
                 <div class="auth-error-msg" id="recover-error-el"></div>
                 <button class="btn-publish btn-auth-submit" onclick="submitPasswordReset()">Restore Presence</button>
@@ -331,19 +461,37 @@
             <div class="auth-form" id="auth-form-register-success">
                 <div style="text-align: center; margin-bottom: 1.2rem;">
                     <div style="margin-bottom: 0.6rem;">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="32" height="32" style="color:var(--peach);"><path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z"/><path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z"/><path d="M10.5 13L8 19"/><path d="M13.5 13L16 19"/></svg>
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="32" height="32" style="color:var(--peach);">
+                            <path d="M12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                            <path d="M9.5 10.5C6.5 8 3 8.5 2.5 10.5c-.5 2 2.5 3.5 7 1.5z" />
+                            <path d="M14.5 10.5c3-2.5 6.5-2 7 0 .5 2-2.5 3.5-7 1.5z" />
+                            <path d="M10.5 13L8 19" />
+                            <path d="M13.5 13L16 19" />
+                        </svg>
                     </div>
                     <h4 style="margin-bottom: 0.4rem;">Your Soul is Registered</h4>
-                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your password, this is the only way to recover your presence. It will not be shown again.</p>
+                    <p style="font-size: 0.85rem; color: var(--ink-mid); line-height: 1.5; margin: 0;">This is your
+                        <strong>Soul Recovery Key</strong>. Write it down in your journal. If you ever forget your
+                        password, this is the only way to recover your presence. It will not be shown again.</p>
                 </div>
-                <div class="input-group" style="margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                    <div id="register-success-key" style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">XXXX-XXXX-XXXX-XXXX</div>
-                    <button type="button" class="btn-secondary" onclick="copyRecoveryKey()" style="align-self: center; font-size: 0.82rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border: 1px solid var(--peach-border); background: var(--bg-surface); color: var(--peach);">
-                        <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <div class="input-group"
+                    style="margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div id="register-success-key"
+                        style="background: rgba(230, 185, 170, 0.08); border: 1.5px dashed var(--peach-border); padding: 0.8rem; text-align: center; font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; color: var(--peach); border-radius: var(--radius-sm); font-weight: bold; user-select: all;">
+                        XXXX-XXXX-XXXX-XXXX</div>
+                    <button type="button" class="btn-secondary" onclick="copyRecoveryKey()"
+                        style="align-self: center; font-size: 0.82rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border: 1px solid var(--peach-border); background: var(--bg-surface); color: var(--peach);">
+                        <svg class="svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
                         <span>Copy Key</span>
                     </button>
                 </div>
-                <button class="btn-publish btn-auth-submit" onclick="closeAuthModal(); if (typeof fetchPosts === 'function') fetchPosts();">Enter the House</button>
+                <button class="btn-publish btn-auth-submit"
+                    onclick="closeAuthModal(); if (typeof fetchPosts === 'function') fetchPosts();">Enter the
+                    House</button>
             </div>
 
             <!-- Registration form -->
@@ -360,51 +508,78 @@
                     <label for="register-password" class="setting-label">Password</label>
                     <input type="password" id="register-password" class="input-flat" placeholder="Choose a password">
                 </div>
-                
+
                 <div class="input-group">
                     <span class="setting-label">Choose your Representation</span>
                     <div class="avatar-selection-grid" id="avatar-selection-grid-el">
                         <!-- Avatar 1: Raven -->
-                        <div class="avatar-option active" data-avatar-id="avatar-raven" onclick="selectAvatar('avatar-raven')">
+                        <div class="avatar-option active" data-avatar-id="avatar-raven"
+                            onclick="selectAvatar('avatar-raven')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)"/></svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg">
+                                    <path
+                                        d="M12 4C10.5 4 8 5.5 7 7c2 .5 3.5 1.5 4 2.5-.5.5-1.5 1.5-1.5 2s1.5.5 2.5 1c.5 2 2 3 3.5 3 2.5 0 4-2.5 4-5.5 0-3-2.5-4-5.5-4z"
+                                        fill="currentColor" />
+                                    <circle cx="15.5" cy="7.5" r="1" fill="var(--color-bg-base)" />
+                                </svg>
                             </div>
                         </div>
                         <!-- Avatar 2: Moon -->
                         <div class="avatar-option" data-avatar-id="avatar-moon" onclick="selectAvatar('avatar-moon')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z" fill="currentColor"/></svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg">
+                                    <path
+                                        d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a7 7 0 1 1-7.64-7.64c.44-.06.9-.1 1.36-.1A9 9 0 0 0 12 3z"
+                                        fill="currentColor" />
+                                </svg>
                             </div>
                         </div>
                         <!-- Avatar 3: Lantern -->
-                        <div class="avatar-option" data-avatar-id="avatar-lantern" onclick="selectAvatar('avatar-lantern')">
+                        <div class="avatar-option" data-avatar-id="avatar-lantern"
+                            onclick="selectAvatar('avatar-lantern')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z" fill="currentColor"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg">
+                                    <path
+                                        d="M12 2a3 3 0 0 0-3 3v1H8a1 1 0 0 0-1 1v2a4 4 0 0 0 2 3.5V17a2 2 0 0 0 2 2v2h2v-2a2 2 0 0 0 2-2v-4.5a4 4 0 0 0 2-3.5V7a1 1 0 0 0-1-1h-1V5a3 3 0 0 0-3-3zm-1 4V5a1 1 0 0 1 2 0v1h-2z"
+                                        fill="currentColor" />
+                                    <circle cx="12" cy="11" r="2.5" fill="currentColor" />
+                                </svg>
                             </div>
                         </div>
                         <!-- Avatar 4: Pine -->
                         <div class="avatar-option" data-avatar-id="avatar-pine" onclick="selectAvatar('avatar-pine')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor"/></svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg">
+                                    <path d="M12 2l-7 8h4l-5 6h7v4h2v-4h7l-5-6h4l-7-8z" fill="currentColor" />
+                                </svg>
                             </div>
                         </div>
                         <!-- Avatar 5: Quill -->
                         <div class="avatar-option" data-avatar-id="avatar-quill" onclick="selectAvatar('avatar-quill')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z" fill="currentColor"/></svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg">
+                                    <path
+                                        d="M18.85 5.15a2.6 2.6 0 0 0-3.7 0L6 14.3a1 1 0 0 0-.25.45l-1 4.5a1 1 0 0 0 1.2 1.2l4.5-1a1 1 0 0 0 .45-.25L20.05 10a2.6 2.6 0 0 0 0-3.7l-1.2-1.15zM7.5 15.5l7-7 1.5 1.5-7 7-1.5-1.5z"
+                                        fill="currentColor" />
+                                </svg>
                             </div>
                         </div>
                         <!-- Avatar 6: Moth -->
                         <div class="avatar-option" data-avatar-id="avatar-moth" onclick="selectAvatar('avatar-moth')">
                             <div class="avatar-svg-wrapper">
-                                <svg viewBox="0 0 24 24" class="avatar-svg"><path d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z" fill="currentColor"/></svg>
+                                <svg viewBox="0 0 24 24" class="avatar-svg">
+                                    <path
+                                        d="M12 8c-.5 0-1 1-1 3v2c0 2 .5 3 1 3s1-1 1-3v-2c0-2-.5-3-1-3zm-1-3c-1.5.5-3 2-4 4.5s-1.5 4.5-1 5c.5.5 2-.5 4-3V9.5zm2 0c1.5.5 3 2 4 4.5s1.5 4.5 1 5c-.5.5-2-.5-4-3V9.5z"
+                                        fill="currentColor" />
+                                </svg>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Invisible sitekey for Turnstile wrapper -->
-                <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible" id="registration-turnstile"></div>
+                <div class="cf-turnstile" data-sitekey="1x00000000000000000000BB" data-size="invisible"
+                    id="registration-turnstile"></div>
                 <div class="auth-error-msg" id="register-error-el"></div>
                 <button class="btn-publish btn-auth-submit" onclick="submitRegister()">Begin the Journey</button>
                 <div class="auth-toggle-link">
@@ -425,8 +600,13 @@
                 <div class="profile-hero-card">
                     <div class="profile-hero-avatar-wrapper">
                         <div class="profile-avatar-icon-large" id="profile-modal-avatar-el"></div>
-                        <button class="btn-change-avatar" onclick="window.location.href='index.html#profile'" title="Change Representation in Sanctuary">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        <button class="btn-change-avatar" onclick="window.location.href='index.html#profile'"
+                            title="Change Representation in Sanctuary">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                            </svg>
                         </button>
                     </div>
                     <div class="profile-hero-details">
@@ -435,7 +615,8 @@
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: center;">
-                    <button class="btn-nav-auth" onclick="performLogout()" style="color: var(--error); border-color: var(--error);">Leave the House (Sign Out)</button>
+                    <button class="btn-nav-auth" onclick="performLogout()"
+                        style="color: var(--error); border-color: var(--error);">Leave the House (Sign Out)</button>
                 </div>
             </div>
         </div>
@@ -450,7 +631,9 @@
             </div>
             <div class="new-whisper-search-wrap">
                 <span class="new-whisper-to-label">To:</span>
-                <input type="text" id="new-whisper-search-input" class="new-whisper-input" placeholder="Search souls by pen name or username..." oninput="handleNewWhisperSearch(this.value)" autocomplete="off">
+                <input type="text" id="new-whisper-search-input" class="new-whisper-input"
+                    placeholder="Search souls by pen name or username..." oninput="handleNewWhisperSearch(this.value)"
+                    autocomplete="off">
             </div>
             <div class="new-whisper-results-list" id="new-whisper-results-el">
                 <!-- Populated dynamically via JS -->
@@ -489,8 +672,10 @@
                     </div>
                 </div>
                 <div class="partner-dossier-actions">
-                    <button class="btn-partner-follow" id="partner-dossier-follow-btn" onclick="togglePartnerDossierFollow()">Join Wind</button>
-                    <a class="btn-partner-view-room" id="partner-dossier-room-link" href="#" target="_self">View Sanctuary Expressions</a>
+                    <button class="btn-partner-follow" id="partner-dossier-follow-btn"
+                        onclick="togglePartnerDossierFollow()">Join Wind</button>
+                    <a class="btn-partner-view-room" id="partner-dossier-room-link" href="#" target="_self">View
+                        Sanctuary Expressions</a>
                 </div>
             </div>
         </div>
@@ -500,4 +685,5 @@
     <script src="app.js?v=20261010_audit"></script>
     <script type="module" src="/src/main.js"></script>
 </body>
+
 </html>

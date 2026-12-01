@@ -5,8 +5,12 @@
 
 import { getSessionUser } from '../../core/state.js';
 import { getAuthHeaders } from '../../core/api.js';
+import { isBirthdayCelebrationEnabled } from '../../core/config.js';
 
 let fatehaCountdownInterval = null;
+let lovePollInterval = null;
+let wishesPollInterval = null;
+let isCelebrationMounted = false;
 let isCelebrationPreviewActive = false;
 let globalFatehaWishes = null;
 let pendingLoveBatch = 0;
@@ -671,7 +675,57 @@ export function initGirlypopCanvas() {
     render();
 }
 
+export function mountArchivedCelebrationUI() {
+    if (typeof document === 'undefined' || isCelebrationMounted) return;
+    isCelebrationMounted = true;
+
+    document.body.classList.add('hello-kitty-theme');
+
+    const navBadge = document.getElementById('nav-house-badge-text');
+    if (navBadge) navBadge.textContent = 'Hello Kitty House';
+
+    const tickerTpl = document.getElementById('fateha-birthday-ticker-template');
+    if (tickerTpl && !document.getElementById('hk-birthday-ticker')) {
+        const nav = document.querySelector('header.glass-nav');
+        const clone = tickerTpl.content.cloneNode(true);
+        if (nav && nav.parentNode) {
+            nav.parentNode.insertBefore(clone, nav);
+        } else {
+            document.body.prepend(clone);
+        }
+    }
+
+    const hero = document.getElementById('hero');
+    const heroTpl = document.getElementById('fateha-birthday-hero-template');
+    const defaultHero = document.getElementById('sanctuary-hero-default');
+    if (hero && heroTpl && !document.getElementById('fateha-birthday-celebration')) {
+        hero.classList.add('fateha-countdown-section');
+        if (defaultHero) defaultHero.style.display = 'none';
+        hero.appendChild(heroTpl.content.cloneNode(true));
+    }
+
+    const modalTpl = document.getElementById('fateha-birthday-modal-template');
+    if (modalTpl && !document.getElementById('fateha-wish-modal')) {
+        document.body.appendChild(modalTpl.content.cloneNode(true));
+    }
+
+    const footerTitle = document.getElementById('footer-brand-title');
+    if (footerTitle) footerTitle.textContent = 'Raven House · Hello Kitty House';
+    const footerDesc = document.getElementById('footer-brand-desc');
+    if (footerDesc) {
+        footerDesc.textContent = "A tender haven for kindred souls to rest, read, and write. Celebrating Fateha Fazal's special birthday season on 21 September.";
+    }
+    const footerPlaque = document.getElementById('footer-plaque-text');
+    if (footerPlaque) footerPlaque.textContent = 'Sweet Paper Cottage & Permanent Hello Kitty House · No Rush, Always Welcome';
+}
+
 export function initFatehaBirthdayCelebration() {
+    if (!isBirthdayCelebrationEnabled()) {
+        return false;
+    }
+
+    mountArchivedCelebrationUI();
+
     const storedLove = getStorageItem('fateha_love_count');
     const loveCount = storedLove ? parseInt(storedLove, 10) : 136;
     if (typeof document !== 'undefined') {
@@ -679,7 +733,8 @@ export function initFatehaBirthdayCelebration() {
         if (countEl) countEl.textContent = loveCount;
     }
     fetchGlobalLoveCount();
-    setInterval(fetchGlobalLoveCount, 30000);
+    if (lovePollInterval) clearInterval(lovePollInterval);
+    lovePollInterval = setInterval(fetchGlobalLoveCount, 30000);
 
     updateFatehaCountdown();
     if (fatehaCountdownInterval) clearInterval(fatehaCountdownInterval);
@@ -688,9 +743,11 @@ export function initFatehaBirthdayCelebration() {
     renderFatehaWishes();
     renderFloatingWishes();
     fetchFatehaWishes();
-    setInterval(fetchFatehaWishes, 45000);
+    if (wishesPollInterval) clearInterval(wishesPollInterval);
+    wishesPollInterval = setInterval(fetchFatehaWishes, 45000);
 
     initGirlypopCanvas();
+    return true;
 }
 
 // Global window bindings for HTML onclick attributes & backward compatibility
